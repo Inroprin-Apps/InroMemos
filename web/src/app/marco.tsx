@@ -29,6 +29,7 @@ import {
   IconoReloj,
   IconoNube,
   IconoPago,
+  IconoOrganigrama,
   IconoPersonas,
   IconoReportes,
   IconoSalir,
@@ -52,6 +53,7 @@ export type Activo =
   | "cajas"
   | "catalogos"
   | "personas"
+  | "trabajadores"
   | "reportes"
   | "drive"
   | "solicitudes"
@@ -231,8 +233,10 @@ const ADMIN_RENDICIONES: Item[] = [
   { clave: "cajas", texto: "Cajas chicas", href: "/cajas/", Icono: IconoCaja },
   { clave: "reportes", texto: "Reportes", href: "/reportes/", Icono: IconoReportes },
 ];
+const TRABAJADORES: Item = { clave: "trabajadores", texto: "Trabajadores", href: "/trabajadores/", Icono: IconoOrganigrama };
 const ADMIN_GENERAL: Item[] = [
-  { clave: "personas", texto: "Personas", href: "/personas/", Icono: IconoPersonas },
+  TRABAJADORES,
+  { clave: "personas", texto: "Cuentas de acceso", href: "/personas/", Icono: IconoPersonas },
   { clave: "catalogos", texto: "Catálogos", href: "/catalogos/", Icono: IconoLista },
   { clave: "drive", texto: "Drive", href: "/drive/", Icono: IconoNube },
 ];
@@ -319,7 +323,7 @@ function useMenu(persona: Persona, modulo: Modulo) {
           { clave: "solicitar-viaticos", texto: "Solicitar viáticos", href: "/memos/solicitudes/", Icono: IconoEnviar, accion: "solicitar-viaticos" as const },
         ];
   const admin = persona.es_administracion ? (modulo === "memos" ? ADMIN_MEMOS : ADMIN_RENDICIONES) : [];
-  return { items, admin, general: persona.es_administracion ? ADMIN_GENERAL : [], porAtender, porRevisar, observadas, emite, solicitarMemo };
+  return { items, admin, general: persona.es_administracion ? ADMIN_GENERAL : persona.gestiona_personal ? [TRABAJADORES] : [], porAtender, porRevisar, observadas, emite, solicitarMemo };
 }
 
 /** Memorandums | Rendiciones: el interruptor de módulo, arriba de la barra. */

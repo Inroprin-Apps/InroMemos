@@ -48,6 +48,14 @@ export const IconoPersonas = (p: Props) => (
     <path d="M2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6" />
   </Trazo>
 );
+export const IconoOrganigrama = (p: Props) => (
+  <Trazo {...p}>
+    <rect x="9" y="3" width="6" height="5" rx="1" />
+    <rect x="3" y="16" width="6" height="5" rx="1" />
+    <rect x="15" y="16" width="6" height="5" rx="1" />
+    <path d="M12 8v4M6 16v-4h12v4" />
+  </Trazo>
+);
 export const IconoReportes = (p: Props) => (
   <Trazo {...p}>
     <path d="M3 3v18h18" />
