@@ -335,6 +335,15 @@ export async function revisarMemo(id: string): Promise<Revision[]> {
   return exigir(await supabase().rpc("revisar_memo", { mid: id })) as Revision[];
 }
 
+/** Cómo sale el memo al enviarlo: la misma regla con que decide la base. */
+export type ModoEnvio = { modo: "area" | "jefe" | "permiso" | "aprobacion"; permiso_id: number | null; explicacion: string };
+
+export async function modoEnvio(id: string): Promise<ModoEnvio> {
+  const filas = exigir(await supabase().rpc("modo_envio", { mid: id })) as ModoEnvio[];
+  if (!filas[0]) throw new Error("No se pudo saber cómo sale el memo.");
+  return filas[0];
+}
+
 export async function crearBorrador(datos: { unidad_id: number; tipo_codigo: string }): Promise<Memo> {
   const r = await supabase().from("memos").insert(datos).select().single();
   const memo = exigir(r) as Memo;
