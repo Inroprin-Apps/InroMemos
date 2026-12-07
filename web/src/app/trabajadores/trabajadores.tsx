@@ -210,7 +210,8 @@ function TarjetaIrp({
         <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-wider text-ink-3">{irp ? codigoIrp(irp.codigo) : "Por ubicar"}</p>
           <h2 className="text-[17px] font-bold text-ink">{irp ? irp.nombre : "Sin IRP"}</h2>
-          {irp ? (
+          {/* La Gerencia general no tiene a nadie por encima: no se muestra «A cargo». */}
+          {irp?.codigo === 0 ? null : irp ? (
             eligiendo ? (
               <select
                 aria-label={`Quién tiene a cargo ${codigoIrp(irp.codigo)}`}
