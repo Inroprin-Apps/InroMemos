@@ -199,7 +199,10 @@ function TarjetaIrp({
 }) {
   const [eligiendo, setEligiendo] = useState(false);
   const jefe = irp?.jefe_dni ? porDni.get(irp.jefe_dni) : null;
-  const subareas = [...new Set(gente.map((t) => t.subarea || ""))].sort((a, b) => Number(a === "") - Number(b === "") || a.localeCompare(b, "es"));
+  // Quien tiene el IRP a cargo va en el encabezado, no dentro de una subárea:
+  // así los que le reportan (p. ej. Kory, Jossepe, Mónica) encabezan cada una al mismo nivel.
+  const equipo = gente.filter((t) => !irp?.jefe_dni || t.dni !== irp.jefe_dni);
+  const subareas = [...new Set(equipo.map((t) => t.subarea || ""))].sort((a, b) => Number(a === "") - Number(b === "") || a.localeCompare(b, "es"));
   const revisar = gente.filter((t) => t.revisar).length;
   return (
     <section id={`irp-${irp?.codigo ?? SIN_IRP}`} className={`scroll-mt-4 rounded-card border bg-surface ${irp ? "border-control" : "border-warning/60"}`}>
@@ -231,7 +234,14 @@ function TarjetaIrp({
               </select>
             ) : (
               <p className="text-[13px] text-ink-2">
-                A cargo: <b className="text-ink">{jefe ? nombreCorto(jefe.nombre) : "sin responsable"}</b>
+                A cargo:{" "}
+                {jefe ? (
+                  <button type="button" onClick={() => onAbrir(jefe.dni)} className="font-bold text-ink hover:underline">
+                    {nombreCorto(jefe.nombre)}
+                  </button>
+                ) : (
+                  <b className="text-ink">sin responsable</b>
+                )}
                 {jefe && jefe.irp !== irp.codigo && <span className="text-ink-3"> (desde {jefe.irp != null ? codigoIrp(jefe.irp) : "otro IRP"})</span>}
                 <button type="button" onClick={() => setEligiendo(true)} className="ml-2 text-[12px] font-semibold text-primary-strong underline">
                   cambiar
@@ -250,7 +260,7 @@ function TarjetaIrp({
       </header>
       <div className={`grid gap-3 p-3 ${subareas.length > 1 ? "xl:grid-cols-2" : ""}`}>
         {subareas.map((s) => (
-          <Subarea key={s} nombre={s} gente={gente.filter((t) => (t.subarea || "") === s)} porDni={porDni} onAbrir={onAbrir} />
+          <Subarea key={s} nombre={s} gente={equipo.filter((t) => (t.subarea || "") === s)} porDni={porDni} onAbrir={onAbrir} />
         ))}
       </div>
     </section>
