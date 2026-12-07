@@ -178,7 +178,7 @@ Pedido de Franco en la reunión: «la persona tiene permisos predefinidos de env
 - **Pantallas:** tarjeta «Envío directo por tipo de memo» en *Áreas y permisos de memos*; el botón del memo dice «Emitir (sale aprobado)» o «Enviar a aprobación» con la explicación; la bitácora muestra «enviado directo por permiso».
 - **No cambia:** el paso a pagos (una cuenta nueva o distinta se sigue verificando), ni lo que ya salía aprobado (área sin aprobación, jefe sin pago).
 - **Pruebas:** `supabase/pruebas/permisos_tipo.sql`.
-- **Pendiente:** aplicar la migración en Supabase y cargar los permisos reales con Finanzas.
+- **Aplicada en producción** el 7-dic-2026 (versión `20261207222526`). Pendiente: cargar los permisos reales con Finanzas.
 
 ## 6. Lo que sigue
 
