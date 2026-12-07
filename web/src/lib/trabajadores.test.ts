@@ -5,6 +5,7 @@ const t = (dni: string, nombre: string, jefe_dni: string | null = null): Trabaja
   dni,
   codigo: null,
   nombre,
+  irp: null,
   empresa_planilla: null,
   empresa: null,
   area_id: 1,

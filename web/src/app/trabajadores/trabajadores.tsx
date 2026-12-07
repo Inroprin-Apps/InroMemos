@@ -6,7 +6,11 @@ import { useCatalogos } from "@/lib/catalogos";
 import type { Catalogo } from "@/lib/tipos";
 import {
   arbolDelArea,
+  cambiarIrp,
   cambiarTrabajador,
+  codigoIrp,
+  jefeDeSubarea,
+  leerIrps,
   crearTrabajador,
   leerCambiosTrabajador,
   leerTrabajadores,
@@ -14,6 +18,7 @@ import {
   type CambioTrabajador,
   type DatosTrabajador,
   type Empresa,
+  type Irp,
   type Trabajador,
 } from "@/lib/trabajadores";
 import { PaginaAdmin } from "../administracion";
@@ -41,11 +46,13 @@ export function Trabajadores() {
 }
 
 type Filtro = { texto: string; empresa: "" | Empresa; soloRevisar: boolean; inactivos: boolean };
-const SIN_AREA = 0;
+const SIN_IRP = -1;
+const nombreCorto = (n: string) => nombrePropio(n).split(",").reverse().join(" ").trim();
 
 function Contenido({ nuevo }: { nuevo: number }) {
   const { catalogos } = useCatalogos();
   const [lista, setLista] = useState<Trabajador[] | null>(null);
+  const [irps, setIrps] = useState<Irp[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<Filtro>({ texto: "", empresa: "", soloRevisar: false, inactivos: false });
   // Lo que está abierto en el panel: un DNI, «nuevo», o nada.
@@ -54,7 +61,9 @@ function Contenido({ nuevo }: { nuevo: number }) {
 
   const cargar = useCallback(async () => {
     try {
-      setLista(await leerTrabajadores());
+      const [t, i] = await Promise.all([leerTrabajadores(), leerIrps()]);
+      setLista(t);
+      setIrps(i);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -72,9 +81,8 @@ function Contenido({ nuevo }: { nuevo: number }) {
 
   const porDni = useMemo(() => new Map((lista ?? []).map((t) => [t.dni, t])), [lista]);
 
-  if (!lista || !catalogos) return error ? <Aviso>{error}</Aviso> : <p className="text-ink-3">Cargando…</p>;
+  if (!lista || !irps || !catalogos) return error ? <Aviso>{error}</Aviso> : <p className="text-ink-3">Cargando…</p>;
 
-  const areas = catalogos.areas;
   const activos = lista.filter((t) => t.activo);
   const texto = filtro.texto.trim().toLowerCase();
   const visibles = lista.filter(
@@ -82,23 +90,32 @@ function Contenido({ nuevo }: { nuevo: number }) {
       (filtro.inactivos || t.activo) &&
       (!filtro.soloRevisar || t.revisar) &&
       (!filtro.empresa || t.empresa === filtro.empresa) &&
-      (!texto || `${t.nombre} ${t.dni} ${t.correo ?? ""} ${t.puesto} ${t.codigo ?? ""}`.toLowerCase().includes(texto)),
+      (!texto || `${t.nombre} ${t.dni} ${t.correo ?? ""} ${t.puesto} ${t.subarea} ${t.codigo ?? ""}`.toLowerCase().includes(texto)),
   );
-  const grupos: { id: number; nombre: string; gente: Trabajador[] }[] = [
-    { id: SIN_AREA, nombre: "Sin área asignada", gente: visibles.filter((t) => t.area_id == null) },
-    ...areas.map((a) => ({ id: a.id, nombre: a.nombre, gente: visibles.filter((t) => t.area_id === a.id) })),
+  const grupos: { irp: Irp | null; gente: Trabajador[] }[] = [
+    { irp: null, gente: visibles.filter((t) => t.irp == null) },
+    ...irps.map((i) => ({ irp: i, gente: visibles.filter((t) => t.irp === i.codigo) })),
   ].filter((g) => g.gente.length > 0);
 
   const guardado = (t: Trabajador) => {
     setLista((l) => (l ? [...l.filter((x) => x.dni !== t.dni), t].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")) : l));
     setAbierto(t.dni);
   };
+  const cambiarJefeIrp = async (codigo: number, jefe: string | null) => {
+    setError(null);
+    try {
+      const n = await cambiarIrp(codigo, { jefe_dni: jefe });
+      setIrps((l) => l && l.map((i) => (i.codigo === codigo ? n : i)));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
         <Etiqueta tono="neutro">{activos.length} activos</Etiqueta>
-        <Etiqueta tono={activos.some((t) => t.area_id == null) ? "aviso" : "ok"}>{activos.filter((t) => t.area_id == null).length} sin área</Etiqueta>
+        <Etiqueta tono={activos.some((t) => t.irp == null) ? "aviso" : "ok"}>{activos.filter((t) => t.irp == null).length} sin IRP</Etiqueta>
         <Etiqueta tono="neutro">{activos.filter((t) => !t.jefe_dni).length} sin jefe</Etiqueta>
         <Etiqueta tono="neutro">{activos.filter((t) => !t.correo).length} sin correo</Etiqueta>
         <Etiqueta tono={activos.some((t) => t.revisar) ? "aviso" : "ok"}>{lista.filter((t) => t.revisar).length} por revisar</Etiqueta>
@@ -107,8 +124,8 @@ function Contenido({ nuevo }: { nuevo: number }) {
       <div className="flex flex-wrap items-center gap-3 rounded-card border border-control bg-surface p-3">
         <input
           aria-label="Buscar trabajador"
-          placeholder="Buscar por nombre, DNI, correo o puesto"
-          className={`${campoSuelto} w-72`}
+          placeholder="Buscar por nombre, DNI, correo, puesto o subárea"
+          className={`${campoSuelto} w-80`}
           value={filtro.texto}
           onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })}
         />
@@ -130,29 +147,32 @@ function Contenido({ nuevo }: { nuevo: number }) {
       {error && <Aviso>{error}</Aviso>}
       {grupos.length === 0 && <p className="text-ink-3">Nadie coincide con el filtro.</p>}
 
-      {/* Índice: saltar a un área. */}
+      {/* Índice: saltar a un IRP. */}
       {grupos.length > 1 && (
-        <nav aria-label="Áreas" className="flex flex-wrap gap-1.5">
+        <nav aria-label="IRP" className="flex flex-wrap gap-1.5">
           {grupos.map((g) => (
-            <a key={g.id} href={`#area-${g.id}`} className="rounded-full border border-line bg-surface px-2.5 py-1 text-[12.5px] font-semibold text-ink-2 hover:bg-surface-2">
-              {nombreArea(g.nombre)} <span className="tabular-nums text-ink-3">{g.gente.length}</span>
+            <a
+              key={g.irp?.codigo ?? SIN_IRP}
+              href={`#irp-${g.irp?.codigo ?? SIN_IRP}`}
+              className="rounded-full border border-line bg-surface px-2.5 py-1 text-[12.5px] font-semibold text-ink-2 hover:bg-surface-2"
+            >
+              {g.irp ? `${codigoIrp(g.irp.codigo)} · ${g.irp.nombre}` : "Sin IRP"} <span className="tabular-nums text-ink-3">{g.gente.length}</span>
             </a>
           ))}
         </nav>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        {grupos.map((g) => (
-          <TarjetaArea key={g.id} id={g.id} nombre={g.nombre} gente={g.gente} porDni={porDni} onAbrir={setAbierto} />
-        ))}
-      </div>
+      {grupos.map((g) => (
+        <TarjetaIrp key={g.irp?.codigo ?? SIN_IRP} irp={g.irp} gente={g.gente} todos={lista} porDni={porDni} onAbrir={setAbierto} onJefe={cambiarJefeIrp} />
+      ))}
 
       {abierto && (
         <Panel
           key={abierto}
           trabajador={abierto === "nuevo" ? null : (porDni.get(abierto) ?? null)}
           todos={lista}
-          areas={areas}
+          irps={irps}
+          areas={catalogos.areas}
           onGuardado={guardado}
           onCerrar={() => setAbierto(null)}
         />
@@ -161,50 +181,100 @@ function Contenido({ nuevo }: { nuevo: number }) {
   );
 }
 
-const nombreArea = (n: string) => n.charAt(0) + n.slice(1).toLocaleLowerCase("es-PE");
-
-function TarjetaArea({
-  id,
-  nombre,
+/** Un IRP: quién lo tiene a cargo y, dentro, cada subárea con su jefe y su equipo. */
+function TarjetaIrp({
+  irp,
   gente,
+  todos,
   porDni,
   onAbrir,
+  onJefe,
 }: {
-  id: number;
-  nombre: string;
+  irp: Irp | null;
   gente: Trabajador[];
+  todos: Trabajador[];
   porDni: Map<string, Trabajador>;
   onAbrir: (dni: string) => void;
+  onJefe: (codigo: number, jefe: string | null) => void;
 }) {
-  const arbol = arbolDelArea(gente);
-  const dnis = new Set(gente.map((t) => t.dni));
-  const jefes = gente.filter((t) => gente.some((x) => x.jefe_dni === t.dni));
+  const [eligiendo, setEligiendo] = useState(false);
+  const jefe = irp?.jefe_dni ? porDni.get(irp.jefe_dni) : null;
+  const subareas = [...new Set(gente.map((t) => t.subarea || ""))].sort((a, b) => Number(a === "") - Number(b === "") || a.localeCompare(b, "es"));
   const revisar = gente.filter((t) => t.revisar).length;
   return (
-    <section
-      id={`area-${id}`}
-      className={`scroll-mt-4 rounded-card border bg-surface ${id === SIN_AREA ? "border-warning/60" : "border-control"}`}
-    >
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-3">
-        <div>
-          <h2 className="text-[15px] font-bold text-ink">{nombreArea(nombre)}</h2>
-          <p className="text-[12.5px] text-ink-3">
-            {id === SIN_AREA
-              ? "Elige el área de cada persona para que aparezca en su lugar."
-              : jefes.length
-                ? `A cargo: ${jefes.map((j) => nombrePropio(j.nombre).split(",").reverse().join(" ").trim()).join(" · ")}`
-                : "Sin jefatura registrada en el área"}
-          </p>
+    <section id={`irp-${irp?.codigo ?? SIN_IRP}`} className={`scroll-mt-4 rounded-card border bg-surface ${irp ? "border-control" : "border-warning/60"}`}>
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-3">{irp ? codigoIrp(irp.codigo) : "Por ubicar"}</p>
+          <h2 className="text-[17px] font-bold text-ink">{irp ? irp.nombre : "Sin IRP"}</h2>
+          {irp ? (
+            eligiendo ? (
+              <select
+                aria-label={`Quién tiene a cargo ${codigoIrp(irp.codigo)}`}
+                autoFocus
+                className={`${campoSuelto} mt-1 text-[13px]`}
+                value={irp.jefe_dni ?? ""}
+                onBlur={() => setEligiendo(false)}
+                onChange={(e) => {
+                  onJefe(irp.codigo, e.target.value || null);
+                  setEligiendo(false);
+                }}
+              >
+                <option value="">Sin responsable</option>
+                {todos
+                  .filter((t) => t.activo)
+                  .map((t) => (
+                    <option key={t.dni} value={t.dni}>
+                      {nombrePropio(t.nombre)}
+                    </option>
+                  ))}
+              </select>
+            ) : (
+              <p className="text-[13px] text-ink-2">
+                A cargo: <b className="text-ink">{jefe ? nombreCorto(jefe.nombre) : "sin responsable"}</b>
+                {jefe && jefe.irp !== irp.codigo && <span className="text-ink-3"> (desde {jefe.irp != null ? codigoIrp(jefe.irp) : "otro IRP"})</span>}
+                <button type="button" onClick={() => setEligiendo(true)} className="ml-2 text-[12px] font-semibold text-primary-strong underline">
+                  cambiar
+                </button>
+              </p>
+            )
+          ) : (
+            <p className="text-[13px] text-ink-3">Personas sin IRP: ábrelas y elige su IRP y subárea.</p>
+          )}
         </div>
         <div className="flex gap-1.5">
-          <Etiqueta tono="neutro">{gente.length}</Etiqueta>
+          <Etiqueta tono="neutro">{gente.length} personas</Etiqueta>
+          {subareas.length > 1 && <Etiqueta tono="neutro">{subareas.length} subáreas</Etiqueta>}
           {revisar > 0 && <Etiqueta tono="aviso">{revisar} por revisar</Etiqueta>}
         </div>
       </header>
+      <div className={`grid gap-3 p-3 ${subareas.length > 1 ? "xl:grid-cols-2" : ""}`}>
+        {subareas.map((s) => (
+          <Subarea key={s} nombre={s} gente={gente.filter((t) => (t.subarea || "") === s)} porDni={porDni} onAbrir={onAbrir} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Subarea({ nombre, gente, porDni, onAbrir }: { nombre: string; gente: Trabajador[]; porDni: Map<string, Trabajador>; onAbrir: (dni: string) => void }) {
+  const arbol = arbolDelArea(gente);
+  const dnis = new Set(gente.map((t) => t.dni));
+  const lider = jefeDeSubarea(gente);
+  const liderT = lider ? porDni.get(lider) : null;
+  return (
+    <div className="self-start overflow-hidden rounded-control border border-line">
+      <div className="flex items-baseline justify-between gap-2 bg-surface-2 px-3 py-2">
+        <h3 className="text-[13.5px] font-bold text-ink">{nombre || "Sin subárea"}</h3>
+        <span className="truncate text-[12px] text-ink-3">
+          {liderT ? `A cargo: ${nombreCorto(liderT.nombre)} · ` : ""}
+          {gente.length}
+        </span>
+      </div>
       <ul className="divide-y divide-line">
         {arbol.map(({ t, nivel }) => {
           const jefe = t.jefe_dni ? porDni.get(t.jefe_dni) : null;
-          // El jefe de fuera del área se nombra; el de dentro se ve por la sangría.
+          // El jefe de fuera de la subárea se nombra; el de dentro se ve por la sangría.
           const jefeFuera = jefe && !dnis.has(jefe.dni);
           return (
             <li key={t.dni}>
@@ -212,13 +282,13 @@ function TarjetaArea({
                 type="button"
                 onClick={() => onAbrir(t.dni)}
                 className={`flex w-full items-start gap-2 py-2 pr-3 text-left transition-colors hover:bg-surface-2 ${t.activo ? "" : "opacity-55"}`}
-                style={{ paddingLeft: `${16 + Math.min(nivel, 4) * 20}px` }}
+                style={{ paddingLeft: `${12 + Math.min(nivel, 4) * 20}px` }}
               >
                 {nivel > 0 && <span aria-hidden className="mt-0.5 text-ink-3">└</span>}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13.5px] font-semibold text-ink">{nombrePropio(t.nombre)}</span>
+                  <span className={`block truncate text-[13.5px] text-ink ${t.dni === lider ? "font-bold" : "font-semibold"}`}>{nombrePropio(t.nombre)}</span>
                   <span className="block truncate text-[12.5px] text-ink-3">
-                    {[t.puesto || "Sin puesto", t.correo, jefeFuera ? `jefe: ${nombrePropio(jefe.nombre)}` : null].filter(Boolean).join(" · ")}
+                    {[t.puesto || "Sin puesto", t.correo, jefeFuera ? `jefe: ${nombreCorto(jefe.nombre)}` : null].filter(Boolean).join(" · ")}
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-wrap justify-end gap-1">
@@ -245,7 +315,7 @@ function TarjetaArea({
           );
         })}
       </ul>
-    </section>
+    </div>
   );
 }
 
@@ -256,6 +326,7 @@ const VACIO: DatosTrabajador = {
   empresa_planilla: null,
   empresa: "INROPRIN",
   area_id: null,
+  irp: null,
   subarea: "",
   puesto: "",
   sede: "",
@@ -271,7 +342,8 @@ const CAMPOS: Record<string, string> = {
   nombre: "Nombre",
   empresa_planilla: "Planilla",
   empresa: "Trabaja en",
-  area_id: "Área",
+  area_id: "Área (rendiciones)",
+  irp: "IRP",
   area_origen: "Área de origen",
   subarea: "Subárea",
   puesto: "Puesto",
@@ -286,12 +358,14 @@ const CAMPOS: Record<string, string> = {
 function Panel({
   trabajador,
   todos,
+  irps,
   areas,
   onGuardado,
   onCerrar,
 }: {
   trabajador: Trabajador | null;
   todos: Trabajador[];
+  irps: Irp[];
   areas: Catalogo[];
   onGuardado: (t: Trabajador) => void;
   onCerrar: () => void;
@@ -366,6 +440,7 @@ function Panel({
     if (v == null || v === "") return "—";
     if (k === "jefe_dni") return nombrePorDni.get(String(v)) ?? String(v);
     if (k === "area_id") return nombreArea.get(Number(v)) ?? String(v);
+    if (k === "irp") return codigoIrp(Number(v));
     if (k === "activo") return v ? "sí" : "no";
     return String(v);
   };
@@ -422,8 +497,30 @@ function Panel({
               <span className={etiqueta}>Nombre (APELLIDOS, NOMBRES)</span>
               <input className={campo} value={datos.nombre} onChange={(e) => poner("nombre", e.target.value)} />
             </label>
+            <label>
+              <span className={etiqueta}>IRP</span>
+              <select className={campo} value={datos.irp ?? ""} onChange={(e) => poner("irp", e.target.value === "" ? null : Number(e.target.value))}>
+                <option value="">Sin IRP</option>
+                {irps
+                  .filter((i) => i.activo || i.codigo === datos.irp)
+                  .map((i) => (
+                    <option key={i.codigo} value={i.codigo}>
+                      {codigoIrp(i.codigo)} · {i.nombre}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              <span className={etiqueta}>Subárea</span>
+              <input className={campo} list="subareas-del-irp" value={datos.subarea} onChange={(e) => poner("subarea", e.target.value)} />
+              <datalist id="subareas-del-irp">
+                {[...new Set(todos.filter((t) => t.irp === datos.irp && t.subarea).map((t) => t.subarea))].sort().map((x) => (
+                  <option key={x} value={x} />
+                ))}
+              </datalist>
+            </label>
             <label className="col-span-2">
-              <span className={etiqueta}>Área</span>
+              <span className={etiqueta}>Área en rendiciones</span>
               <select className={campo} value={datos.area_id ?? ""} onChange={(e) => poner("area_id", e.target.value ? Number(e.target.value) : null)}>
                 <option value="">Sin área</option>
                 {areas
@@ -450,11 +547,7 @@ function Panel({
               <span className={etiqueta}>Puesto</span>
               <input className={campo} value={datos.puesto} onChange={(e) => poner("puesto", e.target.value)} />
             </label>
-            <label>
-              <span className={etiqueta}>Subárea</span>
-              <input className={campo} value={datos.subarea} onChange={(e) => poner("subarea", e.target.value)} />
-            </label>
-            <label>
+            <label className="col-span-2">
               <span className={etiqueta}>Sede</span>
               <input className={campo} value={datos.sede} onChange={(e) => poner("sede", e.target.value)} />
             </label>

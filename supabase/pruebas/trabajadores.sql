@@ -80,3 +80,20 @@ select pruebas.falla($$select count(*) from trabajadores$$, 'sin sesión no se v
 
 reset role;
 \echo '\nTrabajadores en orden\n'
+
+\echo '\n· IRP: quién los cambia'
+reset role; select pruebas.como('dario@inroprin.com');
+select pruebas.ok((select count(*) >= 12 from irps), 'todos ven los IRP');
+update irps set jefe_dni = '33333333' where codigo = 5;
+reset role;
+select pruebas.ok((select jefe_dni is null from irps where codigo = 5), 'sin el rol de personal no se cambia quién lo tiene a cargo');
+select pruebas.como('carla@inroprin.com');
+update irps set jefe_dni = '22222222' where codigo = 5;
+update trabajadores set irp = 5, subarea = 'Contabilidad' where dni = '22222222';
+select pruebas.ok((select i.jefe_dni = t.dni from irps i join trabajadores t on t.irp = i.codigo where i.codigo = 5),
+  'administración pone el IRP y quién lo tiene a cargo');
+select pruebas.ok((select cambios ? 'irp' from trabajadores_cambios where dni = '22222222' order by id desc limit 1),
+  'el cambio de IRP queda en la bitácora');
+select pruebas.falla($$delete from irps where codigo = 5$$, 'un IRP no se borra: se desactiva');
+reset role;
+\echo '\nIRP en orden\n'
