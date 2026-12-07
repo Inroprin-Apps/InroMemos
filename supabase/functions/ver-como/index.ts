@@ -36,7 +36,8 @@ Deno.serve(async (req) => {
 
     const { correo } = await req.json().catch(() => ({}));
     const buscado = String(correo ?? "").trim().toLowerCase();
-    const { data: otra } = await db.from("personas").select("id, correo, superadmin").eq("correo", buscado).maybeSingle();
+    const { data: otra } = await db.from("personas").select("id, correo, superadmin").eq("correo", buscado)
+      .maybeSingle();
     if (!otra) return responder(404, { error: "Esa persona todavía no entró nunca a la plataforma." });
     if (otra.id === yo.id) return responder(400, { error: "Ya eres tú." });
     if (otra.superadmin) return responder(403, { error: "No se suplanta a otro superadmin." });
