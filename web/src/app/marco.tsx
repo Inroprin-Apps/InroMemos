@@ -14,6 +14,7 @@ import { espera, useContextoMemos, useMemos } from "@/lib/memos";
 import { EN_CURSO, tituloRendicion, useRendiciones } from "@/lib/rendiciones";
 import { useSolicitudes } from "@/lib/solicitudes";
 import { entrar, salir, useSesion, type Persona } from "@/lib/sesion";
+import { DialogoVerComo, FranjaVerComo } from "./ver-como";
 import {
   IconoAjustes,
   IconoBandeja,
@@ -197,6 +198,7 @@ function Armazon({
         onSolicitar={setSolicitar}
       />
       <div className="flex min-w-0 flex-1 flex-col">
+        <FranjaVerComo persona={persona} />
         <CabeceraMovil persona={persona} modulo={modulo} />
         <main key={camino} className="animar-entrada relative min-w-0 flex-1 px-4 pb-28 pt-4 md:px-7 md:pb-10 md:pt-5.5">
           {/* Quién está dentro, arriba a la derecha (como INROCONTA); los títulos le dejan sitio. */}
@@ -558,6 +560,8 @@ function Iniciales({ persona }: { persona: Persona }) {
 function Cuenta({ persona }: { persona: Persona }) {
   const [abierto, setAbierto] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
+  const [verComo, setVerComo] = useState(false);
+  const cerrarVerComo = useCallback(() => setVerComo(false), []);
   const caja = useRef<HTMLDivElement>(null);
   const permisos = useContextoMemos(persona.correo).contexto?.permisos;
   const rol = persona.es_administracion
@@ -595,7 +599,19 @@ function Cuenta({ persona }: { persona: Persona }) {
         <div className="animar-dialogo absolute right-0 top-10 z-50 w-64 rounded-card border border-control bg-surface p-3.5 text-xs">
           {persona.nombre && <p className="truncate text-[13px] font-bold text-ink">{persona.nombre}</p>}
           <p className="truncate text-ink-2">{persona.correo}</p>
-          <p className="mt-0.5 text-ink-3">{rol}</p>
+          <p className="mt-0.5 text-ink-3">{persona.superadmin ? `${rol} · superadmin` : rol}</p>
+          {persona.superadmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setAbierto(false);
+                setVerComo(true);
+              }}
+              className="mt-3 w-full rounded-[9px] border border-control px-3 py-2 text-left text-[12.5px] font-semibold text-ink-2 hover:bg-surface-2 hover:text-ink active:bg-surface-3"
+            >
+              Ver como…
+            </button>
+          )}
           <button
             type="button"
             disabled={saliendo}
@@ -609,6 +625,7 @@ function Cuenta({ persona }: { persona: Persona }) {
           </button>
         </div>
       )}
+      {verComo && <DialogoVerComo onCerrar={cerrarVerComo} />}
     </div>
   );
 }

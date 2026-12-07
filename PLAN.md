@@ -214,3 +214,16 @@ repositorio. Cruce de áreas de InroMails al catálogo: IRP 00→Gerencia genera
 07→Logística (Comercio exterior por subárea), 08→Innovación, 10→Área técnica,
 11→Producción, 15→Transformación digital. «IRP 09 - OPERACIONES» no tiene
 equivalente: quedó sin área y marcado para revisar.
+
+## 5h. «Ver como…» para superadmin (7-dic-2026)
+
+Aplicada en producción (versión 20261207230006) y función `ver-como` desplegada.
+`personas.superadmin` solo se da con SQL directo (un trigger lo impide desde la
+app); hoy lo tienen t.donoso@ y f.suarez@. Desde el menú de la cuenta eligen a
+una persona: la función anota la suplantación en `suplantaciones` y entrega un
+enlace de un solo uso que abre la sesión de esa persona en ese navegador; la
+sesión se ata con `reclamar_suplantacion` (dentro de 2 minutos, una vez). Desde
+ahí `historial`, `memo_eventos` y `trabajadores_cambios` anotan
+`suplantado_por`. Una franja amarilla lo recuerda siempre; «Volver a mi cuenta»
+cierra y revoca la sesión prestada, y a las 2 horas se cierra sola. No se
+suplanta a otro superadmin ni a quien nunca entró.
