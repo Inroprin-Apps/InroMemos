@@ -45,7 +45,14 @@ export function Trabajadores() {
   );
 }
 
-type Filtro = { texto: string; empresa: "" | Empresa; soloRevisar: boolean; inactivos: boolean };
+type Falta = "" | "irp" | "jefe" | "correo" | "revisar";
+type Filtro = { texto: string; empresa: "" | Empresa; falta: Falta; inactivos: boolean };
+const FALTA: Record<Exclude<Falta, "">, { texto: string; cumple: (t: Trabajador) => boolean }> = {
+  irp: { texto: "sin IRP", cumple: (t) => t.irp == null },
+  jefe: { texto: "sin jefe", cumple: (t) => !t.jefe_dni },
+  correo: { texto: "sin correo", cumple: (t) => !t.correo },
+  revisar: { texto: "por revisar", cumple: (t) => !!t.revisar },
+};
 const SIN_IRP = -1;
 const nombreCorto = (n: string) => nombrePropio(n).split(",").reverse().join(" ").trim();
 
@@ -54,7 +61,7 @@ function Contenido({ nuevo }: { nuevo: number }) {
   const [lista, setLista] = useState<Trabajador[] | null>(null);
   const [irps, setIrps] = useState<Irp[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filtro, setFiltro] = useState<Filtro>({ texto: "", empresa: "", soloRevisar: false, inactivos: false });
+  const [filtro, setFiltro] = useState<Filtro>({ texto: "", empresa: "", falta: "", inactivos: false });
   // Lo que está abierto en el panel: un DNI, «nuevo», o nada.
   const [abierto, setAbierto] = useState<string | null>(null);
   const ultimoNuevo = useRef(nuevo);
@@ -88,7 +95,7 @@ function Contenido({ nuevo }: { nuevo: number }) {
   const visibles = lista.filter(
     (t) =>
       (filtro.inactivos || t.activo) &&
-      (!filtro.soloRevisar || t.revisar) &&
+      (!filtro.falta || FALTA[filtro.falta].cumple(t)) &&
       (!filtro.empresa || t.empresa === filtro.empresa) &&
       (!texto || `${t.nombre} ${t.dni} ${t.correo ?? ""} ${t.puesto} ${t.subarea} ${t.codigo ?? ""}`.toLowerCase().includes(texto)),
   );
@@ -115,10 +122,26 @@ function Contenido({ nuevo }: { nuevo: number }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
         <Etiqueta tono="neutro">{activos.length} activos</Etiqueta>
-        <Etiqueta tono={activos.some((t) => t.irp == null) ? "aviso" : "ok"}>{activos.filter((t) => t.irp == null).length} sin IRP</Etiqueta>
-        <Etiqueta tono="neutro">{activos.filter((t) => !t.jefe_dni).length} sin jefe</Etiqueta>
-        <Etiqueta tono="neutro">{activos.filter((t) => !t.correo).length} sin correo</Etiqueta>
-        <Etiqueta tono={activos.some((t) => t.revisar) ? "aviso" : "ok"}>{lista.filter((t) => t.revisar).length} por revisar</Etiqueta>
+        {/* Cada etiqueta filtra: un clic muestra solo a esas personas, otro clic lo quita. */}
+        {(Object.keys(FALTA) as Exclude<Falta, "">[]).map((k) => {
+          const n = (filtro.inactivos ? lista : activos).filter(FALTA[k].cumple).length;
+          const puesto = filtro.falta === k;
+          return (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={puesto}
+              title={puesto ? "Quitar el filtro" : `Ver solo a quienes están ${FALTA[k].texto}`}
+              onClick={() => setFiltro({ ...filtro, falta: puesto ? "" : k })}
+              className={`rounded-full transition-shadow ${puesto ? "ring-2 ring-primary ring-offset-1" : "hover:ring-1 hover:ring-line"}`}
+            >
+              <Etiqueta tono={n === 0 ? "ok" : k === "irp" || k === "revisar" ? "aviso" : "neutro"}>
+                {n} {FALTA[k].texto}
+                {puesto ? " ✕" : ""}
+              </Etiqueta>
+            </button>
+          );
+        })}
       </div>
 
       <div className="flex flex-wrap items-center gap-3 rounded-card border border-control bg-surface p-3">
@@ -134,10 +157,6 @@ function Contenido({ nuevo }: { nuevo: number }) {
           <option value="INROPRIN">Trabaja en INROPRIN</option>
           <option value="INROPLAS">Trabaja en INROPLAS</option>
         </select>
-        <label className="flex items-center gap-2 text-[13.5px] text-ink-2">
-          <input type="checkbox" checked={filtro.soloRevisar} onChange={(e) => setFiltro({ ...filtro, soloRevisar: e.target.checked })} />
-          Solo lo que falta revisar
-        </label>
         <label className="flex items-center gap-2 text-[13.5px] text-ink-2">
           <input type="checkbox" checked={filtro.inactivos} onChange={(e) => setFiltro({ ...filtro, inactivos: e.target.checked })} />
           Ver cesados
