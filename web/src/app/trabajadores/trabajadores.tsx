@@ -93,8 +93,8 @@ function Contenido({ nuevo }: { nuevo: number }) {
       (!texto || `${t.nombre} ${t.dni} ${t.correo ?? ""} ${t.puesto} ${t.subarea} ${t.codigo ?? ""}`.toLowerCase().includes(texto)),
   );
   const grupos: { irp: Irp | null; gente: Trabajador[] }[] = [
-    { irp: null, gente: visibles.filter((t) => t.irp == null) },
     ...irps.map((i) => ({ irp: i, gente: visibles.filter((t) => t.irp === i.codigo) })),
+    { irp: null, gente: visibles.filter((t) => t.irp == null) },
   ].filter((g) => g.gente.length > 0);
 
   const guardado = (t: Trabajador) => {
@@ -140,7 +140,7 @@ function Contenido({ nuevo }: { nuevo: number }) {
         </label>
         <label className="flex items-center gap-2 text-[13.5px] text-ink-2">
           <input type="checkbox" checked={filtro.inactivos} onChange={(e) => setFiltro({ ...filtro, inactivos: e.target.checked })} />
-          Ver inactivos
+          Ver cesados
         </label>
       </div>
 
@@ -309,7 +309,7 @@ function Subarea({ nombre, gente, porDni, onAbrir }: { nombre: string; gente: Tr
                   )}
                   {!t.activo && (
                     <Etiqueta tono="neutro" className="!px-2 !py-0.5 !text-[11px]">
-                      inactivo
+                      cesado
                     </Etiqueta>
                   )}
                   {t.revisar && (
@@ -360,7 +360,7 @@ const CAMPOS: Record<string, string> = {
   sede: "Sede",
   correo: "Correo",
   jefe_dni: "Jefe",
-  activo: "Activo",
+  activo: "Trabaja actualmente",
   revisar: "Por revisar",
 };
 
@@ -585,9 +585,12 @@ function Panel({
               <span className={etiqueta}>Código de planilla</span>
               <input className={campo} value={datos.codigo ?? ""} onChange={(e) => poner("codigo", e.target.value.toUpperCase() || null)} />
             </label>
-            <label className="flex items-end gap-2 pb-2 text-[13.5px] text-ink">
-              <input type="checkbox" checked={datos.activo} onChange={(e) => poner("activo", e.target.checked)} />
-              Trabaja actualmente
+            <label>
+              <span className={etiqueta}>Situación</span>
+              <select className={campo} value={datos.activo ? "activo" : "cesado"} onChange={(e) => poner("activo", e.target.value === "activo")}>
+                <option value="activo">Trabaja actualmente</option>
+                <option value="cesado">Cesado (ya no trabaja)</option>
+              </select>
             </label>
             <label className="col-span-2">
               <span className={etiqueta}>Por revisar (vacío = en orden)</span>
