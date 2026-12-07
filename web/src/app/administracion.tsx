@@ -11,9 +11,14 @@ export function PaginaAdmin({
   titulo,
   descripcion,
   acciones,
+  permitido = (p) => p.es_administracion,
+  aviso = "Esta pantalla es solo para administración.",
   children,
 }: {
   activo: Activo;
+  /** Quién entra (por defecto, administración). */
+  permitido?: (persona: Persona) => boolean;
+  aviso?: string;
   titulo: string;
   descripcion: string;
   acciones?: ReactNode;
@@ -22,7 +27,7 @@ export function PaginaAdmin({
   return (
     <ConSesion activo={activo}>
       {(persona) =>
-        persona.es_administracion ? (
+        permitido(persona) ? (
           <div className="space-y-5">
             <header className="flex flex-wrap items-end justify-between gap-3 md:pr-12">
               <div>
@@ -34,7 +39,7 @@ export function PaginaAdmin({
             {children(persona)}
           </div>
         ) : (
-          <Aviso>Esta pantalla es solo para administración.</Aviso>
+          <Aviso>{aviso}</Aviso>
         )
       }
     </ConSesion>

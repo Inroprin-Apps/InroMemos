@@ -195,3 +195,22 @@ Pedido de Franco en la reunión: «la persona tiene permisos predefinidos de env
 - Códigos cortos de empresa y tipos de memo marcados «propuesto».
 - Si se importan los 204 memos históricos del respaldo de foto-grama.
 - Acordar con INROCONTA que memos y viáticos vivan en INROMEMOS (su v2 trae `006_viaticos.sql` del piloto INRO VIÁTICOS, parado desde el 8-oct).
+
+## 5g. Base de trabajadores (7-dic-2026)
+
+Aplicada en producción (versión 20261207224855). Tabla `trabajadores` con lo
+mínimo (DNI, código, nombre, planilla y empresa, área, subárea, puesto, sede,
+correo, jefe, activo, «por revisar»). Nada de direcciones, nacimientos,
+cuentas, sueldos ni teléfonos. La ven y editan administración y quien tenga
+`personas.gestiona_personal` (RRHH, se da en «Cuentas de acceso»); cada uno ve
+su propia fila. No se borra (se desactiva) y cada cambio queda en
+`trabajadores_cambios`. Pantalla «Trabajadores»: por área, cada jefe con su
+equipo debajo, y un panel para editar con su historial.
+
+Carga inicial (7-dic): 256 personas desde el Excel de RRHH, generada fuera del
+repositorio. Cruce de áreas de InroMails al catálogo: IRP 00→Gerencia general,
+01→Gestión de proyectos (o por subárea: Costos, Licitaciones), 02/03→Comercial,
+04→Administración y finanzas (Recursos humanos por subárea), 05→Contabilidad,
+07→Logística (Comercio exterior por subárea), 08→Innovación, 10→Área técnica,
+11→Producción, 15→Transformación digital. «IRP 09 - OPERACIONES» no tiene
+equivalente: quedó sin área y marcado para revisar.

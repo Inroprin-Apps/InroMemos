@@ -20,19 +20,20 @@ export type PersonaCompleta = {
   nombre: string;
   area_id: number | null;
   es_administracion: boolean;
+  gestiona_personal: boolean;
   activo: boolean;
   creado_en: string;
 };
 
 export async function leerPersonas(): Promise<PersonaCompleta[]> {
   return exigir(
-    await supabase().from("personas").select("id, correo, nombre, area_id, es_administracion, activo, creado_en").order("nombre"),
+    await supabase().from("personas").select("id, correo, nombre, area_id, es_administracion, gestiona_personal, activo, creado_en").order("nombre"),
   );
 }
 
 export async function cambiarPersona(
   id: string,
-  cambios: Partial<Pick<PersonaCompleta, "nombre" | "area_id" | "es_administracion" | "activo">>,
+  cambios: Partial<Pick<PersonaCompleta, "nombre" | "area_id" | "es_administracion" | "gestiona_personal" | "activo">>,
 ): Promise<PersonaCompleta> {
   return exigir(await supabase().from("personas").update(cambios).eq("id", id).select("*").single()) as PersonaCompleta;
 }

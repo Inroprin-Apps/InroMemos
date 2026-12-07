@@ -13,8 +13,8 @@ export function Personas() {
   return (
     <PaginaAdmin
       activo="personas"
-      titulo="Personas"
-      descripcion="Quien entra con su cuenta @inroprin.com aparece acá. Su área se usa en los memos; administración ve y revisa todo."
+      titulo="Cuentas de acceso"
+      descripcion="Quien entra con su cuenta @inroprin.com aparece acá. Su área se usa en los memos; administración ve y revisa todo; Trabajadores (RRHH) gestiona la base de personal."
     >
       {(persona) => <Contenido yo={persona} />}
     </PaginaAdmin>
@@ -66,13 +66,14 @@ function Contenido({ yo }: { yo: Persona }) {
       </div>
       {error && <Aviso>{error}</Aviso>}
       <div className="overflow-x-auto rounded-control border border-line">
-        <table className={`${tablaAdmin} min-w-[820px]`}>
+        <table className={`${tablaAdmin} min-w-[940px]`}>
           <thead>
             <tr className={cabeceraAdmin}>
               <th scope="col" className="px-3 py-2.5">Nombre</th>
               <th scope="col" className="px-3 py-2.5">Correo</th>
               <th scope="col" className="px-3 py-2.5">Área</th>
               <th scope="col" className="px-3 py-2.5">Administración</th>
+              <th scope="col" className="px-3 py-2.5">Trabajadores (RRHH)</th>
               <th scope="col" className="px-3 py-2.5">Activa</th>
               <th scope="col" className="px-3 py-2.5">Desde</th>
             </tr>
@@ -96,6 +97,14 @@ function Contenido({ yo }: { yo: Persona }) {
                       etiqueta={`${p.nombre || p.correo} en administración`}
                       disabled={soyYo}
                       onCambiar={(v) => cambiar(p.id, { es_administracion: v })}
+                    />
+                  </td>
+                  <td className="px-3 py-1.5">
+                    <Interruptor
+                      activo={p.es_administracion || p.gestiona_personal}
+                      etiqueta={`${p.nombre || p.correo} gestiona trabajadores`}
+                      disabled={p.es_administracion}
+                      onCambiar={(v) => cambiar(p.id, { gestiona_personal: v })}
                     />
                   </td>
                   <td className="px-3 py-1.5">
