@@ -76,6 +76,53 @@ export async function sacarDeUnidad(correo: string, unidadId: number) {
 }
 
 // ---------------------------------------------------------------------------
+// Envío directo por tipo de memo: lo que una persona emite sin pasar por su jefe
+// ---------------------------------------------------------------------------
+
+export type PermisoTipo = {
+  id: number;
+  correo: string;
+  unidad_id: number;
+  tipo_codigo: string;
+  /** Sin tope: cualquier monto. */
+  tope: number | null;
+  tope_moneda: "PEN" | "USD" | "EUR";
+  /** Último día en que vale (aaaa-mm-dd). */
+  hasta: string | null;
+  nota: string;
+  activo: boolean;
+  creado_por: string;
+  cambiado_por: string;
+  cambiado_en: string;
+};
+
+export type NuevoPermiso = Pick<PermisoTipo, "correo" | "unidad_id" | "tipo_codigo" | "tope" | "tope_moneda" | "hasta" | "nota">;
+
+export async function leerPermisosTipo(): Promise<PermisoTipo[]> {
+  const r = await supabase()
+    .from("permisos_tipo")
+    .select("id, correo, unidad_id, tipo_codigo, tope, tope_moneda, hasta, nota, activo, creado_por, cambiado_por, cambiado_en")
+    .order("correo")
+    .order("tipo_codigo");
+  revisar(r);
+  return (r.data ?? []).map((p) => ({ ...p, tope: p.tope == null ? null : Number(p.tope) })) as PermisoTipo[];
+}
+
+/** Da el permiso; si ya existía (apagado), lo vuelve a encender con los datos nuevos. */
+export async function darPermisoTipo(p: NuevoPermiso) {
+  revisar(
+    await supabase()
+      .from("permisos_tipo")
+      .upsert({ ...p, activo: true }, { onConflict: "correo,unidad_id,tipo_codigo" }),
+  );
+}
+
+/** Los permisos no se borran: se apagan, y queda quién lo hizo. */
+export async function cambiarPermisoTipo(id: number, cambios: Partial<Pick<PermisoTipo, "activo" | "tope" | "tope_moneda" | "hasta" | "nota">>) {
+  revisar(await supabase().from("permisos_tipo").update(cambios).eq("id", id));
+}
+
+// ---------------------------------------------------------------------------
 // La copia de INROCONTA: cuándo se trajo y cuánto hay
 // ---------------------------------------------------------------------------
 

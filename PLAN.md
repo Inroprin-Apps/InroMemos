@@ -169,6 +169,17 @@ Quedó abierto en la prueba:
 - **Control del viaje:** la rendición muestra las fechas del viaje y avisa (sin bloquear) los comprobantes de fuera de esas fechas.
 - **Resumen por proyecto** cuando el gasto cae en más de uno, y la lista de rendiciones se actualiza sola al volver a la pestaña.
 
+## 5f. Envío directo por persona y tipo de memo (7-dic-2026)
+
+Pedido de Franco en la reunión: «la persona tiene permisos predefinidos de envío de ciertas cosas; lo que no tiene permitido va a aprobación de su jefe inmediato» (firma de fianzas, pago de luz o de agua…).
+
+- **Tabla `permisos_tipo`** (migración `…_permisos_por_tipo.sql`): persona + área + tipo de memo, con **tope** opcional (monto y moneda) y **fecha hasta** opcional. Solo administración los da; nadie se los da a sí mismo; no se borran, se apagan, y queda quién los dio y quién los cambió.
+- **`modo_envio(memo)`**: una sola regla para la base y la pantalla. Dice si el memo sale aprobado (`area`, `jefe`, `permiso`) o va a `aprobacion`, y por qué (por ejemplo, «pasa el tope»). `emitir_memo` decide con ella y la bitácora guarda `modo_envio` y el permiso usado.
+- **Pantallas:** tarjeta «Envío directo por tipo de memo» en *Áreas y permisos de memos*; el botón del memo dice «Emitir (sale aprobado)» o «Enviar a aprobación» con la explicación; la bitácora muestra «enviado directo por permiso».
+- **No cambia:** el paso a pagos (una cuenta nueva o distinta se sigue verificando), ni lo que ya salía aprobado (área sin aprobación, jefe sin pago).
+- **Pruebas:** `supabase/pruebas/permisos_tipo.sql`.
+- **Aplicada en producción** el 7-dic-2026 (versión `20261207222526`). Pendiente: cargar los permisos reales con Finanzas.
+
 ## 6. Lo que sigue
 
 | # | Qué | Depende de |

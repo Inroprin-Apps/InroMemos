@@ -37,3 +37,4 @@ done
 correr "$aqui/permisos.sql"
 correr "$aqui/memos.sql"
 correr "$aqui/ciclo.sql"
+correr "$aqui/permisos_tipo.sql"

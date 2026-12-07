@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ENTREGA_VIATICOS, recargarContexto, useContextoMemos, type Contexto, type Unidad } from "@/lib/memos";
+import { dinero, ENTREGA_VIATICOS, recargarContexto, useContextoMemos, type Contexto, type TipoMemo, type Unidad } from "@/lib/memos";
 import {
   activarTipo,
   agregarUsuario,
+  cambiarPermisoTipo,
+  darPermisoTipo,
   guardarParametros,
   guardarSemilla,
   guardarUnidad,
@@ -12,18 +14,21 @@ import {
   leerConfiguracion,
   generarTokenInroPay,
   leerInroconta,
+  leerPermisosTipo,
   leerSalud,
   ponerEnUnidad,
   sacarDeUnidad,
   traerDeInroconta,
   type Correlativo,
   type EstadoInroconta,
+  type NuevoPermiso,
+  type PermisoTipo,
   type Salud,
   type UsuarioMemo,
 } from "@/lib/memos-admin";
 import type { Persona } from "@/lib/sesion";
 import { Interruptor, PaginaAdmin } from "../../administracion";
-import { Aviso, botonPrincipal, campoSuelto } from "../../piezas";
+import { Aviso, botonPrincipal, campoSuelto, Etiqueta } from "../../piezas";
 import { ChipPropuesta, Tarjeta } from "../piezas-memo";
 
 export function ConfiguracionMemos() {
@@ -31,7 +36,7 @@ export function ConfiguracionMemos() {
     <PaginaAdmin
       activo="memos-config"
       titulo="Áreas y permisos de memos"
-      descripcion="Quién aprueba en cada área, quién emite, quién ve KPIs o memos de otras áreas, y desde qué número sigue cada serie."
+      descripcion="Quién aprueba en cada área, quién emite, qué tipos envía directo, quién ve KPIs o memos de otras áreas, y desde qué número sigue cada serie."
     >
       {(persona) => <Contenido persona={persona} />}
     </PaginaAdmin>
@@ -42,12 +47,15 @@ const anioLima = () => Number(new Date().toLocaleDateString("en-CA", { timeZone:
 
 function Contenido({ persona }: { persona: Persona }) {
   const { contexto, error } = useContextoMemos(persona.correo);
-  const [config, setConfig] = useState<{ usuarios: UsuarioMemo[]; correlativos: Correlativo[] } | null>(null);
+  const [config, setConfig] = useState<{ usuarios: UsuarioMemo[]; correlativos: Correlativo[]; permisos: PermisoTipo[] } | null>(null);
   const [falla, setFalla] = useState<string | null>(null);
   const [hecho, setHecho] = useState<string | null>(null);
 
   const recargar = useCallback(() => {
-    leerConfiguracion().then(setConfig, (e: Error) => setFalla(e.message));
+    Promise.all([leerConfiguracion(), leerPermisosTipo()]).then(
+      ([c, permisos]) => setConfig({ ...c, permisos }),
+      (e: Error) => setFalla(e.message),
+    );
   }, []);
   useEffect(recargar, [recargar]);
 
@@ -105,6 +113,14 @@ function Contenido({ persona }: { persona: Persona }) {
       </Tarjeta>
 
       <Personas usuarios={config.usuarios} unidades={unidades} hacer={hacer} />
+      <EnvioDirecto
+        permisos={config.permisos}
+        usuarios={config.usuarios}
+        unidades={unidades}
+        tipos={contexto.catalogos.tipos}
+        yo={persona.correo}
+        hacer={hacer}
+      />
       <DatosInroconta />
       <ConexionInroPay />
       <SaludSistema />
@@ -475,6 +491,224 @@ function SaludSistema() {
             ))}
           </ul>
         </>
+      )}
+    </Tarjeta>
+  );
+}
+
+const hoyLima = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
+
+/**
+ * Permisos por persona y tipo de memo (reunión del 7-dic-2026): lo que una
+ * persona tiene permitido sale aprobado al emitir; lo demás va a su jefe.
+ * Ejemplos: firma de fianzas, pago de luz o de agua.
+ */
+function EnvioDirecto({
+  permisos,
+  usuarios,
+  unidades,
+  tipos,
+  yo,
+  hacer,
+}: {
+  permisos: PermisoTipo[];
+  usuarios: UsuarioMemo[];
+  unidades: Unidad[];
+  tipos: TipoMemo[];
+  yo: string;
+  hacer: (f: () => Promise<unknown>, ok: string) => void;
+}) {
+  const vacio: NuevoPermiso = { correo: "", unidad_id: 0, tipo_codigo: "", tope: null, tope_moneda: "PEN", hasta: null, nota: "" };
+  const [nuevo, setNuevo] = useState<NuevoPermiso>(vacio);
+  const [tope, setTope] = useState("");
+  const [verApagados, setVerApagados] = useState(false);
+
+  const nombreUnidad = (id: number) => {
+    const u = unidades.find((x) => x.id === id);
+    return u ? `${u.empresa?.codigo ?? ""} · ${u.nombre}` : String(id);
+  };
+  const nombreTipo = (codigo: string) => tipos.find((t) => t.codigo === codigo)?.nombre ?? codigo;
+  // Las áreas donde emite la persona elegida: es miembro, jefe o suplente.
+  const elegido = usuarios.find((u) => u.correo === nuevo.correo);
+  const areas = elegido
+    ? unidades.filter((x) => elegido.unidades.includes(x.id) || x.jefe_correo === elegido.correo || x.suplente_correo === elegido.correo)
+    : [];
+  const familias = [...new Set(tipos.filter((t) => t.activo).map((t) => t.familia))];
+  const hoy = hoyLima();
+  const lista = permisos.filter((p) => verApagados || p.activo);
+  const apagados = permisos.length - permisos.filter((p) => p.activo).length;
+  const listo = nuevo.correo && nuevo.unidad_id && nuevo.tipo_codigo && (tope === "" || Number(tope) > 0);
+
+  return (
+    <Tarjeta titulo="Envío directo por tipo de memo" nota="Lo que una persona puede emitir sin pasar por su jefe. Lo demás sigue yendo a aprobación">
+      <p className="mb-3 text-[13px] text-ink-2">
+        Para memos que sí o sí se hacen (firma de fianzas, pago de luz o de agua…). El memo sale aprobado al emitir y la bitácora dice que fue
+        «enviado directo por permiso». Nadie se da permisos a sí mismo, y una cuenta bancaria nueva o distinta se sigue verificando antes de pagar.
+      </p>
+      <form
+        className="mb-4 grid gap-2.5 rounded-row bg-surface-2 p-3.5 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.2fr_1.6fr_0.7fr_0.6fr_0.9fr]"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!listo) return;
+          const p = { ...nuevo, tope: tope === "" ? null : Number(tope), nota: nuevo.nota.trim() };
+          hacer(() => darPermisoTipo(p), `${p.correo}: envía directo «${nombreTipo(p.tipo_codigo)}» en ${nombreUnidad(p.unidad_id)}.`);
+          setNuevo(vacio);
+          setTope("");
+        }}
+      >
+        <select
+          aria-label="Persona"
+          className={`text-[13px] ${campoSuelto}`}
+          value={nuevo.correo}
+          onChange={(e) => setNuevo({ ...nuevo, correo: e.target.value, unidad_id: 0 })}
+        >
+          <option value="">Persona…</option>
+          {usuarios
+            .filter((u) => u.activo && u.correo !== yo)
+            .map((u) => (
+              <option key={u.correo} value={u.correo}>
+                {u.correo}
+              </option>
+            ))}
+        </select>
+        <select
+          aria-label="Área donde emite"
+          className={`text-[13px] ${campoSuelto}`}
+          value={nuevo.unidad_id || ""}
+          disabled={!elegido}
+          onChange={(e) => setNuevo({ ...nuevo, unidad_id: Number(e.target.value) })}
+        >
+          <option value="">{elegido && !areas.length ? "No emite en ningún área" : "Área…"}</option>
+          {areas.map((x) => (
+            <option key={x.id} value={x.id}>
+              {nombreUnidad(x.id)}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Tipo de memo"
+          className={`text-[13px] ${campoSuelto}`}
+          value={nuevo.tipo_codigo}
+          onChange={(e) => setNuevo({ ...nuevo, tipo_codigo: e.target.value })}
+        >
+          <option value="">Tipo de memo…</option>
+          {familias.map((f) => (
+            <optgroup key={f} label={f}>
+              {tipos
+                .filter((t) => t.activo && t.familia === f)
+                .map((t) => (
+                  <option key={t.codigo} value={t.codigo}>
+                    {t.nombre}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+        <span className="flex gap-1.5">
+          <input
+            aria-label="Tope de monto (vacío: sin tope)"
+            className={`min-w-0 flex-1 text-right text-[13px] tabular-nums ${campoSuelto}`}
+            inputMode="decimal"
+            placeholder="Sin tope"
+            value={tope}
+            onChange={(e) => setTope(e.target.value.replace(/[^0-9.]/g, ""))}
+          />
+          <select
+            aria-label="Moneda del tope"
+            className={`text-[13px] ${campoSuelto}`}
+            value={nuevo.tope_moneda}
+            onChange={(e) => setNuevo({ ...nuevo, tope_moneda: e.target.value as NuevoPermiso["tope_moneda"] })}
+          >
+            <option value="PEN">S/</option>
+            <option value="USD">US$</option>
+            <option value="EUR">€</option>
+          </select>
+        </span>
+        <input
+          aria-label="Vale hasta (vacío: sin fecha)"
+          title="Vale hasta (vacío: sin fecha)"
+          className={`text-[13px] ${campoSuelto}`}
+          type="date"
+          min={hoy}
+          value={nuevo.hasta ?? ""}
+          onChange={(e) => setNuevo({ ...nuevo, hasta: e.target.value || null })}
+        />
+        <button type="submit" disabled={!listo} className={`text-[13px] ${botonPrincipal}`}>
+          Dar permiso
+        </button>
+        <input
+          aria-label="Nota"
+          className={`text-[13px] sm:col-span-2 lg:col-span-6 ${campoSuelto}`}
+          maxLength={200}
+          placeholder="Nota (opcional): por qué, quién lo pidió…"
+          value={nuevo.nota}
+          onChange={(e) => setNuevo({ ...nuevo, nota: e.target.value })}
+        />
+      </form>
+
+      {lista.length === 0 ? (
+        <p className="text-[13px] text-ink-3">Nadie tiene envío directo todavía: todos los memos van a aprobación del jefe del área.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-[13px]">
+            <thead>
+              <tr className="border-b border-control text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-ink-3">
+                <th className="py-2.5 pr-3 font-semibold">Persona</th>
+                <th className="py-2.5 pr-3 font-semibold">Área</th>
+                <th className="py-2.5 pr-3 font-semibold">Tipo de memo</th>
+                <th className="py-2.5 pr-3 text-right font-semibold">Tope</th>
+                <th className="py-2.5 pr-3 font-semibold">Vale hasta</th>
+                <th className="py-2.5 font-semibold">Activo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lista.map((p) => {
+                const vencido = p.hasta != null && p.hasta < hoy;
+                return (
+                  <tr key={p.id} className={`border-b border-line align-middle last:border-0 ${p.activo ? "" : "text-ink-3"}`}>
+                    <td className="py-2.5 pr-3">
+                      <b className={`font-semibold ${p.activo ? "text-ink" : ""}`}>{p.correo}</b>
+                      {p.nota && <span className="block text-[11.5px] text-ink-3">{p.nota}</span>}
+                    </td>
+                    <td className="py-2.5 pr-3">{nombreUnidad(p.unidad_id)}</td>
+                    <td className="py-2.5 pr-3">
+                      {nombreTipo(p.tipo_codigo)}
+                      <span className="block text-[11.5px] text-ink-3">{p.tipo_codigo}</span>
+                    </td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">{p.tope == null ? "Sin tope" : dinero(p.tope, p.tope_moneda)}</td>
+                    <td className="py-2.5 pr-3">
+                      {p.hasta ? new Date(`${p.hasta}T12:00:00`).toLocaleDateString("es-PE", { dateStyle: "medium" }) : "Sin fecha"}
+                      {vencido && (
+                        <Etiqueta tono="aviso" className="ml-1.5">
+                          Vencido
+                        </Etiqueta>
+                      )}
+                    </td>
+                    <td className="py-2.5">
+                      <span className="flex items-center gap-2">
+                        <Interruptor
+                          activo={p.activo}
+                          etiqueta={`${p.correo} envía directo ${nombreTipo(p.tipo_codigo)}`}
+                          onCambiar={(v) =>
+                            hacer(() => cambiarPermisoTipo(p.id, { activo: v }), `${p.correo}: envío directo ${v ? "encendido" : "apagado"}.`)
+                          }
+                        />
+                        <span className="text-[11.5px] text-ink-3" title={`Último cambio: ${p.cambiado_por || "—"}`}>
+                          {p.cambiado_por ? `por ${p.cambiado_por.split("@")[0]}` : ""}
+                        </span>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {apagados > 0 && (
+        <button type="button" className="mt-2.5 text-[12.5px] font-semibold text-primary-strong hover:underline" onClick={() => setVerApagados(!verApagados)}>
+          {verApagados ? "Ocultar los apagados" : `Ver los apagados (${apagados})`}
+        </button>
       )}
     </Tarjeta>
   );

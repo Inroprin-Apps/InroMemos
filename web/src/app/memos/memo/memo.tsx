@@ -24,6 +24,8 @@ import {
   quitarLinea,
   redactar,
   revisarMemo,
+  modoEnvio,
+  type ModoEnvio,
   verificarCuenta,
   useContextoMemos,
   type CambiosLinea,
@@ -90,9 +92,13 @@ function Memo_({
   const editable = memo.emisor_id === persona.id && (memo.estado === "borrador" || memo.estado === "observado");
   const [falla, setFalla] = useState<string | null>(null);
   const [revision, setRevision] = useState<Revision[] | null>(null);
+  const [envio, setEnvio] = useState<ModoEnvio | null>(null);
 
   const revisar = useCallback(() => {
-    if (editable) revisarMemo(memo.id).then(setRevision, () => setRevision(null));
+    if (!editable) return;
+    revisarMemo(memo.id).then(setRevision, () => setRevision(null));
+    // Cómo sale (directo o a aprobación) depende del tipo y del total: se pregunta otra vez.
+    modoEnvio(memo.id).then(setEnvio, () => setEnvio(null));
   }, [editable, memo.id]);
   useEffect(revisar, [revisar, lineas]);
 
@@ -187,7 +193,7 @@ function Memo_({
                   <AvisoCorte />
                 </div>
               )}
-              <Enviar memo={memo} revision={revision} esAprobador={permisos.aprueba.includes(memo.unidad_id)} onHecho={onCambio} />
+              <Enviar memo={memo} revision={revision} envio={envio} onHecho={onCambio} />
             </Tarjeta>
             <Bitacora eventos={eventos} />
           </div>
@@ -921,7 +927,7 @@ function LineaEditable({
 // Enviar
 // ---------------------------------------------------------------------------
 
-function Enviar({ memo, revision, esAprobador, onHecho }: { memo: Memo; revision: Revision[] | null; esAprobador: boolean; onHecho: () => void }) {
+function Enviar({ memo, revision, envio, onHecho }: { memo: Memo; revision: Revision[] | null; envio: ModoEnvio | null; onHecho: () => void }) {
   const [enviando, setEnviando] = useState(false);
   const [falla, setFalla] = useState<string | null>(null);
   const [descartar, setDescartar] = useState(false);
@@ -973,12 +979,10 @@ function Enviar({ memo, revision, esAprobador, onHecho }: { memo: Memo; revision
         className={`mt-3 flex w-full items-center justify-center gap-2 ${botonPrincipal}`}
       >
         <IconoEnviar className="h-4 w-4" />
-        {enviando ? "Enviando…" : esAprobador && !memo.requiere_pago ? "Emitir (lo apruebas al emitir)" : "Enviar a aprobación"}
+        {enviando ? "Enviando…" : envio && envio.modo !== "aprobacion" ? "Emitir (sale aprobado)" : "Enviar a aprobación"}
       </button>
-      {esAprobador && memo.requiere_pago && (
-        <p className="mt-2 text-[12px] text-ink-3">
-          Es un memo con pago: lo aprueba otra persona (el suplente o el jefe del área; si no hay, administración). Nadie se aprueba sus propios pagos.
-        </p>
+      {envio && (
+        <p className={`mt-2 text-[12px] ${envio.modo === "permiso" ? "font-semibold text-success-strong" : "text-ink-3"}`}>{envio.explicacion}</p>
       )}
       {memo.estado === "borrador" &&
         (descartar ? (
@@ -1337,13 +1341,15 @@ function Bitacora({ eventos }: { eventos: Evento[] }) {
     <Tarjeta titulo="Bitácora" nota="Quién hizo qué y cuándo. No se borra.">
       <ol className="space-y-2.5">
         {eventos.map((e) => {
-          const d = e.detalle as { comentario?: string; motivo?: string; valoracion?: number; aprobado_por_emision?: boolean };
+          const d = e.detalle as { comentario?: string; motivo?: string; valoracion?: number; aprobado_por_emision?: boolean; modo_envio?: string };
           return (
             <li key={e.id} className="flex gap-3 text-[13px]">
               <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
               <span className="min-w-0">
                 <b className="font-semibold text-ink">{PALABRAS_EVENTO[e.tipo] ?? e.tipo}</b>
-                {d.aprobado_por_emision && <span className="text-ink-2"> · aprobado al emitir</span>}
+                {d.aprobado_por_emision && (
+                  <span className="text-ink-2"> · {d.modo_envio === "permiso" ? "enviado directo por permiso" : "aprobado al emitir"}</span>
+                )}
                 <span className="text-ink-2"> · {e.actor_nombre || "el sistema"}</span>
                 <span className="block text-[11.5px] text-ink-3">
                   {new Date(e.en).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "medium", timeStyle: "short" })}
