@@ -504,6 +504,7 @@ function Panel({
                     <li key={c.id} className="rounded-control border border-line px-3 py-2 text-[12.5px]">
                       <p className="font-semibold text-ink-2">
                         {new Date(c.cuando).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" })} · {c.quien}
+                        {c.suplantado_por ? ` (hecho por ${c.suplantado_por})` : ""}
                       </p>
                       <ul className="mt-1 text-ink-3">
                         {Object.entries(c.cambios).map(([k, v]) => (

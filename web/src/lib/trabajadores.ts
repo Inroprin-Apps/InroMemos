@@ -36,6 +36,8 @@ export type CambioTrabajador = {
   id: number;
   cuando: string;
   quien: string;
+  /** Si lo hizo un superadmin «viendo como» esta persona. */
+  suplantado_por: string | null;
   cambios: Record<string, { antes: unknown; despues: unknown }>;
 };
 
@@ -58,7 +60,7 @@ export async function cambiarTrabajador(dni: string, cambios: Partial<DatosTraba
 
 export async function leerCambiosTrabajador(dni: string): Promise<CambioTrabajador[]> {
   return exigir(
-    await supabase().from("trabajadores_cambios").select("id, cuando, quien, cambios").eq("dni", dni).order("cuando", { ascending: false }).limit(50),
+    await supabase().from("trabajadores_cambios").select("id, cuando, quien, suplantado_por, cambios").eq("dni", dni).order("cuando", { ascending: false }).limit(50),
   ) as CambioTrabajador[];
 }
 

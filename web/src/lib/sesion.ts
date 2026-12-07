@@ -13,6 +13,8 @@ export type Persona = {
   es_administracion: boolean;
   /** Gestiona la base de trabajadores (RRHH). Puede faltar en una sesión guardada de antes. */
   gestiona_personal?: boolean;
+  /** Puede «ver como» cualquier persona (solo se da con SQL en la base). */
+  superadmin?: boolean;
 };
 
 export type Sesion =
@@ -63,7 +65,7 @@ function iniciar() {
     }
     const { data, error } = await cliente
       .from("personas")
-      .select("id, correo, nombre, area_id, es_administracion, gestiona_personal")
+      .select("id, correo, nombre, area_id, es_administracion, gestiona_personal, superadmin")
       .eq("id", uid)
       .single();
     // Sin señal no se sabe nada nuevo de la cuenta: se sigue con lo último
