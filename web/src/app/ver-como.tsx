@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Persona } from "@/lib/sesion";
 import { empezarVerComo, leerMiSuplantacion, leerParaVerComo, volverAMiCuenta, type MiSuplantacion, type ParaVerComo } from "@/lib/ver-como";
 import { IconoCerrar } from "./iconos";
@@ -78,7 +79,8 @@ export function DialogoVerComo({ onCerrar }: { onCerrar: () => void }) {
     }
   };
 
-  return (
+  // Al cuerpo de la página, para que «fixed» sea respecto de la pantalla.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/30 p-4 pt-[10vh]" onClick={onCerrar}>
       <div role="dialog" aria-label="Ver como" className="animar-dialogo flex max-h-[75vh] w-full max-w-lg flex-col rounded-card border border-control bg-surface shadow-card" onClick={(e) => e.stopPropagation()}>
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
@@ -121,6 +123,7 @@ export function DialogoVerComo({ onCerrar }: { onCerrar: () => void }) {
           ))}
         </ul>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

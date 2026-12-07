@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useCatalogos } from "@/lib/catalogos";
 import type { Catalogo } from "@/lib/tipos";
 import {
@@ -370,7 +371,9 @@ function Panel({
   };
 
   const etiqueta = "mb-1 block text-[12px] font-semibold text-ink-2";
-  return (
+  // Al cuerpo de la página: dentro del contenido animado, «fixed» quedaría
+  // pegado al contenido (y fuera de la vista al bajar), no a la pantalla.
+  return createPortal(
     <>
       <div className="fixed inset-0 z-30 bg-ink/30" onClick={onCerrar} />
       <aside
@@ -530,6 +533,7 @@ function Panel({
           </button>
         </footer>
       </aside>
-    </>
+    </>,
+    document.body,
   );
 }
