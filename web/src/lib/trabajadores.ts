@@ -18,6 +18,8 @@ export type Trabajador = {
   empresa_planilla: Empresa | null;
   empresa: Empresa | null;
   area_id: number | null;
+  /** IRP 00…15: la estructura oficial (tabla irps). */
+  irp: number | null;
   area_origen: string;
   subarea: string;
   puesto: string;
@@ -31,6 +33,30 @@ export type Trabajador = {
 };
 
 export type DatosTrabajador = Omit<Trabajador, "area_origen" | "actualizado_por" | "actualizado_en">;
+
+export type Irp = { codigo: number; nombre: string; jefe_dni: string | null; activo: boolean };
+
+export const codigoIrp = (n: number) => `IRP ${String(n).padStart(2, "0")}`;
+
+export async function leerIrps(): Promise<Irp[]> {
+  return exigir(await supabase().from("irps").select("*").order("codigo")) as Irp[];
+}
+
+export async function cambiarIrp(codigo: number, cambios: Partial<Pick<Irp, "nombre" | "jefe_dni" | "activo">>): Promise<Irp> {
+  return exigir(await supabase().from("irps").update(cambios).eq("codigo", codigo).select("*").single()) as Irp;
+}
+
+/**
+ * Quién lleva una subárea: a quien más gente de ella reporta (sin contarse a
+ * sí mismo). Así «Gestión de proyectos» dice Kory aunque Kory reporte a Alejandro.
+ */
+export function jefeDeSubarea(gente: Trabajador[]): string | null {
+  const cuenta = new Map<string, number>();
+  for (const t of gente) if (t.jefe_dni && t.jefe_dni !== t.dni) cuenta.set(t.jefe_dni, (cuenta.get(t.jefe_dni) ?? 0) + 1);
+  let mejor: string | null = null;
+  for (const [dni, n] of cuenta) if (!mejor || n > (cuenta.get(mejor) ?? 0)) mejor = dni;
+  return mejor;
+}
 
 export type CambioTrabajador = {
   id: number;
