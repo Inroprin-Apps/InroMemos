@@ -20,7 +20,7 @@ import {
   type Memo,
 } from "@/lib/memos";
 import type { Persona } from "@/lib/sesion";
-import { IconoBajar, IconoBuscar, IconoCarpeta, IconoMas, IconoPulso, IconoReloj, IconoSincronizar } from "../iconos";
+import { IconoBajar, IconoBuscar, IconoCarpeta, IconoCheck, IconoDerecha, IconoMas, IconoPulso, IconoReloj, IconoSincronizar } from "../iconos";
 import { ConSesion, marcarPestanaPanel } from "../marco";
 import { Aviso, botonPrincipal, botonSecundario, campoSuelto, Etiqueta } from "../piezas";
 import { PanelLateral } from "./panel-lateral";
@@ -340,6 +340,17 @@ function Contenido({ persona }: { persona: Persona }) {
             ? "Ves los memos que te enviaron. Para pedir uno, usa «Solicitar memo»: le llega a la jefatura del área y el área lo emite."
             : "Ves los memos que te enviaron. Para pedir uno, habla con quien emite memos en tu área."}
         </Aviso>
+      )}
+
+      {memos && contexto && (
+        <Bienvenida
+          persona={persona}
+          esperan={base.filter((m) => filtrar(m, "te-esperan", persona, contexto))}
+          contexto={contexto}
+          ahora={ahora}
+          viendo={pestana === "te-esperan"}
+          onRevisar={() => elegir("te-esperan")}
+        />
       )}
 
       {/* Teléfono: la bandeja de tres pestañas del diseño de Franco. */}
@@ -828,6 +839,96 @@ function Cifra({ etiqueta, valor, riesgo, onClick }: { etiqueta: string; valor: 
     </button>
   ) : (
     <div className={clase}>{cuerpo}</div>
+  );
+}
+
+/** «Tomás» de «Tomás Donoso» o de «DONOSO, TOMÁS». */
+function primerNombre(n: string): string {
+  const w = (n.includes(",") ? n.split(",")[1] : n).trim().split(/\s+/)[0] ?? "";
+  return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+}
+
+function saludo(ahora: number): string {
+  const h = Number(new Date(ahora).toLocaleString("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "America/Lima" }));
+  return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+}
+
+/**
+ * Lo primero que se ve: qué te toca hoy. Cuántos memos te esperan y de qué
+ * tipo, cuáles con pago tienen que aprobarse antes del corte para pagarse a
+ * tiempo, y cuáles ya pasaron la meta de atención.
+ */
+function Bienvenida({
+  persona,
+  esperan,
+  contexto,
+  ahora,
+  viendo,
+  onRevisar,
+}: {
+  persona: Persona;
+  esperan: Memo[];
+  contexto: Contexto;
+  ahora: number;
+  viendo: boolean;
+  onRevisar: () => void;
+}) {
+  const hola = `${saludo(ahora)}${persona.nombre ? `, ${primerNombre(persona.nombre)}` : ""}.`;
+  if (esperan.length === 0) {
+    return (
+      <p className="flex items-center gap-2 px-1 text-[13.5px] text-ink-2">
+        <IconoCheck className="h-4 w-4 shrink-0 text-success-strong" />
+        <span>
+          <b className="font-semibold text-ink">{hola}</b> No tienes memos pendientes.
+        </span>
+      </p>
+    );
+  }
+  const p = contexto.catalogos.parametros;
+  const que = (k: ReturnType<typeof espera>) => esperan.filter((m) => espera(m, persona, contexto.permisos) === k);
+  const aprobar = que("aprobar");
+  const cargo = que("cargo");
+  const corregir = que("corregir");
+  const partes = [
+    aprobar.length && `${aprobar.length} por aprobar`,
+    cargo.length && `${cargo.length} por dar el cargo`,
+    corregir.length && `${corregir.length} por corregir`,
+  ].filter(Boolean);
+  const conPago = aprobar.filter((m) => m.requiere_pago);
+  const ciclo = proximoCiclo(new Date(ahora), p);
+  const vencidos = esperan.filter((m) => vencido(m, p.meta_atencion_horas, ahora)).length;
+  return (
+    <section
+      aria-label="Lo que te toca"
+      className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card border border-primary/30 bg-primary-soft/50 px-4 py-3.5"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] text-ink">
+          <b className="font-semibold">{hola}</b> Te {esperan.length === 1 ? "espera 1 memo" : `esperan ${esperan.length} memos`}
+          {partes.length > 0 && <span className="text-ink-2">: {partes.join(" · ")}</span>}.
+        </p>
+        {(conPago.length > 0 || vencidos > 0) && (
+          <p className="mt-1.5 flex flex-wrap gap-1.5">
+            {conPago.length > 0 && (
+              <Etiqueta tono="aviso">
+                {conPago.length === 1 ? "1 con pago" : `${conPago.length} con pago`}: apruébalos antes del {textoCorte(ciclo.corte)} para pagarse el {textoDia(ciclo.pago)}
+              </Etiqueta>
+            )}
+            {vencidos > 0 && (
+              <Etiqueta tono="peligro">
+                {vencidos === 1 ? "1 pasó" : `${vencidos} pasaron`} la meta de {p.meta_atencion_horas} h
+              </Etiqueta>
+            )}
+          </p>
+        )}
+      </div>
+      {!viendo && (
+        <button type="button" onClick={onRevisar} className={`inline-flex items-center gap-1.5 ${botonPrincipal}`}>
+          {esperan.length === 1 ? "Revisarlo" : `Revisar los ${esperan.length}`}
+          <IconoDerecha className="h-4 w-4" />
+        </button>
+      )}
+    </section>
   );
 }
 
