@@ -90,3 +90,15 @@ select pruebas.falla(format('select reclamar_suplantacion(%L)', :'vieja'), 'un e
 reset role;
 update personas set superadmin = false, gestiona_personal = false where correo in ('carla@inroprin.com', 'ana@inroprin.com');
 \echo '\nVer como en orden\n'
+
+\echo '\n· Superadmin anotado antes de su primer ingreso'
+reset role;
+insert into superadmin_al_entrar values ('nueva.sa@inroprin.com');
+insert into auth.users (email) values ('nueva.sa@inroprin.com');
+select pruebas.ok((select superadmin from personas where correo = 'nueva.sa@inroprin.com'), 'al entrar recibe superadmin');
+select pruebas.ok(not exists (select 1 from superadmin_al_entrar), 'y la anotación se borra');
+insert into auth.users (email) values ('otra.nueva@inroprin.com');
+select pruebas.ok(not (select superadmin from personas where correo = 'otra.nueva@inroprin.com'), 'quien no está anotado entra sin superadmin');
+select pruebas.como('ana@inroprin.com');
+select pruebas.falla($$insert into superadmin_al_entrar values ('ana@inroprin.com')$$, 'nadie se anota desde la app');
+reset role;
