@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { dinero, leerKpis, useContextoMemos, type Kpis } from "@/lib/memos";
+import { medirCorte, proximoCiclo, textoDia, textoHora } from "@/lib/memo-reglas";
+import { dinero, leerKpis, leerKpisPagos, useContextoMemos, type Kpis, type KpisPagos } from "@/lib/memos";
 import type { Persona } from "@/lib/sesion";
 import { TEXTO_ACCION, type Accion } from "@/lib/valoracion";
 import { ConSesion, veKpis } from "../../marco";
@@ -30,6 +31,7 @@ function Contenido({ persona }: { persona: Persona }) {
   const [desde, setDesde] = useState(haceDias(90));
   const [hasta, setHasta] = useState(hoy());
   const [k, setK] = useState<Kpis | null>(null);
+  const [pagos, setPagos] = useState<KpisPagos | null>(null);
   const [falla, setFalla] = useState<string | null>(null);
   const permitido = veKpis(persona, contexto?.permisos);
 
@@ -39,6 +41,11 @@ function Contenido({ persona }: { persona: Persona }) {
     leerKpis(desde, hasta).then(
       (r) => vigente && (setK(r), setFalla(null)),
       (e: Error) => vigente && setFalla(e.message),
+    );
+    // Si la función de pagos todavía no está en la base, la sección no sale.
+    leerKpisPagos(desde, hasta).then(
+      (r) => vigente && setPagos(r),
+      () => vigente && setPagos(null),
     );
     return () => {
       vigente = false;
@@ -106,6 +113,8 @@ function Contenido({ persona }: { persona: Persona }) {
           riesgo={!!k && k.correos_con_error > 0}
         />
       </Seccion>
+
+      {pagos && contexto && <CortePagos pagos={pagos} reglas={contexto.catalogos.parametros} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Tarjeta titulo="Acogida de los usuarios" nota={k ? `${k.acogida_n} valoraciones de cada acción` : undefined}>
@@ -248,6 +257,31 @@ function Semanas({ datos }: { datos: { semana: string; emitidos: number }[] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Cómo le va al corte: lo pagado en su día y lo que ya se atrasó. */
+function CortePagos({ pagos, reglas }: { pagos: KpisPagos; reglas: { dias_corte: number[]; hora_corte: number; dias_pago: number[] } }) {
+  const ahora = new Date();
+  const m = medirCorte(pagos.periodo, pagos.sin_pagar, reglas, ahora);
+  const c = proximoCiclo(ahora, reglas);
+  return (
+    <Seccion titulo="Corte y pagos" nota="Pagado en su día = el día de pago del corte que le tocaba al aprobarse">
+      <Kpi
+        etiqueta="Pagados en su día"
+        valor={pct(m.a_tiempo_pct)}
+        nota={m.pagados ? `${m.a_tiempo} de ${m.pagados} pagados en el período` : "sin pagos en el período"}
+        riesgo={m.a_tiempo_pct != null && m.a_tiempo_pct < 80}
+      />
+      <Kpi
+        etiqueta="Pagos atrasados"
+        valor={m.atrasados}
+        nota={m.atrasados ? `${dinero(m.monto_atrasado_pen, "PEN")} · ya pasó su día de pago` : "ninguno pasó su día de pago"}
+        riesgo={m.atrasados > 0}
+      />
+      <Kpi etiqueta="Aprobados sin pagar" valor={m.sin_pagar} nota="de cualquier fecha, no solo del período" />
+      <Kpi etiqueta="Próximo corte" valor={textoDia(c.corte)} nota={`a las ${textoHora(reglas.hora_corte)} · pago el ${textoDia(c.pago)}`} />
+    </Seccion>
   );
 }
 

@@ -226,12 +226,20 @@ insert into valoraciones (persona_id, accion, puntaje) values (:'dora', 'otro', 
 select pruebas.ok((select persona_id = :'emi' from valoraciones where accion = 'otro'),
   'nadie valora a nombre de otro: queda como de quien la escribió');
 select pruebas.falla($$select kpis_memos('2020-01-01', '2100-12-31')$$, 'quien solo emite no ve los KPIs');
+select pruebas.falla($$select kpis_pagos('2020-01-01', '2100-12-31')$$, 'ni los de pagos');
 
 reset role; select pruebas.como('rita@inroprin.com');
 select pruebas.ok((select count(*) = 0 from valoraciones), 'cada quien ve solo sus valoraciones');
 
 reset role; select pruebas.como('jefa@inroprin.com');
 select pruebas.ok((select kpis_memos('2020-01-01', '2100-12-31') ->> 'alcance' = 'Finanzas'), 'la jefa de Finanzas ve los KPIs de su área');
+select pruebas.ok((select jsonb_array_length(k -> 'periodo') >= 1
+                          and exists (select 1 from jsonb_array_elements(k -> 'periodo') x where x ->> 'pagado_en' is not null)
+                     from kpis_pagos('2020-01-01', '2100-12-31') k),
+  'y las fechas de sus pagos, para medir el corte');
+select pruebas.ok((select jsonb_array_length(kpis_pagos('2020-01-01', '2100-12-31') -> 'periodo')
+                   = (select count(*) from memos where unidad_id = :finanzas and requiere_pago and estado <> 'anulado' and aprobado_en is not null)),
+  'solo de su área');
 select pruebas.ok((select (k ->> 'acogida_n')::int = 1 and (k ->> 'acogida')::numeric = 4 and jsonb_array_length(k -> 'comentarios') = 1
                      from kpis_memos('2020-01-01', '2100-12-31') k),
   'con la acogida de su área y sus comentarios');
