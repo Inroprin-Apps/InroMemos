@@ -14,6 +14,7 @@ import { espera, useContextoMemos, useMemos } from "@/lib/memos";
 import { EN_CURSO, tituloRendicion, useRendiciones } from "@/lib/rendiciones";
 import { useSolicitudes } from "@/lib/solicitudes";
 import { entrar, salir, useSesion, type Persona } from "@/lib/sesion";
+import { Campana } from "./campana";
 import { DialogoVerComo, FranjaVerComo } from "./ver-como";
 import {
   IconoAjustes,
@@ -202,7 +203,8 @@ function Armazon({
         <CabeceraMovil persona={persona} modulo={modulo} />
         <main key={camino} className="animar-entrada relative min-w-0 flex-1 px-4 pb-28 pt-4 md:px-7 md:pb-10 md:pt-5.5">
           {/* Quién está dentro, arriba a la derecha (como INROCONTA); los títulos le dejan sitio. */}
-          <div className="absolute right-7 top-4 hidden md:block">
+          <div className="absolute right-7 top-4 hidden items-center gap-1.5 md:flex">
+            <Campana persona={persona} />
             <Cuenta persona={persona} />
           </div>
           {children}
@@ -664,6 +666,7 @@ function CabeceraMovil({ persona, modulo }: { persona: Persona; modulo: Modulo }
           <Marca />
         </Link>
         <span className="ml-auto truncate text-sm text-ink-2">{persona.nombre || persona.correo}</span>
+        <Campana persona={persona} />
       </div>
       <SelectorModulo modulo={modulo} porAtender={porAtender} porRevisar={persona.es_administracion ? porRevisar : 0} />
     </header>
