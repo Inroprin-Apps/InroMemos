@@ -30,6 +30,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Cuánto baja cada pantalla (JS y CSS, gzip); falla si una pasa el tope.
+      - run: npm run perf -- --tope
 
   procesador:
     runs-on: ubuntu-latest

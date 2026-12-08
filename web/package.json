@@ -11,7 +11,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "cd .. && husky web/.husky || true"
+    "prepare": "cd .. && husky web/.husky || true",
+    "perf": "node scripts/perf.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

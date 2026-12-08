@@ -10,6 +10,7 @@ npm run dev      # http://localhost:3000/InroMemos/web/
 npm run build    # exporta a out/
 npm run lint
 npm run format   # ordena el formato (Prettier)
+npm run perf     # cuánto baja cada pantalla (después de build)
 ```
 
 Al instalar (`npm install`) queda activo un paso antes de cada commit
