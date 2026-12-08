@@ -1,6 +1,6 @@
 "use client";
 
-import { FallaDeBase } from "./errores-de-base";
+import { exigir, FallaDeBase } from "./errores-de-base";
 import { supabase } from "./supabase";
 import type { Caja, Rendicion } from "./tipos";
 
@@ -8,11 +8,6 @@ import type { Caja, Rendicion } from "./tipos";
  * Lo que solo usa administración. Los permisos los pone la base: estas
  * funciones fallan (con un mensaje claro) si las llama otra persona.
  */
-
-function exigir<T>({ data, error }: { data: T | null; error: unknown }): T {
-  if (error || data == null) throw new FallaDeBase(error as never);
-  return data;
-}
 
 export type PersonaCompleta = {
   id: string;
