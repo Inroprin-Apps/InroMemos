@@ -462,5 +462,33 @@ select pruebas.ok(version_rendiciones() = version_rendiciones(), 'y sin cambios,
 reset role; select pruebas.como_anonimo();
 select pruebas.falla($$select version_rendiciones()$$, 'sin sesión no hay versión');
 
+
+reset role;
+\echo '\n· Errores de la web: cada quien deja los suyos, administración los lee'
+
+select pruebas.como('emi@inroprin.com');
+insert into errores_web (pantalla, origen, mensaje) values ('/memos/', 'pantalla', 'Algo falló');
+select pruebas.ok((select count(*) = 0 from errores_web), 'quien deja un error no lee la lista');
+insert into errores_web (pantalla, origen, mensaje, persona_id)
+values ('/memos/', 'pantalla', 'A nombre de otra', (select id from personas where correo = 'ana@inroprin.com'));
+select pruebas.falla($$insert into errores_web (pantalla, origen, mensaje) values ('/memos/', 'pantalla', repeat('x', 1001))$$,
+  'un mensaje demasiado largo no entra');
+select pruebas.falla($$update errores_web set mensaje = 'otro'$$, 'nadie cambia un error');
+reset role; select pruebas.como('carla@inroprin.com');
+select pruebas.ok((select count(*) = 1 from errores_web e join personas p on p.id = e.persona_id
+                   where p.correo = 'emi@inroprin.com' and e.mensaje = 'Algo falló'),
+  'administración lo ve, con quién y dónde');
+select pruebas.ok((select count(*) = 0 from errores_web e join personas p on p.id = e.persona_id where p.correo = 'ana@inroprin.com')
+               and (select count(*) = 1 from errores_web e join personas p on p.id = e.persona_id
+                    where p.correo = 'emi@inroprin.com' and e.mensaje = 'A nombre de otra'),
+  'un error «a nombre de otra persona» queda a nombre de quien lo dejó');
+select pruebas.falla($$delete from errores_web$$, 'ni administración los borra');
+reset role; select pruebas.como('emi@inroprin.com');
+insert into errores_web (pantalla, origen, mensaje) select '/memos/', 'ventana', 'En bucle ' || g from generate_series(1, 40) g;
+reset role;
+select pruebas.ok((select count(*) = 30 from errores_web e join personas p on p.id = e.persona_id where p.correo = 'emi@inroprin.com'),
+  'un error en bucle no llena la tabla: hasta 30 por persona y hora');
+reset role; select pruebas.como_anonimo();
+select pruebas.falla($$insert into errores_web (pantalla, origen, mensaje) values ('/', 'global', 'sin sesión')$$, 'sin sesión no se escribe');
 reset role;
 \echo '\nCiclo en orden\n'

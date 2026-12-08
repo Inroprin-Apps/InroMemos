@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { pendientesActuales } from "@/lib/cola";
 import { procesarCola } from "@/lib/envio";
+import { instalarCapturaErrores } from "@/lib/errores-web";
 import { useBarraContraida } from "@/lib/preferencias";
 import { useSesion, type Persona } from "@/lib/sesion";
 import { Campana } from "./campana";
@@ -25,6 +26,8 @@ export function Marco({ children }: { children: ReactNode }) {
   const sesion = useSesion();
   const { activo, contraida } = usePantalla();
   const camino = usePathname();
+  // Lo que ninguna pantalla atrapa también queda anotado (ver errores-web).
+  useEffect(instalarCapturaErrores, []);
   if (sesion.estado !== "dentro") return <>{children}</>;
   return (
     <Armazon persona={sesion.persona} activo={activo} forzarContraida={contraida} camino={camino}>

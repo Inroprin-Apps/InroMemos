@@ -7,7 +7,7 @@ import type { Persona } from "@/lib/sesion";
 import { PaginaAdmin } from "../../administracion";
 import { Aviso } from "../../piezas";
 import { Tarjeta } from "../piezas-memo";
-import { ConexionInroPay, DatosInroconta, SaludSistema } from "./conexiones";
+import { ConexionInroPay, DatosInroconta, ErroresApp, SaludSistema } from "./conexiones";
 import { FilaUnidad, Personas, Revision } from "./personas";
 import { CortePago, EnvioDirecto, Funciones } from "./reglas";
 
@@ -108,6 +108,7 @@ function Contenido({ persona }: { persona: Persona }) {
       <DatosInroconta />
       <ConexionInroPay />
       <SaludSistema />
+      <ErroresApp />
     </div>
   );
 }
