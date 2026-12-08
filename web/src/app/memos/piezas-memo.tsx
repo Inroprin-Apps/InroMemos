@@ -3,7 +3,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ruta } from "@/lib/base";
-import { enmascarar, periodoViaje, proximoCiclo, textoCorte, textoDia } from "@/lib/memo-reglas";
+import { enmascarar, periodoViaje, proximoCiclo, textoCorte, textoDia, textoHora, CORTE_POR_DEFECTO, type ReglasCorte } from "@/lib/memo-reglas";
 import { ENTREGA_VIATICOS, ESTADOS_MEMO, ESTADOS_PAGO, dinero, type EstadoMemo, type EstadoPago, type Linea, type Memo } from "@/lib/memos";
 import { IconoReloj } from "../iconos";
 import { Etiqueta } from "../piezas";
@@ -117,14 +117,15 @@ export function Tarjeta({
   );
 }
 
-/** Próximo corte de memos (lun/mié 16:00) y su día de pago (mar/jue). */
-export function AvisoCorte({ ahora = new Date() }: { ahora?: Date }) {
-  const c = proximoCiclo(ahora);
+/** Próximo corte de memos (por defecto lun/mié 16:00) y su día de pago (mar/jue). */
+export function AvisoCorte({ ahora = new Date(), reglas }: { ahora?: Date; reglas?: Partial<ReglasCorte> }) {
+  const c = proximoCiclo(ahora, reglas);
+  const hora = textoHora(reglas?.hora_corte ?? CORTE_POR_DEFECTO.hora_corte);
   return (
     <p className="flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface-2 px-4 py-3 text-[13px] text-ink-2">
       <IconoReloj className="h-4.5 w-4.5 shrink-0 text-warning-strong" />
       <b className="font-semibold text-ink">Próximo corte: {textoCorte(c.corte)}</b>
-      <span>· se paga el {textoDia(c.pago)}. Lo aprobado a las 4:00 pm exactas ya pasa al siguiente.</span>
+      <span>· se paga el {textoDia(c.pago)}. Lo aprobado a las {hora} exactas ya pasa al siguiente.</span>
     </p>
   );
 }

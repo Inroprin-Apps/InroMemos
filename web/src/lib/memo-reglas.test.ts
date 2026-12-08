@@ -12,6 +12,8 @@ import {
   rucValido,
   textoCorte,
   textoDia,
+  textoDias,
+  textoHora,
   tipoDocumento,
 } from "./memo-reglas";
 
@@ -98,6 +100,29 @@ describe("corte lunes y miércoles 16:00, pago martes y jueves", () => {
   });
   it("el miércoles en la noche pasa al lunes siguiente", () => {
     expect(textoCorte(proximoCiclo(lima("2026-11-11T20:00:00")).corte)).toBe("lunes 16 nov, 4:00 pm");
+  });
+});
+
+describe("corte configurable", () => {
+  const lima = (iso: string) => new Date(`${iso}-05:00`);
+  it("martes y jueves a las 12:00, pago miércoles y viernes", () => {
+    const c = proximoCiclo(lima("2026-11-09T10:00:00"), { dias_corte: [2, 4], hora_corte: 12, dias_pago: [3, 5] });
+    expect(textoCorte(c.corte)).toBe("martes 10 nov, 12:00 pm");
+    expect(textoDia(c.pago)).toBe("miércoles 11 nov");
+  });
+  it("el viernes se paga el lunes si el único día de pago es lunes", () => {
+    const c = proximoCiclo(lima("2026-11-13T09:00:00"), { dias_corte: [5], hora_corte: 16, dias_pago: [1] });
+    expect(textoCorte(c.corte)).toBe("viernes 13 nov, 4:00 pm");
+    expect(textoDia(c.pago)).toBe("lunes 16 nov");
+  });
+  it("sin días de pago, se paga al día siguiente del corte", () => {
+    expect(textoDia(proximoCiclo(lima("2026-11-07T10:00:00"), { dias_pago: [] }).pago)).toBe("martes 10 nov");
+  });
+  it("los días se leen en español", () => {
+    expect(textoDias([3, 1])).toBe("lunes y miércoles");
+    expect(textoDias([2, 4, 5])).toBe("martes, jueves y viernes");
+    expect(textoHora(16)).toBe("4:00 pm");
+    expect(textoHora(9)).toBe("9:00 am");
   });
 });
 

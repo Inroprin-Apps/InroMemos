@@ -190,7 +190,7 @@ function Memo_({
               <Destinatarios memo={memo} persona={persona} onCambiar={cambiarMemo} />
               {conPago && (
                 <div className="mt-4">
-                  <AvisoCorte />
+                  <AvisoCorte reglas={catalogos.parametros} />
                 </div>
               )}
               <Enviar memo={memo} revision={revision} envio={envio} onHecho={onCambio} />

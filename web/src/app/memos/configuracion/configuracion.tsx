@@ -28,7 +28,8 @@ import {
 } from "@/lib/memos-admin";
 import type { Persona } from "@/lib/sesion";
 import { Interruptor, PaginaAdmin } from "../../administracion";
-import { Aviso, botonPrincipal, campoSuelto, Etiqueta } from "../../piezas";
+import { proximoCiclo, textoCorte, textoDia } from "@/lib/memo-reglas";
+import { Aviso, botonPrincipal, botonSecundario, campoSuelto, Etiqueta } from "../../piezas";
 import { ChipPropuesta, Tarjeta } from "../piezas-memo";
 
 export function ConfiguracionMemos() {
@@ -82,6 +83,8 @@ function Contenido({ persona }: { persona: Persona }) {
     <div className="space-y-4">
       {falla && <Aviso>{falla}</Aviso>}
       {hecho && <Aviso tono="info">{hecho}</Aviso>}
+
+      <CortePago contexto={contexto} hacer={hacer} />
 
       <Funciones contexto={contexto} hacer={hacer} />
 
@@ -358,6 +361,142 @@ function Personas({
           ))}
         </ul>
       )}
+    </Tarjeta>
+  );
+}
+
+const DIAS_HABILES = [
+  { n: 1, corto: "Lun" },
+  { n: 2, corto: "Mar" },
+  { n: 3, corto: "Mié" },
+  { n: 4, corto: "Jue" },
+  { n: 5, corto: "Vie" },
+];
+const HORAS = Array.from({ length: 17 }, (_, i) => i + 6);
+
+/** Días hábiles como botones que se marcan y desmarcan. */
+function Dias({ etiqueta, valor, onCambiar }: { etiqueta: string; valor: number[]; onCambiar: (v: number[]) => void }) {
+  return (
+    <div role="group" aria-label={etiqueta} className="flex flex-wrap gap-1.5">
+      {DIAS_HABILES.map((d) => {
+        const marcado = valor.includes(d.n);
+        return (
+          <button
+            key={d.n}
+            type="button"
+            aria-pressed={marcado}
+            onClick={() => onCambiar(marcado ? valor.filter((x) => x !== d.n) : [...valor, d.n].sort((a, b) => a - b))}
+            className={`min-w-12 rounded-[9px] border px-2.5 py-1.5 text-[13px] font-semibold transition-colors duration-100 ${
+              marcado ? "border-primary bg-primary text-on-fill" : "border-control bg-surface text-ink-2 hover:bg-surface-2"
+            }`}
+          >
+            {d.corto}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Cuándo se corta y se paga, y los plazos de los avisos. Antes estaban fijos;
+ * ahora administración los ajusta y la plataforma entera los usa.
+ */
+function CortePago({ contexto, hacer }: { contexto: Contexto; hacer: (f: () => Promise<unknown>, ok: string) => void }) {
+  const p = contexto.catalogos.parametros;
+  const inicial = {
+    dias_corte: p.dias_corte,
+    hora_corte: p.hora_corte,
+    dias_pago: p.dias_pago,
+    horas_recordatorio: p.horas_recordatorio,
+    meta_atencion_horas: p.meta_atencion_horas,
+    umbral_agrupacion: p.umbral_agrupacion,
+  };
+  const [f, setF] = useState(inicial);
+  const cambio = JSON.stringify(f) !== JSON.stringify(inicial);
+  const problema =
+    f.dias_corte.length === 0
+      ? "Marca al menos un día de corte."
+      : f.dias_pago.length === 0
+        ? "Marca al menos un día de pago."
+        : !(f.horas_recordatorio >= 1 && f.horas_recordatorio <= 48)
+          ? "El recordatorio va de 1 a 48 horas."
+          : !(f.meta_atencion_horas >= 1 && f.meta_atencion_horas <= 72)
+            ? "La meta de atención va de 1 a 72 horas."
+            : !(f.umbral_agrupacion >= 1)
+              ? "La planilla empieza desde 1 persona o más."
+              : null;
+  const ejemplo = f.dias_corte.length && f.dias_pago.length ? proximoCiclo(new Date(), f) : null;
+  const numero = (clave: "horas_recordatorio" | "meta_atencion_horas" | "umbral_agrupacion", etiqueta: string, sufijo: string, ayuda: string) => (
+    <label className="block">
+      <span className="text-[13px] font-semibold text-ink">{etiqueta}</span>
+      <span className="mt-1 flex items-center gap-2">
+        <input
+          type="number"
+          min={1}
+          inputMode="numeric"
+          className={`w-20 ${campoSuelto}`}
+          value={Number.isFinite(f[clave]) ? f[clave] : ""}
+          onChange={(e) => setF({ ...f, [clave]: e.target.valueAsNumber })}
+        />
+        <span className="text-[13px] text-ink-2">{sufijo}</span>
+      </span>
+      <span className="mt-1 block text-[12.5px] text-ink-3">{ayuda}</span>
+    </label>
+  );
+  return (
+    <Tarjeta titulo="Corte, pago y plazos" nota="Lo usa toda la plataforma: el aviso de corte, el panel, los recordatorios y los KPIs">
+      <div className="grid gap-5 md:grid-cols-2">
+        <div className="space-y-4">
+          <div>
+            <p className="mb-1.5 text-[13px] font-semibold text-ink">Días de corte</p>
+            <Dias etiqueta="Días de corte" valor={f.dias_corte} onCambiar={(v) => setF({ ...f, dias_corte: v })} />
+          </div>
+          <label className="block">
+            <span className="text-[13px] font-semibold text-ink">Hora de corte</span>
+            <select className={`mt-1 block ${campoSuelto}`} value={f.hora_corte} onChange={(e) => setF({ ...f, hora_corte: Number(e.target.value) })}>
+              {HORAS.map((h) => (
+                <option key={h} value={h}>
+                  {`${h % 12 || 12}:00 ${h < 12 ? "am" : "pm"}`}
+                </option>
+              ))}
+            </select>
+            <span className="mt-1 block text-[12.5px] text-ink-3">Lo aprobado a esa hora exacta ya pasa al corte siguiente.</span>
+          </label>
+          <div>
+            <p className="mb-1.5 text-[13px] font-semibold text-ink">Días de pago</p>
+            <Dias etiqueta="Días de pago" valor={f.dias_pago} onCambiar={(v) => setF({ ...f, dias_pago: v })} />
+            <p className="mt-1 text-[12.5px] text-ink-3">Cada corte se paga el primer día de pago que viene después.</p>
+          </div>
+        </div>
+        <div className="space-y-4">
+          {numero("horas_recordatorio", "Recordatorio", "horas", "Cada cuánto se recuerda a quien tiene un memo esperando (aprobar o dar el cargo).")}
+          {numero("meta_atencion_horas", "Meta de atención", "horas", "Lo que se espera que tarde una aprobación. Pasado ese tiempo, el memo sale en rojo y cuenta en los KPIs.")}
+          {numero("umbral_agrupacion", "Planilla desde", "personas", "Un memo con esa cantidad de personas o más se paga agrupado, en planilla (salvo que el tipo diga otra cosa).")}
+        </div>
+      </div>
+      {ejemplo && (
+        <p className="mt-4 rounded-row bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+          Con esto, lo aprobado ahora entra al corte del <b className="font-semibold text-ink">{textoCorte(ejemplo.corte)}</b> y se paga el{" "}
+          <b className="font-semibold text-ink">{textoDia(ejemplo.pago)}</b>.
+        </p>
+      )}
+      {problema && <p className="mt-3 text-[13px] text-danger-strong">{problema}</p>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={botonPrincipal}
+          disabled={!cambio || !!problema}
+          onClick={() => hacer(() => guardarParametros(f), "Corte, pago y plazos guardados.")}
+        >
+          Guardar
+        </button>
+        {cambio && (
+          <button type="button" className={botonSecundario} onClick={() => setF(inicial)}>
+            Deshacer
+          </button>
+        )}
+      </div>
     </Tarjeta>
   );
 }

@@ -396,5 +396,25 @@ select pruebas.ok((select count(*) >= 1 from cola_inropay where memo_id = :'pj3'
 reset role; select pruebas.como('carla@inroprin.com');
 update parametros_memo set segundo_control_pagos = true, cuenta_verificada_para_pagar = true;
 
+\echo '\n· Corte y pago configurables'
+
+reset role;
+select pruebas.ok((select dias_corte = '{1,3}' and hora_corte = 16 and dias_pago = '{2,4}' from parametros_memo),
+  'sin tocar nada, el corte sigue lunes y miércoles a las 16:00 y el pago martes y jueves');
+reset role; select pruebas.como('emi@inroprin.com');
+update parametros_memo set hora_corte = 12;
+reset role;
+select pruebas.ok((select hora_corte = 16 from parametros_memo), 'quien emite no cambia la hora de corte');
+reset role; select pruebas.como('carla@inroprin.com');
+update parametros_memo set dias_corte = '{2,4}', hora_corte = 15, dias_pago = '{3,5}';
+reset role;
+select pruebas.ok((select dias_corte = '{2,4}' and hora_corte = 15 and dias_pago = '{3,5}' from parametros_memo),
+  'administración cambia los días y la hora de corte y de pago');
+select pruebas.falla($$update parametros_memo set dias_corte = '{6}'$$, 'el corte no puede caer sábado');
+select pruebas.falla($$update parametros_memo set dias_pago = '{}'$$, 'tiene que haber al menos un día de pago');
+select pruebas.falla($$update parametros_memo set hora_corte = 3$$, 'la hora de corte es de oficina');
+select pruebas.falla($$update parametros_memo set horas_recordatorio = 0$$, 'el recordatorio no puede ser cada 0 horas');
+update parametros_memo set dias_corte = '{1,3}', hora_corte = 16, dias_pago = '{2,4}';
+
 reset role;
 \echo '\nCiclo en orden\n'
