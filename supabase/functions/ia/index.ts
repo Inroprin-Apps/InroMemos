@@ -1,4 +1,5 @@
-// La IA de los memos (Gemini, la misma clave que la lectura de comprobantes):
+// La IA de los memos (la misma que la lectura de comprobantes: la IA de la
+// oficina y Gemini de respaldo; ver _ia/ia.ts):
 //
 // - redactar: asunto y cuerpo de una vez, a partir de lo que la persona
 //   quiere decir y de los hechos que pone el servidor (las líneas ya
@@ -6,11 +7,10 @@
 // - leer_sustento: lee un sustento (PDF o imagen) y cruza RUC, número y monto
 //   con las líneas del memo. Deja lo leído y los avisos en memo_sustentos.
 //
-// Secretos: GEMINI_API_KEY (ya existe) y opcionalmente GEMINI_MODELO.
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { periodoViaje } from "../drive/memo.ts";
-import { encodeBase64 } from "jsr:@std/encoding@1.0.10/base64";
+import { preguntarIA } from "../_ia/ia.ts";
 import {
   type Contexto,
   cruzar,
@@ -23,7 +23,6 @@ import {
   promptRedaccion,
 } from "./reglas.ts";
 
-const MODELO = Deno.env.get("GEMINI_MODELO") || "gemini-3.1-flash-lite-preview";
 const LEGIBLES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
 const cors = {
@@ -45,22 +44,14 @@ const db = createClient(URL_BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-async function gemini(partes: unknown[], esquema: unknown, temperatura: number): Promise<unknown> {
-  const clave = Deno.env.get("GEMINI_API_KEY");
-  if (!clave) throw new Error("Falta la clave de la IA en el servidor.");
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": clave },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: partes }],
-      generationConfig: { responseMimeType: "application/json", responseSchema: esquema, temperature: temperatura },
-    }),
-    signal: AbortSignal.timeout(60_000),
-  });
-  if (!r.ok) throw new Error(`La IA respondió ${r.status}.`);
-  const j = await r.json();
-  const texto = j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
-  return JSON.parse(texto);
+async function ia(prompt: string, esquema: unknown, temperatura: number, archivo?: Blob, mime?: string) {
+  const { datos } = await preguntarIA({
+    prompt,
+    esquema,
+    temperatura,
+    archivo: archivo && mime ? { mime, datos: await archivo.arrayBuffer() } : undefined,
+  }, { mac: 60_000, gemini: 60_000 });
+  return datos;
 }
 
 Deno.serve(async (req) => {
@@ -124,7 +115,7 @@ Deno.serve(async (req) => {
       try {
         return responder(
           200,
-          normalizarRedaccion(await gemini([{ text: promptRedaccion(ctx) }], ESQUEMA_REDACCION, 0.3), ctx),
+          normalizarRedaccion(await ia(promptRedaccion(ctx), ESQUEMA_REDACCION, 0.3), ctx),
         );
       } catch (e) {
         console.error("redactar", e);
@@ -140,13 +131,7 @@ Deno.serve(async (req) => {
       const { data: archivo } = await db.storage.from("sustentos").download(s.ruta);
       if (!archivo) throw new Rechazo(404, "No se encontró el archivo del sustento.");
       if (archivo.size > 15 * 1024 * 1024) return responder(200, { lectura: { avisos: ["Muy grande para leerlo."] } });
-      const leido = await gemini(
-        [{ text: PROMPT_SUSTENTO }, {
-          inline_data: { mime_type: s.tipo_mime, data: encodeBase64(await archivo.arrayBuffer()) },
-        }],
-        ESQUEMA_SUSTENTO,
-        0,
-      ) as Leido;
+      const leido = await ia(PROMPT_SUSTENTO, ESQUEMA_SUSTENTO, 0, archivo, s.tipo_mime) as Leido;
       const { data: lineas } = await db.from("lineas_pago").select("orden, beneficiario_doc, serie, numero, monto")
         .eq("memo_id", s.memo_id);
       const lectura = {

@@ -1,0 +1,168 @@
+// La IA que usan «leer» (comprobantes) e «ia» (memos), con dos proveedores:
+//
+// 1. Principal: la IA de la oficina (Qwen en la Mac mini), por su API
+//    compatible con OpenAI. Secretos: MAC_IA_URL (termina en /v1),
+//    MAC_IA_TOKEN y, opcional, MAC_IA_MODELO.
+// 2. Respaldo: Gemini. Secretos: GEMINI_API_KEY y, opcional, GEMINI_MODELO.
+//
+// Si la Mac no está configurada, no responde, tarda o devuelve algo que no es
+// JSON, se pregunta a Gemini. Los PDF van directo a Gemini: la API de la Mac
+// solo recibe imágenes.
+
+import { encodeBase64 } from "jsr:@std/encoding@1.0.10/base64";
+
+export type Pedido = {
+  prompt: string;
+  /** Esquema al estilo Gemini (subconjunto de OpenAPI). */
+  esquema: unknown;
+  temperatura: number;
+  archivo?: { mime: string; datos: ArrayBuffer };
+};
+export type Respuesta = { datos: unknown; modelo: string };
+
+const MAC_MODELO_POR_DEFECTO = "qwen/qwen3.6-35b-a3b";
+const GEMINI_MODELO_POR_DEFECTO = "gemini-3.1-flash-lite-preview";
+const IMAGENES_MAC = ["image/jpeg", "image/png", "image/webp"];
+
+export async function preguntarIA(p: Pedido, plazos = { mac: 100_000, gemini: 90_000 }): Promise<Respuesta> {
+  const url = Deno.env.get("MAC_IA_URL");
+  const token = Deno.env.get("MAC_IA_TOKEN");
+  const clave = Deno.env.get("GEMINI_API_KEY");
+  const macSirve = !!url && !!token && (!p.archivo || IMAGENES_MAC.includes(p.archivo.mime));
+  let fallo: Error | null = null;
+  if (macSirve) {
+    try {
+      return await preguntarMac(url!, token!, p, plazos.mac);
+    } catch (e) {
+      fallo = e as Error;
+      console.error("IA de la oficina falló, se usa Gemini:", fallo.message);
+    }
+  }
+  if (!clave) throw fallo ?? new Error("Falta configurar la IA en el servidor. Avísale a administración.");
+  return await preguntarGemini(clave, p, plazos.gemini);
+}
+
+// ---------------------------------------------------------------------------
+// IA de la oficina (API compatible con OpenAI)
+// ---------------------------------------------------------------------------
+
+async function preguntarMac(base: string, token: string, p: Pedido, plazo: number): Promise<Respuesta> {
+  const modelo = Deno.env.get("MAC_IA_MODELO") || MAC_MODELO_POR_DEFECTO;
+  // Se envuelve en un objeto: no todos los servidores aceptan un arreglo como raíz.
+  const schema = { type: "object", properties: { r: aJsonSchema(p.esquema) }, required: ["r"] };
+  const contenido: unknown[] = [{
+    type: "text",
+    text: `${p.prompt}\n\nResponde SOLO con JSON que cumpla este esquema, con la respuesta dentro de «r»:\n${
+      JSON.stringify(schema)
+    }`,
+  }];
+  if (p.archivo) {
+    contenido.push({
+      type: "image_url",
+      image_url: { url: `data:${p.archivo.mime};base64,${encodeBase64(p.archivo.datos)}` },
+    });
+  }
+  const r = await fetch(`${base.replace(/\/+$/, "")}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      model: modelo,
+      messages: [{ role: "user", content: contenido }],
+      temperature: p.temperatura,
+      max_tokens: 8192,
+      response_format: { type: "json_schema", json_schema: { name: "respuesta", strict: true, schema } },
+    }),
+    signal: AbortSignal.timeout(plazo),
+  });
+  if (!r.ok) throw new Error(`la Mac respondió ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const j = await r.json();
+  const texto = String(j?.choices?.[0]?.message?.content ?? "");
+  const datos = jsonDeTexto(texto) as { r?: unknown } | null;
+  if (!datos || typeof datos !== "object" || !("r" in datos)) throw new Error("la Mac no devolvió el JSON esperado");
+  return { datos: datos.r, modelo };
+}
+
+/** Saca el JSON de una respuesta que puede traer razonamiento (<think>) o ```json. */
+export function jsonDeTexto(texto: string): unknown {
+  let t = texto.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  const bloque = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (bloque) t = bloque[1].trim();
+  try {
+    return JSON.parse(t);
+  } catch {
+    const i = t.search(/[[{]/);
+    const f = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+    if (i >= 0 && f > i) {
+      try {
+        return JSON.parse(t.slice(i, f + 1));
+      } catch { /* sigue abajo */ }
+    }
+    return null;
+  }
+}
+
+/** Esquema estilo Gemini (tipos en mayúsculas, nullable) → JSON Schema. */
+export function aJsonSchema(s: unknown): unknown {
+  if (!s || typeof s !== "object") return s;
+  const e = s as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(e)) {
+    if (k === "nullable") continue;
+    if (k === "type") out.type = String(v).toLowerCase();
+    else if (k === "properties") {
+      out.properties = Object.fromEntries(Object.entries(v as object).map(([n, x]) => [n, aJsonSchema(x)]));
+    } else if (k === "items") out.items = aJsonSchema(v);
+    else out[k] = v;
+  }
+  if (e.nullable) {
+    out.type = [out.type, "null"];
+    if (Array.isArray(out.enum)) out.enum = [...out.enum, null];
+  }
+  if (out.type === "object" && out.properties && !out.required) out.required = Object.keys(out.properties as object);
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Gemini (respaldo)
+// ---------------------------------------------------------------------------
+
+async function preguntarGemini(clave: string, p: Pedido, plazo: number): Promise<Respuesta> {
+  const modelo = Deno.env.get("GEMINI_MODELO") || GEMINI_MODELO_POR_DEFECTO;
+  const partes: unknown[] = [{ text: p.prompt }];
+  if (p.archivo) partes.push({ inline_data: { mime_type: p.archivo.mime, data: encodeBase64(p.archivo.datos) } });
+  const cuerpo = JSON.stringify({
+    contents: [{ role: "user", parts: partes }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: p.esquema, temperature: p.temperatura },
+  });
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
+  for (let intento = 1;; intento++) {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": clave },
+      body: cuerpo,
+      signal: AbortSignal.timeout(plazo),
+    });
+    if (r.ok) return { datos: textoDeGemini(await r.json()), modelo };
+    if ((r.status === 429 || r.status >= 500) && intento < 2) {
+      await new Promise((ok) => setTimeout(ok, 4000));
+      continue;
+    }
+    const detalle = (await r.text()).slice(0, 300);
+    if (r.status === 400 && /API key/i.test(detalle)) throw new Error("La clave de lectura del servidor no es válida.");
+    if (r.status === 429) throw new Error("La lectura está saturada en este momento. Reintenta en un minuto.");
+    throw new Error(`La IA respondió ${r.status}: ${detalle}`);
+  }
+}
+
+/** Saca el JSON de la respuesta de Gemini, o explica por qué no hay. */
+export function textoDeGemini(r: unknown): unknown {
+  const cand = (r as { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[] })
+    ?.candidates?.[0];
+  const texto = cand?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+  if (!texto) throw new Error(`La IA no devolvió nada (${cand?.finishReason ?? "sin respuesta"}).`);
+  try {
+    return JSON.parse(texto);
+  } catch {
+    throw new Error("La IA devolvió algo que no es JSON.");
+  }
+}
