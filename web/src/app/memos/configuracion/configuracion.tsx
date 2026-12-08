@@ -29,6 +29,7 @@ import {
 import type { Persona } from "@/lib/sesion";
 import { Interruptor, PaginaAdmin } from "../../administracion";
 import { proximoCiclo, textoCorte, textoDia } from "@/lib/memo-reglas";
+import { revisarConfiguracion } from "@/lib/revision-config";
 import { Aviso, botonPrincipal, botonSecundario, campoSuelto, Etiqueta } from "../../piezas";
 import { ChipPropuesta, Tarjeta } from "../piezas-memo";
 
@@ -83,6 +84,8 @@ function Contenido({ persona }: { persona: Persona }) {
     <div className="space-y-4">
       {falla && <Aviso>{falla}</Aviso>}
       {hecho && <Aviso tono="info">{hecho}</Aviso>}
+
+      <Revision contexto={contexto} usuarios={config.usuarios} permisos={config.permisos} />
 
       <CortePago contexto={contexto} hacer={hacer} />
 
@@ -361,6 +364,43 @@ function Personas({
           ))}
         </ul>
       )}
+    </Tarjeta>
+  );
+}
+
+/** Lo que está mal o a medias, antes de que un memo se trabe por eso. */
+function Revision({ contexto, usuarios, permisos }: { contexto: Contexto; usuarios: UsuarioMemo[]; permisos: PermisoTipo[] }) {
+  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
+  const hallazgos = revisarConfiguracion(contexto.catalogos, usuarios, permisos, hoy);
+  if (hallazgos.length === 0) {
+    return (
+      <p className="flex items-center gap-2 rounded-card border border-line bg-surface px-4 py-3 text-[13.5px] text-ink-2">
+        <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-success" />
+        <b className="font-semibold text-ink">Configuración en orden.</b> Todas las áreas tienen quién apruebe y quién emita, y hay quien registre pagos.
+      </p>
+    );
+  }
+  const punto = { peligro: "bg-danger", aviso: "bg-warning-strong", info: "bg-primary" };
+  const graves = hallazgos.filter((x) => x.tono === "peligro").length;
+  return (
+    <Tarjeta
+      titulo="Revisión de la configuración"
+      nota={graves ? `${graves === 1 ? "1 cosa traba" : `${graves} cosas traban`} memos: atiéndelas primero` : "Nada traba memos; son mejoras"}
+    >
+      <ul className="divide-y divide-line">
+        {hallazgos.map((x) => (
+          <li key={x.clave} className="flex gap-3 py-2.5 first:pt-0 last:pb-0">
+            <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${punto[x.tono]}`} />
+            <div className="min-w-0">
+              <p className="text-[13.5px] font-semibold text-ink">
+                {x.texto}
+                <span className="sr-only"> ({x.tono === "peligro" ? "urgente" : x.tono === "aviso" ? "importante" : "sugerencia"})</span>
+              </p>
+              {x.detalle && <p className="mt-0.5 text-[13px] text-ink-2">{x.detalle}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
     </Tarjeta>
   );
 }
