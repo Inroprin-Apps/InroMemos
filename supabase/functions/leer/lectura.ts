@@ -224,15 +224,4 @@ export function completar(fila: Fila, l: Leido): Partial<Fila> {
   return c;
 }
 
-/** Saca el JSON de la respuesta de Gemini, o explica por qué no hay. */
-export function textoDeGemini(r: unknown): unknown {
-  const cand = (r as { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[] })
-    ?.candidates?.[0];
-  const texto = cand?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-  if (!texto) throw new Error(`La IA no devolvió nada (${cand?.finishReason ?? "sin respuesta"}).`);
-  try {
-    return JSON.parse(texto);
-  } catch {
-    throw new Error("La IA devolvió algo que no es JSON.");
-  }
-}
+export { textoDeGemini } from "../_ia/ia.ts";

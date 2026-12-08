@@ -5,15 +5,14 @@
 // teléfono: la clave de la IA no sale del servidor y el teléfono no carga con
 // la lectura.
 //
-// Secretos (Supabase → Edge Functions → Secrets): GEMINI_API_KEY, y
-// opcionalmente GEMINI_MODELO. SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los
-// pone Supabase.
+// Secretos (Supabase → Edge Functions → Secrets): la IA de la oficina
+// (MAC_IA_URL, MAC_IA_TOKEN) y Gemini de respaldo (GEMINI_API_KEY); ver
+// _ia/ia.ts. SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los pone Supabase.
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
-import { encodeBase64 } from "jsr:@std/encoding@1.0.10/base64";
-import { armarPrompt, type Catalogo, completar, esquema, type Fila, normalizar, textoDeGemini } from "./lectura.ts";
+import { armarPrompt, type Catalogo, completar, esquema, type Fila, normalizar } from "./lectura.ts";
+import { preguntarIA } from "../_ia/ia.ts";
 
-const MODELO = Deno.env.get("GEMINI_MODELO") || "gemini-3.1-flash-lite-preview";
 /** Pasado esto, una lectura «procesando» se da por muerta y se puede retomar. */
 const PLAZO_MS = 3 * 60_000;
 
@@ -80,9 +79,6 @@ Deno.serve(async (req) => {
       .select("id");
     if (!tomado?.length) return responder(202, { ok: true, enCurso: true });
 
-    const clave = Deno.env.get("GEMINI_API_KEY");
-    if (!clave) throw new Error("Falta configurar la clave de lectura en el servidor. Avísale a administración.");
-
     const [{ data: tipos }, { data: conceptos }, descarga] = await Promise.all([
       db.from("tipos_comprobante").select("id, nombre").eq("activo", true).order("orden"),
       db.from("conceptos").select("id, nombre, categoria, subcategoria").eq("activo", true).order("nombre"),
@@ -91,13 +87,12 @@ Deno.serve(async (req) => {
     if (descarga.error || !descarga.data) throw new Error("No se encontró la imagen guardada.");
     const cat: Catalogo = { tipos: tipos ?? [], conceptos: conceptos ?? [] };
 
-    const crudo = await preguntar(
-      clave,
-      armarPrompt(cat, rendicion!.tipo),
-      esquema(cat),
-      archivo.tipo_mime,
-      descarga.data,
-    );
+    const { datos: crudo, modelo } = await preguntarIA({
+      prompt: armarPrompt(cat, rendicion!.tipo),
+      esquema: esquema(cat),
+      temperatura: 0,
+      archivo: { mime: archivo.tipo_mime, datos: await descarga.data.arrayBuffer() },
+    });
     const leidos = normalizar(crudo, cat);
 
     const { data: filas } = await db
@@ -112,7 +107,7 @@ Deno.serve(async (req) => {
     const base = existentes[0];
 
     for (const [i, l] of leidos.entries()) {
-      const confianza = { modelo: MODELO, campos: Object.keys(completar(vacia, l)) };
+      const confianza = { modelo, campos: Object.keys(completar(vacia, l)) };
       const fila = existentes[i];
       if (fila) {
         const cambios = completar(fila as Fila, l);
@@ -178,43 +173,3 @@ const vacia: Fila = {
   descripcion: "",
   solicitante: "",
 };
-
-/** Una llamada a Gemini con la imagen o el PDF adentro. Reintenta una vez si está saturado. */
-async function preguntar(
-  clave: string,
-  prompt: string,
-  schema: unknown,
-  mime: string,
-  archivo: Blob,
-): Promise<unknown> {
-  const cuerpo = JSON.stringify({
-    contents: [
-      {
-        role: "user",
-        parts: [{ text: prompt }, {
-          inline_data: { mime_type: mime, data: encodeBase64(await archivo.arrayBuffer()) },
-        }],
-      },
-    ],
-    generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0 },
-  });
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`;
-
-  for (let intento = 1;; intento++) {
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": clave },
-      body: cuerpo,
-      signal: AbortSignal.timeout(90_000),
-    });
-    if (r.ok) return textoDeGemini(await r.json());
-    if ((r.status === 429 || r.status >= 500) && intento < 2) {
-      await new Promise((ok) => setTimeout(ok, 4000));
-      continue;
-    }
-    const detalle = (await r.text()).slice(0, 300);
-    if (r.status === 400 && /API key/i.test(detalle)) throw new Error("La clave de lectura del servidor no es válida.");
-    if (r.status === 429) throw new Error("La lectura está saturada en este momento. Reintenta en un minuto.");
-    throw new Error(`La IA respondió ${r.status}: ${detalle}`);
-  }
-}
