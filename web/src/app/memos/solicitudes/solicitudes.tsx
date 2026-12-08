@@ -166,7 +166,12 @@ function Tarjeta({ s, persona, contexto, recibida }: { s: Solicitud; persona: Pe
             </Link>
           )}
           {!recibida && s.estado === "pendiente" && (
-            <button type="button" disabled={trabajando} onClick={() => hacer(() => cancelarSolicitud(s.id))} className="text-[13px] font-semibold text-ink-2 hover:text-danger-strong">
+            <button
+              type="button"
+              disabled={trabajando}
+              onClick={() => hacer(() => cancelarSolicitud(s.id))}
+              className="text-[13px] font-semibold text-ink-2 hover:text-danger-strong"
+            >
               Cancelar mi solicitud
             </button>
           )}

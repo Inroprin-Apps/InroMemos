@@ -61,9 +61,7 @@ function Contenido() {
           .
         </Aviso>
       )}
-      {estado && !estado.conectado && (
-        <p className="text-ink-2">Todavía no hay una cuenta conectada. Se conecta una vez, con una cuenta de administración.</p>
-      )}
+      {estado && !estado.conectado && <p className="text-ink-2">Todavía no hay una cuenta conectada. Se conecta una vez, con una cuenta de administración.</p>}
       <ol className="list-decimal space-y-1 pl-5 text-sm text-ink-2">
         <li>Abre en Drive la carpeta madre (puede estar dentro de una unidad compartida) y copia su enlace.</li>
         <li>Pégalo acá y conecta con una cuenta que pueda editar esa carpeta; acepta el acceso a Drive.</li>
@@ -71,12 +69,7 @@ function Contenido() {
       </ol>
       <label className={rotulo}>
         Enlace de la carpeta madre
-        <input
-          className={`mt-1 ${campo}`}
-          value={enlace}
-          onChange={(e) => setEnlace(e.target.value)}
-          placeholder="https://drive.google.com/drive/folders/…"
-        />
+        <input className={`mt-1 ${campo}`} value={enlace} onChange={(e) => setEnlace(e.target.value)} placeholder="https://drive.google.com/drive/folders/…" />
       </label>
       {enlace && !carpeta && <p className="text-sm text-danger-strong">Ese enlace no parece de una carpeta de Drive.</p>}
       <button

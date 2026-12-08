@@ -117,8 +117,18 @@ export function CortePago({ contexto, hacer }: { contexto: Contexto; hacer: (f: 
         </div>
         <div className="space-y-4">
           {numero("horas_recordatorio", "Recordatorio", "horas", "Cada cuánto se recuerda a quien tiene un memo esperando (aprobar o dar el cargo).")}
-          {numero("meta_atencion_horas", "Meta de atención", "horas", "Lo que se espera que tarde una aprobación. Pasado ese tiempo, el memo sale en rojo y cuenta en los KPIs.")}
-          {numero("umbral_agrupacion", "Planilla desde", "personas", "Un memo con esa cantidad de personas o más se paga agrupado, en planilla (salvo que el tipo diga otra cosa).")}
+          {numero(
+            "meta_atencion_horas",
+            "Meta de atención",
+            "horas",
+            "Lo que se espera que tarde una aprobación. Pasado ese tiempo, el memo sale en rojo y cuenta en los KPIs.",
+          )}
+          {numero(
+            "umbral_agrupacion",
+            "Planilla desde",
+            "personas",
+            "Un memo con esa cantidad de personas o más se paga agrupado, en planilla (salvo que el tipo diga otra cosa).",
+          )}
         </div>
       </div>
       {ejemplo && (
@@ -203,11 +213,7 @@ export function Funciones({ contexto, hacer }: { contexto: Contexto; hacer: (f: 
               <p className="mt-0.5 text-[13px] text-ink-2">{f.que}</p>
               {!f.activo && <p className="mt-0.5 text-[12.5px] text-ink-3">{f.apagado}</p>}
             </div>
-            <Interruptor
-              activo={f.activo}
-              etiqueta={f.titulo}
-              onCambiar={(v) => hacer(() => f.cambiar(v), `${f.titulo}: ${v ? "encendido" : "apagado"}.`)}
-            />
+            <Interruptor activo={f.activo} etiqueta={f.titulo} onCambiar={(v) => hacer(() => f.cambiar(v), `${f.titulo}: ${v ? "encendido" : "apagado"}.`)} />
           </li>
         ))}
       </ul>
@@ -261,8 +267,8 @@ export function EnvioDirecto({
   return (
     <Tarjeta titulo="Envío directo por tipo de memo" nota="Lo que una persona puede emitir sin pasar por su jefe. Lo demás sigue yendo a aprobación">
       <p className="mb-3 text-[13px] text-ink-2">
-        Para memos que sí o sí se hacen (firma de fianzas, pago de luz o de agua…). El memo sale aprobado al emitir y la bitácora dice que fue
-        «enviado directo por permiso». Nadie se da permisos a sí mismo, y una cuenta bancaria nueva o distinta se sigue verificando antes de pagar.
+        Para memos que sí o sí se hacen (firma de fianzas, pago de luz o de agua…). El memo sale aprobado al emitir y la bitácora dice que fue «enviado directo
+        por permiso». Nadie se da permisos a sí mismo, y una cuenta bancaria nueva o distinta se sigue verificando antes de pagar.
       </p>
       <form
         className="mb-4 grid gap-2.5 rounded-row bg-surface-2 p-3.5 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.2fr_1.6fr_0.7fr_0.6fr_0.9fr]"
@@ -408,9 +414,7 @@ export function EnvioDirecto({
                         <Interruptor
                           activo={p.activo}
                           etiqueta={`${p.correo} envía directo ${nombreTipo(p.tipo_codigo)}`}
-                          onCambiar={(v) =>
-                            hacer(() => cambiarPermisoTipo(p.id, { activo: v }), `${p.correo}: envío directo ${v ? "encendido" : "apagado"}.`)
-                          }
+                          onCambiar={(v) => hacer(() => cambiarPermisoTipo(p.id, { activo: v }), `${p.correo}: envío directo ${v ? "encendido" : "apagado"}.`)}
                         />
                         <span className="text-[11.5px] text-ink-3" title={`Último cambio: ${p.cambiado_por || "—"}`}>
                           {p.cambiado_por ? `por ${p.cambiado_por.split("@")[0]}` : ""}

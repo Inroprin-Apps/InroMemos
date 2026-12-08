@@ -154,15 +154,33 @@ export function Hoja({
                       />
                     )}
                   </th>
-                  <th scope="col" className="w-12 px-1 py-2.5">Imagen</th>
-                  <th scope="col" className="w-30 px-1 py-2.5">Fecha</th>
-                  <th scope="col" className="w-30 px-1 py-2.5">Tipo · N°</th>
-                  <th scope="col" className="min-w-44 px-1 py-2.5">Proveedor · RUC</th>
-                  <th scope="col" className="w-36 px-1 py-2.5">Proyecto</th>
-                  <th scope="col" className="w-36 px-1 py-2.5">Área · solicitante</th>
-                  <th scope="col" className="min-w-44 px-1 py-2.5">Concepto · motivo</th>
-                  <th scope="col" className="w-22 px-1 py-2.5 text-right">Total</th>
-                  <th scope="col" className="w-30 px-2 py-2.5">Estado</th>
+                  <th scope="col" className="w-12 px-1 py-2.5">
+                    Imagen
+                  </th>
+                  <th scope="col" className="w-30 px-1 py-2.5">
+                    Fecha
+                  </th>
+                  <th scope="col" className="w-30 px-1 py-2.5">
+                    Tipo · N°
+                  </th>
+                  <th scope="col" className="min-w-44 px-1 py-2.5">
+                    Proveedor · RUC
+                  </th>
+                  <th scope="col" className="w-36 px-1 py-2.5">
+                    Proyecto
+                  </th>
+                  <th scope="col" className="w-36 px-1 py-2.5">
+                    Área · solicitante
+                  </th>
+                  <th scope="col" className="min-w-44 px-1 py-2.5">
+                    Concepto · motivo
+                  </th>
+                  <th scope="col" className="w-22 px-1 py-2.5 text-right">
+                    Total
+                  </th>
+                  <th scope="col" className="w-30 px-2 py-2.5">
+                    Estado
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -189,7 +207,8 @@ export function Hoja({
                 <tr className="border-t border-line">
                   <td colSpan={8} className="px-3 py-3 text-[13px] text-ink-3">
                     {cuenta.todos} comprobante{cuenta.todos === 1 ? "" : "s"}
-                    {cuenta.descartados > 0 && ` · ${cuenta.descartados} descartado${cuenta.descartados === 1 ? "" : "s"} no suma${cuenta.descartados === 1 ? "" : "n"}`}
+                    {cuenta.descartados > 0 &&
+                      ` · ${cuenta.descartados} descartado${cuenta.descartados === 1 ? "" : "s"} no suma${cuenta.descartados === 1 ? "" : "n"}`}
                   </td>
                   <td className="whitespace-nowrap px-2 py-3 text-right font-bold tabular-nums">
                     {soles(total)}

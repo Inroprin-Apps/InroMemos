@@ -3,8 +3,15 @@ import type { FilaReporte } from "./admin";
 import { ESTADOS_REPORTE, agrupar } from "./reportes";
 
 const f = (x: Partial<FilaReporte>): FilaReporte => ({
-  total: "10.00", moneda: "PEN", fecha: "2026-10-20", proyecto_id: 1, area_id: 3, concepto_id: 1, tipo_comprobante_id: "BOLETA",
-  rendicion: { estado: "aprobada", tipo: "memo", responsable_id: "ana" }, ...x,
+  total: "10.00",
+  moneda: "PEN",
+  fecha: "2026-10-20",
+  proyecto_id: 1,
+  area_id: 3,
+  concepto_id: 1,
+  tipo_comprobante_id: "BOLETA",
+  rendicion: { estado: "aprobada", tipo: "memo", responsable_id: "ana" },
+  ...x,
 });
 
 describe("reportes", () => {

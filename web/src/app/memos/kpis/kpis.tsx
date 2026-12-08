@@ -16,7 +16,8 @@ export function KpisMemos() {
 
 const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
 const haceDias = (n: number) => new Date(Date.now() - n * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Lima" });
-const horas = (h: number | null) => (h == null ? "—" : h < 1 ? `${Math.round(h * 60)} min` : h >= 48 ? `${Math.round(h / 24)} d` : `${h.toLocaleString("es-PE")} h`);
+const horas = (h: number | null) =>
+  h == null ? "—" : h < 1 ? `${Math.round(h * 60)} min` : h >= 48 ? `${Math.round(h / 24)} d` : `${h.toLocaleString("es-PE")} h`;
 const minutos = (m: number | null) => (m == null ? "—" : m < 1 ? "< 1 min" : `${m.toLocaleString("es-PE")} min`);
 const pct = (p: number | null) => (p == null ? "—" : `${p}%`);
 /** La escala de 1 a 5, en palabras (sin caritas). */
@@ -62,7 +63,10 @@ function Contenido({ persona }: { persona: Persona }) {
     );
   }
   const hueco = <span className="hueco h-6.5 w-20" />;
-  const totalAcogida = Math.max(1, Object.values(k?.acogida_dist ?? {}).reduce((s, x) => s + x, 0));
+  const totalAcogida = Math.max(
+    1,
+    Object.values(k?.acogida_dist ?? {}).reduce((s, x) => s + x, 0),
+  );
 
   return (
     <div className="space-y-5">
@@ -180,7 +184,11 @@ function Contenido({ persona }: { persona: Persona }) {
             <div className="space-y-2">
               <p className="flex flex-wrap items-center gap-2">
                 <Etiqueta tono={k.auditoria.nivel === "ok" ? "ok" : k.auditoria.nivel === "observaciones" ? "aviso" : "peligro"}>
-                  {k.auditoria.nivel === "ok" ? "Sin hallazgos" : k.auditoria.nivel === "observaciones" ? `${k.auditoria.hallazgos} observaciones` : "Hallazgos críticos"}
+                  {k.auditoria.nivel === "ok"
+                    ? "Sin hallazgos"
+                    : k.auditoria.nivel === "observaciones"
+                      ? `${k.auditoria.hallazgos} observaciones`
+                      : "Hallazgos críticos"}
                 </Etiqueta>
                 <span className="text-[12px] text-ink-3">
                   {new Date(k.auditoria.en).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" })} · {k.auditoria.auditor}
@@ -254,7 +262,9 @@ function Semanas({ datos }: { datos: { semana: string; emitidos: number }[] }) {
             className={`block w-full rounded-t-[4px] transition-[height] duration-500 ${i === datos.length - 1 ? "bg-primary-strong" : "bg-primary/70"}`}
             style={{ height: `${Math.max(4, (d.emitidos / max) * 100)}px` }}
           />
-          <span className="text-[10.5px] tabular-nums text-ink-3">{d.semana.slice(8, 10)}/{d.semana.slice(5, 7)}</span>
+          <span className="text-[10.5px] tabular-nums text-ink-3">
+            {d.semana.slice(8, 10)}/{d.semana.slice(5, 7)}
+          </span>
         </div>
       ))}
     </div>

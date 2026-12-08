@@ -52,10 +52,7 @@ const ALIAS_BANCO: [RegExp, Banco][] = [
 
 /** «Banco de Crédito del Perú» → «BCP». Nulo si no se reconoce. */
 export function bancoCanonico(texto: string): Banco | null {
-  const t = texto
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toUpperCase();
+  const t = texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
   for (const [re, banco] of ALIAS_BANCO) if (re.test(t)) return banco;
   return null;
 }
@@ -81,8 +78,7 @@ export function revisarCci(cci: string, bancoDeclarado?: string): RevisionCci {
   if (d.length !== 20) return { valido: false, banco: null, aviso: "El CCI tiene 20 dígitos." };
   const banco = PREFIJO_CCI[d.slice(0, 3)] ?? null;
   const declarado = bancoDeclarado ? bancoCanonico(bancoDeclarado) : null;
-  const aviso =
-    banco && declarado && banco !== declarado ? `El CCI es de ${banco}, pero el banco dice ${declarado}.` : null;
+  const aviso = banco && declarado && banco !== declarado ? `El CCI es de ${banco}, pero el banco dice ${declarado}.` : null;
   return { valido: true, banco, aviso };
 }
 
@@ -129,8 +125,7 @@ export function monto(texto: string): number | null {
 }
 
 /** «029-2026-FINANZAS»: el número del memo como se ve en el papel. */
-export const numeroVisible = (numero: number, anio: number, area: string) =>
-  `${String(numero).padStart(3, "0")}-${anio}-${area}`;
+export const numeroVisible = (numero: number, anio: number, area: string) => `${String(numero).padStart(3, "0")}-${anio}-${area}`;
 
 /** «INR|029-2026-FINANZAS»: el que se entrega a InroPay y al RG. */
 export const idTecnico = (codigoEmpresa: string, visible: string) => `${codigoEmpresa}|${visible}`;

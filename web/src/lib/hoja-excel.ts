@@ -37,8 +37,7 @@ export function filasDeHoja(datos: {
   catalogos: Catalogos;
 }): Celda[][] {
   const { rendicion: r, caja, administrador, catalogos } = datos;
-  const nombre = <T extends { id: number | string; nombre: string }>(l: T[], id: number | string | null) =>
-    l.find((x) => x.id === id)?.nombre ?? "";
+  const nombre = <T extends { id: number | string; nombre: string }>(l: T[], id: number | string | null) => l.find((x) => x.id === id)?.nombre ?? "";
   const empresa = nombre(catalogos.empresas, r.empresa_id);
   const numeroCaja = r.tipo === "caja" ? (caja?.numero ?? "") : `MEMO ${r.numero_memo}`;
 
@@ -88,9 +87,7 @@ export async function descargarExcel(nombreArchivo: string, filas: Celda[][]): P
 
   const datos = await libro.xlsx.writeBuffer();
   const enlace = document.createElement("a");
-  enlace.href = URL.createObjectURL(
-    new Blob([datos], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
-  );
+  enlace.href = URL.createObjectURL(new Blob([datos], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
   enlace.download = `${nombreArchivo}.xlsx`;
   enlace.click();
   setTimeout(() => URL.revokeObjectURL(enlace.href), 10_000);

@@ -76,8 +76,7 @@ export function Historial({
     };
   }, [rendicionId, onCerrar]);
 
-  const quien = (actor: string | null) =>
-    actor == null ? "Lectura automática" : actor === persona.id ? "Tú" : (nombres.get(actor) ?? "Administración");
+  const quien = (actor: string | null) => (actor == null ? "Lectura automática" : actor === persona.id ? "Tú" : (nombres.get(actor) ?? "Administración"));
 
   const nombre = (campo: string, v: unknown): string => {
     if (v == null || v === "") return "vacío";

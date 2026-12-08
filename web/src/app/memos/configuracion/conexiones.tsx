@@ -64,7 +64,11 @@ export function DatosInroconta() {
           );
         })}
       </div>
-      {falla && <p className="mt-3 text-[13px] text-danger-strong" role="alert">{falla}</p>}
+      {falla && (
+        <p className="mt-3 text-[13px] text-danger-strong" role="alert">
+          {falla}
+        </p>
+      )}
       <button type="button" onClick={traer} disabled={trayendo} className={`mt-3.5 text-[13px] ${botonPrincipal}`}>
         {trayendo ? "Trayendo…" : "Traer ahora"}
       </button>
@@ -92,8 +96,7 @@ export function ConexionInroPay() {
           type="button"
           className={`mt-3 text-[13px] ${botonPrincipal}`}
           onClick={() =>
-            window.confirm("¿Generar un token nuevo? El anterior deja de funcionar.") &&
-            generarTokenInroPay().then(setToken, (e: Error) => setFalla(e.message))
+            window.confirm("¿Generar un token nuevo? El anterior deja de funcionar.") && generarTokenInroPay().then(setToken, (e: Error) => setFalla(e.message))
           }
         >
           Generar token de InroPay
@@ -127,7 +130,9 @@ export function SaludSistema() {
                 <span className={c.resultado === "ERROR" ? "text-danger-strong" : "text-ink-2"}>
                   {c.resultado ?? "corriendo"} {c.filas != null ? `· ${c.filas} filas` : ""}
                 </span>
-                <span className="text-ink-3">{new Date(c.iniciada_en).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "short", timeStyle: "short" })}</span>
+                <span className="text-ink-3">
+                  {new Date(c.iniciada_en).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "short", timeStyle: "short" })}
+                </span>
                 {c.error && <span className="w-full text-danger-strong">{c.error}</span>}
               </li>
             ))}

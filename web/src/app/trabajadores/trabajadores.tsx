@@ -135,7 +135,12 @@ function Contenido({ nuevo }: { nuevo: number }) {
           value={filtro.texto}
           onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })}
         />
-        <select aria-label="Empresa" className={campoSuelto} value={filtro.empresa} onChange={(e) => setFiltro({ ...filtro, empresa: e.target.value as Filtro["empresa"] })}>
+        <select
+          aria-label="Empresa"
+          className={campoSuelto}
+          value={filtro.empresa}
+          onChange={(e) => setFiltro({ ...filtro, empresa: e.target.value as Filtro["empresa"] })}
+        >
           <option value="">Todas las empresas</option>
           <option value="INROPRIN">Trabaja en INROPRIN</option>
           <option value="INROPLAS">Trabaja en INROPLAS</option>

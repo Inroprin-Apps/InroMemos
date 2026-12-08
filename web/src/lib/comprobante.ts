@@ -16,8 +16,7 @@ export function partirNumero(texto: string): { serie: string; numero: string } {
   return { serie: "", numero: t.toUpperCase() };
 }
 
-export const numeroCompleto = (c: { serie: string; numero: string }) =>
-  [c.serie, c.numero].filter(Boolean).join("-");
+export const numeroCompleto = (c: { serie: string; numero: string }) => [c.serie, c.numero].filter(Boolean).join("-");
 
 export type FilaParaRevisar = {
   fecha: string | null;

@@ -52,5 +52,9 @@ function suscribir(f: () => void) {
 const sinDatos: Estado = { catalogos: null, error: null };
 
 export function useCatalogos(): Estado {
-  return useSyncExternalStore(suscribir, () => actual, () => sinDatos);
+  return useSyncExternalStore(
+    suscribir,
+    () => actual,
+    () => sinDatos,
+  );
 }

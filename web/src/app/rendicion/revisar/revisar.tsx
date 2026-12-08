@@ -24,9 +24,7 @@ export function VistaRevisar() {
   const inicial = params.get("c");
   return (
     <ConSesion activo={id ?? undefined} contraida>
-      {(persona) =>
-        id ? <Revisar id={id} inicial={inicial} persona={persona} /> : <Aviso>Falta indicar qué rendición revisar.</Aviso>
-      }
+      {(persona) => (id ? <Revisar id={id} inicial={inicial} persona={persona} /> : <Aviso>Falta indicar qué rendición revisar.</Aviso>)}
     </ConSesion>
   );
 }
@@ -42,9 +40,7 @@ function Revisar({ id, inicial, persona }: { id: string; inicial: string | null;
   const conEstado = filas.map((c) => ({ c, e: estadoFila(c, archivoDe(c), h.repetidos.has(c.id), h.datos?.rendicion.entrega) }));
   const indice = Math.max(
     0,
-    conEstado.findIndex(({ c }) => c.id === elegido) >= 0
-      ? conEstado.findIndex(({ c }) => c.id === elegido)
-      : conEstado.findIndex(({ e }) => e.porRevisar),
+    conEstado.findIndex(({ c }) => c.id === elegido) >= 0 ? conEstado.findIndex(({ c }) => c.id === elegido) : conEstado.findIndex(({ e }) => e.porRevisar),
   );
   const actual = conEstado[indice];
 
@@ -123,10 +119,24 @@ function Revisar({ id, inicial, persona }: { id: string; inicial: string | null;
           )}
         </span>
         <span className="flex gap-1.5">
-          <button type="button" aria-label="Anterior" title="Anterior (↑)" onClick={() => ir(indice - 1)} disabled={indice <= 0} className={`${botonSecundario} px-3`}>
+          <button
+            type="button"
+            aria-label="Anterior"
+            title="Anterior (↑)"
+            onClick={() => ir(indice - 1)}
+            disabled={indice <= 0}
+            className={`${botonSecundario} px-3`}
+          >
             ↑
           </button>
-          <button type="button" aria-label="Siguiente" title="Siguiente (↓)" onClick={() => ir(indice + 1)} disabled={indice >= filas.length - 1} className={`${botonSecundario} px-3`}>
+          <button
+            type="button"
+            aria-label="Siguiente"
+            title="Siguiente (↓)"
+            onClick={() => ir(indice + 1)}
+            disabled={indice >= filas.length - 1}
+            className={`${botonSecundario} px-3`}
+          >
             ↓
           </button>
         </span>
@@ -225,12 +235,7 @@ function Observar({ conObservacion, onDevolver }: { conObservacion: number; onDe
         />
       </label>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          disabled={!texto.trim() && conObservacion === 0}
-          onClick={() => onDevolver(texto.trim())}
-          className={`${botonPrincipal} text-sm`}
-        >
+        <button type="button" disabled={!texto.trim() && conObservacion === 0} onClick={() => onDevolver(texto.trim())} className={`${botonPrincipal} text-sm`}>
           Devolver con observaciones
         </button>
         <span className="text-[13px] text-ink-2">

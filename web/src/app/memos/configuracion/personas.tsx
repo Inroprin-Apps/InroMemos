@@ -98,7 +98,13 @@ export function Personas({
           setNuevo("");
         }}
       >
-        <input className={`min-w-60 flex-1 ${campoSuelto}`} type="email" value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="nombre@inroprin.com" />
+        <input
+          className={`min-w-60 flex-1 ${campoSuelto}`}
+          type="email"
+          value={nuevo}
+          onChange={(e) => setNuevo(e.target.value)}
+          placeholder="nombre@inroprin.com"
+        />
         <button type="submit" className={`text-[13px] ${botonPrincipal}`}>
           Agregar persona
         </button>
@@ -112,7 +118,10 @@ export function Personas({
               <span className="min-w-56 font-semibold text-ink">{u.correo}</span>
               <span className="flex flex-1 flex-wrap items-center gap-1.5">
                 {u.unidades.map((id) => (
-                  <span key={id} className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[12px] font-semibold text-primary-strong">
+                  <span
+                    key={id}
+                    className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[12px] font-semibold text-primary-strong"
+                  >
                     {nombre(id)}
                     <button
                       type="button"
@@ -144,7 +153,11 @@ export function Personas({
                 </select>
               </span>
               <span className="flex items-center gap-2 text-[12.5px] text-ink-2">
-                <Interruptor activo={u.ver_kpis} etiqueta={`${u.correo} ve KPIs`} onCambiar={(v) => hacer(() => guardarUsuario(u.correo, { ver_kpis: v }), "Guardado.")} />
+                <Interruptor
+                  activo={u.ver_kpis}
+                  etiqueta={`${u.correo} ve KPIs`}
+                  onCambiar={(v) => hacer(() => guardarUsuario(u.correo, { ver_kpis: v }), "Guardado.")}
+                />
                 KPIs
               </span>
               <span className="flex items-center gap-2 text-[12.5px] text-ink-2">

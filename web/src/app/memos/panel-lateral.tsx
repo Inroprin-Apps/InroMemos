@@ -32,10 +32,8 @@ async function leerDetalle(id: string): Promise<Detalle> {
   return d;
 }
 
-const fecha = (iso: string) =>
-  new Date(iso).toLocaleDateString("es-PE", { day: "numeric", month: "short", timeZone: "America/Lima" }).replace(".", "");
-const hora = (iso: string) =>
-  new Date(iso).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Lima" });
+const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-PE", { day: "numeric", month: "short", timeZone: "America/Lima" }).replace(".", "");
+const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Lima" });
 const drive = (id: string, carpeta = false) => (carpeta ? `https://drive.google.com/drive/folders/${id}` : `https://drive.google.com/file/d/${id}/view`);
 
 /**
@@ -144,13 +142,31 @@ export function PanelLateral({
             <p className="min-w-0 flex-1 truncate text-[10.5px] font-bold uppercase tracking-[0.07em] text-ink-3">
               {tipo?.nombre ?? m.tipo_codigo} · {unidad?.empresa?.codigo ?? ""} · {unidad?.nombre ?? ""}
             </p>
-            <button type="button" onClick={() => onMover(-1)} aria-label="Memo anterior" title="Anterior (↑)" className="flex h-7 w-7 items-center justify-center rounded-row text-ink-2 hover:bg-surface-2">
+            <button
+              type="button"
+              onClick={() => onMover(-1)}
+              aria-label="Memo anterior"
+              title="Anterior (↑)"
+              className="flex h-7 w-7 items-center justify-center rounded-row text-ink-2 hover:bg-surface-2"
+            >
               <span aria-hidden="true">↑</span>
             </button>
-            <button type="button" onClick={() => onMover(1)} aria-label="Memo siguiente" title="Siguiente (↓)" className="flex h-7 w-7 items-center justify-center rounded-row text-ink-2 hover:bg-surface-2">
+            <button
+              type="button"
+              onClick={() => onMover(1)}
+              aria-label="Memo siguiente"
+              title="Siguiente (↓)"
+              className="flex h-7 w-7 items-center justify-center rounded-row text-ink-2 hover:bg-surface-2"
+            >
               <span aria-hidden="true">↓</span>
             </button>
-            <button type="button" onClick={cerrar} aria-label="Cerrar" title="Cerrar (Esc)" className="flex h-7 w-7 items-center justify-center rounded-row text-ink-2 hover:bg-surface-2">
+            <button
+              type="button"
+              onClick={cerrar}
+              aria-label="Cerrar"
+              title="Cerrar (Esc)"
+              className="flex h-7 w-7 items-center justify-center rounded-row text-ink-2 hover:bg-surface-2"
+            >
               <IconoCerrar className="h-4 w-4" />
             </button>
           </div>
@@ -170,10 +186,20 @@ export function PanelLateral({
           <section className="flex items-center gap-3 rounded-card bg-primary-soft px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-[13.5px] font-bold text-primary-strong">
-                {!linea ? <span className="hueco h-4 w-40" /> : linea.siguiente ? `Siguiente: ${linea.siguiente}` : m.estado === "anulado" ? "Anulado" : "Completo"}
+                {!linea ? (
+                  <span className="hueco h-4 w-40" />
+                ) : linea.siguiente ? (
+                  `Siguiente: ${linea.siguiente}`
+                ) : m.estado === "anulado" ? (
+                  "Anulado"
+                ) : (
+                  "Completo"
+                )}
               </p>
               <p className="text-[12px] text-primary-strong/80">
-                {m.estado === "observado" && m.ultima_observacion ? `Observado: ${m.ultima_observacion}` : `De ${m.emisor_nombre} para ${m.destinatario_nombre || m.destinatario_correo || "—"}`}
+                {m.estado === "observado" && m.ultima_observacion
+                  ? `Observado: ${m.ultima_observacion}`
+                  : `De ${m.emisor_nombre} para ${m.destinatario_nombre || m.destinatario_correo || "—"}`}
               </p>
             </div>
             {linea && <Avance hechos={linea.hechos} total={linea.total} />}
@@ -228,7 +254,9 @@ export function PanelLateral({
                   </a>
                 </li>
               ) : (
-                <li className="text-ink-3">{["aprobado", "enviado", "recibido"].includes(m.estado) ? "El PDF se está generando." : "El PDF sale al aprobarse."}</li>
+                <li className="text-ink-3">
+                  {["aprobado", "enviado", "recibido"].includes(m.estado) ? "El PDF se está generando." : "El PDF sale al aprobarse."}
+                </li>
               )}
               {m.drive_carpeta_id && (
                 <li>
@@ -329,15 +357,15 @@ export function LineaDeTiempo({ pasos }: { pasos: Paso[] }) {
                 {p.estado === "hecho" ? "✓" : p.estado === "alerta" ? "!" : ""}
               </span>
               <span className="min-w-0">
-                <span className={`block text-[13px] font-semibold ${p.estado === "pendiente" ? "text-ink-3" : p.estado === "alerta" ? "text-danger-strong" : "text-ink"}`}>
+                <span
+                  className={`block text-[13px] font-semibold ${p.estado === "pendiente" ? "text-ink-3" : p.estado === "alerta" ? "text-danger-strong" : "text-ink"}`}
+                >
                   {p.titulo}
                   {p.estado === "siguiente" && (
                     <span className="ml-2 rounded-full bg-primary-soft px-2 py-0.5 text-[10.5px] font-bold text-primary-strong">Siguiente</span>
                   )}
                 </span>
-                {(p.quien || p.detalle) && (
-                  <span className="block text-[11.5px] text-ink-3">{[p.quien, p.detalle].filter(Boolean).join(" · ")}</span>
-                )}
+                {(p.quien || p.detalle) && <span className="block text-[11.5px] text-ink-3">{[p.quien, p.detalle].filter(Boolean).join(" · ")}</span>}
               </span>
             </div>
           </li>

@@ -69,6 +69,13 @@ describe("revisión de la configuración", () => {
     expect(h.map((x) => x.clave)).toEqual(["jefe-inactivo"]);
   });
   it("las áreas inactivas no cuentan", () => {
-    expect(revisarConfiguracion(catalogos([area(1, "Finanzas"), area(2, "Vieja", { activo: false, jefe_correo: null, suplente_correo: null })]), bien, [], "2026-12-08")).toEqual([]);
+    expect(
+      revisarConfiguracion(
+        catalogos([area(1, "Finanzas"), area(2, "Vieja", { activo: false, jefe_correo: null, suplente_correo: null })]),
+        bien,
+        [],
+        "2026-12-08",
+      ),
+    ).toEqual([]);
   });
 });

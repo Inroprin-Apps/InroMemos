@@ -114,7 +114,11 @@ function suscribir(f: () => void) {
 const sinDatos: Estado = { rendiciones: null, error: null };
 
 export function useRendiciones(): Estado {
-  return useSyncExternalStore(suscribir, () => actual, () => sinDatos);
+  return useSyncExternalStore(
+    suscribir,
+    () => actual,
+    () => sinDatos,
+  );
 }
 
 export const EN_CURSO = ["abierta", "enviada", "observada"] as const;

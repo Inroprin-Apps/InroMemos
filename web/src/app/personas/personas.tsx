@@ -62,20 +62,40 @@ function Contenido({ yo }: { yo: Persona }) {
         <p className="text-sm text-ink-2">
           {personas.filter((p) => p.activo).length} activas · {personas.filter((p) => p.es_administracion).length} en administración
         </p>
-        <input aria-label="Buscar persona" placeholder="Buscar por nombre o correo" className={`${campoSuelto} w-64`} value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+        <input
+          aria-label="Buscar persona"
+          placeholder="Buscar por nombre o correo"
+          className={`${campoSuelto} w-64`}
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+        />
       </div>
       {error && <Aviso>{error}</Aviso>}
       <div className="overflow-x-auto rounded-control border border-line">
         <table className={`${tablaAdmin} min-w-[940px]`}>
           <thead>
             <tr className={cabeceraAdmin}>
-              <th scope="col" className="px-3 py-2.5">Nombre</th>
-              <th scope="col" className="px-3 py-2.5">Correo</th>
-              <th scope="col" className="px-3 py-2.5">Área</th>
-              <th scope="col" className="px-3 py-2.5">Administración</th>
-              <th scope="col" className="px-3 py-2.5">Trabajadores (RRHH)</th>
-              <th scope="col" className="px-3 py-2.5">Activa</th>
-              <th scope="col" className="px-3 py-2.5">Desde</th>
+              <th scope="col" className="px-3 py-2.5">
+                Nombre
+              </th>
+              <th scope="col" className="px-3 py-2.5">
+                Correo
+              </th>
+              <th scope="col" className="px-3 py-2.5">
+                Área
+              </th>
+              <th scope="col" className="px-3 py-2.5">
+                Administración
+              </th>
+              <th scope="col" className="px-3 py-2.5">
+                Trabajadores (RRHH)
+              </th>
+              <th scope="col" className="px-3 py-2.5">
+                Activa
+              </th>
+              <th scope="col" className="px-3 py-2.5">
+                Desde
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -84,11 +104,23 @@ function Contenido({ yo }: { yo: Persona }) {
               return (
                 <tr key={p.id} className={`border-t border-line ${p.activo ? "" : "opacity-55"}`}>
                   <td className="px-2 py-1.5">
-                    <Texto key={`${p.id}-${p.nombre}-${intento}`} valor={p.nombre} etiqueta="Nombre" className={`${celda} font-medium`} onGuardar={(v) => v && cambiar(p.id, { nombre: v })} />
+                    <Texto
+                      key={`${p.id}-${p.nombre}-${intento}`}
+                      valor={p.nombre}
+                      etiqueta="Nombre"
+                      className={`${celda} font-medium`}
+                      onGuardar={(v) => v && cambiar(p.id, { nombre: v })}
+                    />
                   </td>
                   <td className="px-3 py-1.5 text-ink-2">{p.correo}</td>
                   <td className="px-2 py-1.5">
-                    <Lista valor={p.area_id} etiqueta="Área" opciones={catalogos.areas} vacio="Sin área" onGuardar={(v) => cambiar(p.id, { area_id: v ? Number(v) : null })} />
+                    <Lista
+                      valor={p.area_id}
+                      etiqueta="Área"
+                      opciones={catalogos.areas}
+                      vacio="Sin área"
+                      onGuardar={(v) => cambiar(p.id, { area_id: v ? Number(v) : null })}
+                    />
                   </td>
                   <td className="px-3 py-1.5">
                     {/* Nadie se quita a sí mismo el rol: quedaría sin quién lo devuelva. */}
@@ -108,7 +140,12 @@ function Contenido({ yo }: { yo: Persona }) {
                     />
                   </td>
                   <td className="px-3 py-1.5">
-                    <Interruptor activo={p.activo} etiqueta={`${p.nombre || p.correo} activa`} disabled={soyYo} onCambiar={(v) => cambiar(p.id, { activo: v })} />
+                    <Interruptor
+                      activo={p.activo}
+                      etiqueta={`${p.nombre || p.correo} activa`}
+                      disabled={soyYo}
+                      onCambiar={(v) => cambiar(p.id, { activo: v })}
+                    />
                   </td>
                   <td className="px-3 py-1.5 text-[13px] text-ink-3">{fechaCorta(p.creado_en.slice(0, 10))}</td>
                 </tr>
@@ -117,9 +154,7 @@ function Contenido({ yo }: { yo: Persona }) {
           </tbody>
         </table>
       </div>
-      <p className="text-[13px] text-ink-3">
-        Una persona desactivada no puede entrar ni ver sus rendiciones; lo que registró queda en el historial.
-      </p>
+      <p className="text-[13px] text-ink-3">Una persona desactivada no puede entrar ni ver sus rendiciones; lo que registró queda en el historial.</p>
     </section>
   );
 }

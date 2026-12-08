@@ -3,7 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Catalogo } from "@/lib/tipos";
-import { cambiarTrabajador, codigoIrp, crearTrabajador, leerCambiosTrabajador, nombrePropio, type CambioTrabajador, type DatosTrabajador, type Empresa, type Irp, type Trabajador } from "@/lib/trabajadores";
+import {
+  cambiarTrabajador,
+  codigoIrp,
+  crearTrabajador,
+  leerCambiosTrabajador,
+  nombrePropio,
+  type CambioTrabajador,
+  type DatosTrabajador,
+  type Empresa,
+  type Irp,
+  type Trabajador,
+} from "@/lib/trabajadores";
 import { IconoCerrar } from "../iconos";
 import { Aviso, botonPrincipal, botonSecundario, campo } from "../piezas";
 
@@ -243,7 +254,13 @@ export function Panel({
             </label>
             <label className="col-span-2">
               <span className={etiqueta}>Correo de la empresa</span>
-              <input className={campo} type="email" value={datos.correo ?? ""} onChange={(e) => poner("correo", e.target.value || null)} placeholder="nombre@inroprin.com" />
+              <input
+                className={campo}
+                type="email"
+                value={datos.correo ?? ""}
+                onChange={(e) => poner("correo", e.target.value || null)}
+                placeholder="nombre@inroprin.com"
+              />
             </label>
             <label>
               <span className={etiqueta}>Trabaja en</span>
@@ -255,7 +272,11 @@ export function Panel({
             </label>
             <label>
               <span className={etiqueta}>Planilla</span>
-              <select className={campo} value={datos.empresa_planilla ?? ""} onChange={(e) => poner("empresa_planilla", (e.target.value || null) as Empresa | null)}>
+              <select
+                className={campo}
+                value={datos.empresa_planilla ?? ""}
+                onChange={(e) => poner("empresa_planilla", (e.target.value || null) as Empresa | null)}
+              >
                 <option value="">—</option>
                 <option value="INROPRIN">INROPRIN</option>
                 <option value="INROPLAS">INROPLAS</option>

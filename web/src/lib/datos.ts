@@ -146,8 +146,20 @@ export async function leerRendicion(id: string): Promise<DatosRendicion> {
 export type CambiosComprobante = Partial<
   Pick<
     Comprobante,
-    | "fecha" | "tipo_comprobante_id" | "serie" | "numero" | "ruc" | "proveedor" | "proyecto_id"
-    | "area_id" | "solicitante" | "concepto_id" | "descripcion" | "total" | "moneda" | "descartado"
+    | "fecha"
+    | "tipo_comprobante_id"
+    | "serie"
+    | "numero"
+    | "ruc"
+    | "proveedor"
+    | "proyecto_id"
+    | "area_id"
+    | "solicitante"
+    | "concepto_id"
+    | "descripcion"
+    | "total"
+    | "moneda"
+    | "descartado"
     | "observacion"
   >
 >;
@@ -227,10 +239,7 @@ export async function leerHistorial(rendicionId: string): Promise<EntradaHistori
 
 /** Comprobantes de esta rendición que también aparecen (mismo RUC y número) en otra. */
 export async function leerRepetidos(rendicionId: string): Promise<Map<string, string>> {
-  const r = await supabase()
-    .from("comprobantes_repetidos")
-    .select("id, repetido_en")
-    .eq("rendicion_id", rendicionId);
+  const r = await supabase().from("comprobantes_repetidos").select("id, repetido_en").eq("rendicion_id", rendicionId);
   return new Map((exigir(r) as { id: string; repetido_en: string }[]).map((x) => [x.id, x.repetido_en]));
 }
 
@@ -241,11 +250,7 @@ export async function leerNombres(): Promise<Map<string, string>> {
 }
 
 /** Administración devuelve una rendición con observaciones o la aprueba. */
-export async function decidirRendicion(
-  id: string,
-  estado: "observada" | "aprobada",
-  observacion: string,
-): Promise<Rendicion> {
+export async function decidirRendicion(id: string, estado: "observada" | "aprobada", observacion: string): Promise<Rendicion> {
   const r = await supabase().from("rendiciones").update({ estado, observacion }).eq("id", id).select("*").single();
   return exigir(r) as Rendicion;
 }

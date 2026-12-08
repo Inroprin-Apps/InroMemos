@@ -76,10 +76,10 @@ describe("línea de tiempo del memo", () => {
   });
 
   it("un memo anulado termina ahí, sin pasos por delante", () => {
-    const l = lineaDeTiempo(
-      memo({ estado: "anulado", emitido_en: "2026-11-02T14:00:00Z", motivo_anulacion: "Duplicado" }),
-      [ev("emitido", "2026-11-02T14:00:00Z"), ev("anulado", "2026-11-02T15:00:00Z")],
-    );
+    const l = lineaDeTiempo(memo({ estado: "anulado", emitido_en: "2026-11-02T14:00:00Z", motivo_anulacion: "Duplicado" }), [
+      ev("emitido", "2026-11-02T14:00:00Z"),
+      ev("anulado", "2026-11-02T15:00:00Z"),
+    ]);
     expect(l.pasos.map((p) => p.titulo)).toEqual(["Emitido", "Anulado"]);
     expect(l.siguiente).toBeNull();
   });

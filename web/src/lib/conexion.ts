@@ -13,5 +13,9 @@ function suscribir(f: () => void) {
 
 /** Si el equipo dice tener red. Puede decir que sí y fallar igual; nunca dice que no en falso. */
 export function useEnLinea(): boolean {
-  return useSyncExternalStore(suscribir, () => navigator.onLine, () => true);
+  return useSyncExternalStore(
+    suscribir,
+    () => navigator.onLine,
+    () => true,
+  );
 }

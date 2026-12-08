@@ -12,9 +12,20 @@ const catalogos: Catalogos = {
 const memo = { tipo: "memo", numero_memo: "675-2026", empresa_id: 1, fecha_solicitud: "2026-10-19" } as Rendicion;
 const fila = (x: Partial<Comprobante>) =>
   ({
-    fecha: "2026-10-20", tipo_comprobante_id: "BOLETA", serie: "EB01", numero: "135", proveedor: "POLLERÍA",
-    proyecto_id: 1, area_id: 3, solicitante: "ANA", concepto_id: 1, descripcion: "CENA", total: "45.50",
-    descartado: false, creado_en: "2026-10-20T10:00:00Z", ...x,
+    fecha: "2026-10-20",
+    tipo_comprobante_id: "BOLETA",
+    serie: "EB01",
+    numero: "135",
+    proveedor: "POLLERÍA",
+    proyecto_id: 1,
+    area_id: 3,
+    solicitante: "ANA",
+    concepto_id: 1,
+    descripcion: "CENA",
+    total: "45.50",
+    descartado: false,
+    creado_en: "2026-10-20T10:00:00Z",
+    ...x,
   }) as Comprobante;
 
 describe("la hoja de 14 columnas", () => {
@@ -29,8 +40,20 @@ describe("la hoja de 14 columnas", () => {
     expect(COLUMNAS).toHaveLength(14);
     expect(filas).toHaveLength(2);
     expect(filas[0]).toEqual([
-      "MEMO 675-2026", new Date(Date.UTC(2026, 9, 19)), "INROPRIN", "Ana Pérez", new Date(Date.UTC(2026, 9, 20)),
-      "BOLETA DE VENTA", "EB01-135", "POLLERÍA", "PAQ 02 CHINA CIVIL", "COMERCIAL INROPRIN", "ANA", "VIATICOS", "CENA", 45.5,
+      "MEMO 675-2026",
+      new Date(Date.UTC(2026, 9, 19)),
+      "INROPRIN",
+      "Ana Pérez",
+      new Date(Date.UTC(2026, 9, 20)),
+      "BOLETA DE VENTA",
+      "EB01-135",
+      "POLLERÍA",
+      "PAQ 02 CHINA CIVIL",
+      "COMERCIAL INROPRIN",
+      "ANA",
+      "VIATICOS",
+      "CENA",
+      45.5,
     ]);
     expect(filas[1][13]).toBe(10);
   });

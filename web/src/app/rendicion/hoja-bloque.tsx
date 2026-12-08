@@ -84,7 +84,11 @@ export function AccionesEnBloque({
   const [solicitante, setSolicitante] = useState("");
   const control = "h-8.5 rounded-lg border border-primary-line/30 bg-surface px-2 text-[13px] text-primary-strong";
   return (
-    <div role="toolbar" aria-label="Acciones sobre lo elegido" className="flex flex-wrap items-center gap-2 rounded-control bg-primary-soft px-3 py-2 text-sm text-primary-strong">
+    <div
+      role="toolbar"
+      aria-label="Acciones sobre lo elegido"
+      className="flex flex-wrap items-center gap-2 rounded-control bg-primary-soft px-3 py-2 text-sm text-primary-strong"
+    >
       <b className="mr-1">
         {cuantas} elegido{cuantas === 1 ? "" : "s"}
       </b>
@@ -123,7 +127,13 @@ export function AccionesEnBloque({
               </option>
             ))}
         </select>
-        <input aria-label="Solicitante para lo elegido" placeholder="Solicitante" className={`${control} w-36`} value={solicitante} onChange={(e) => setSolicitante(e.target.value)} />
+        <input
+          aria-label="Solicitante para lo elegido"
+          placeholder="Solicitante"
+          className={`${control} w-36`}
+          value={solicitante}
+          onChange={(e) => setSolicitante(e.target.value)}
+        />
         <button
           type="button"
           disabled={!area && !solicitante.trim()}

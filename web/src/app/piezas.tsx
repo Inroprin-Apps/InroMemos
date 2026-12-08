@@ -49,9 +49,7 @@ export function BarraConsumo({ gastado, monto, consumo }: { gastado: number; mon
         <span className="text-ink-2">
           <b className="text-ink">{soles(gastado)}</b> de {soles(monto)}
         </span>
-        <span className={`font-semibold ${pasado ? "text-danger-strong" : "text-ink-2"}`}>
-          {consumo == null ? "—" : `${consumo}%`}
-        </span>
+        <span className={`font-semibold ${pasado ? "text-danger-strong" : "text-ink-2"}`}>{consumo == null ? "—" : `${consumo}%`}</span>
       </div>
       <div
         className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2"
@@ -61,10 +59,7 @@ export function BarraConsumo({ gastado, monto, consumo }: { gastado: number; mon
         aria-valuemax={100}
         aria-valuenow={Math.min(consumo ?? 0, 100)}
       >
-        <div
-          className={`h-full rounded-full ${pasado ? "bg-danger" : "bg-primary"}`}
-          style={{ width: `${Math.min(consumo ?? 0, 100)}%` }}
-        />
+        <div className={`h-full rounded-full ${pasado ? "bg-danger" : "bg-primary"}`} style={{ width: `${Math.min(consumo ?? 0, 100)}%` }} />
       </div>
     </div>
   );

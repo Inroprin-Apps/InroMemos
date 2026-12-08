@@ -30,7 +30,10 @@ export function FranjaVerComo({ persona }: { persona: Persona }) {
 
   if (!s) return null;
   return (
-    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-warning/60 bg-warning-soft px-4 py-2 text-[13px] font-semibold text-warning-strong md:px-7">
+    <div
+      role="status"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-warning/60 bg-warning-soft px-4 py-2 text-[13px] font-semibold text-warning-strong md:px-7"
+    >
       <span>
         Estás viendo como <b>{persona.nombre || persona.correo}</b>. Lo que hagas queda anotado como hecho por {s.real_nombre}.
       </span>
@@ -82,7 +85,12 @@ export function DialogoVerComo({ onCerrar }: { onCerrar: () => void }) {
   // Al cuerpo de la página, para que «fixed» sea respecto de la pantalla.
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/30 p-4 pt-[10vh]" onClick={onCerrar}>
-      <div role="dialog" aria-label="Ver como" className="animar-dialogo flex max-h-[75vh] w-full max-w-lg flex-col rounded-card border border-control bg-surface shadow-card" onClick={(e) => e.stopPropagation()}>
+      <div
+        role="dialog"
+        aria-label="Ver como"
+        className="animar-dialogo flex max-h-[75vh] w-full max-w-lg flex-col rounded-card border border-control bg-surface shadow-card"
+        onClick={(e) => e.stopPropagation()}
+      >
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <h2 className="text-[17px] font-bold text-ink">Ver como…</h2>
@@ -95,7 +103,14 @@ export function DialogoVerComo({ onCerrar }: { onCerrar: () => void }) {
           </button>
         </header>
         <div className="px-5 pt-3">
-          <input ref={buscador} aria-label="Buscar persona" placeholder="Buscar por nombre, correo o área" className={campo} value={texto} onChange={(e) => setTexto(e.target.value)} />
+          <input
+            ref={buscador}
+            aria-label="Buscar persona"
+            placeholder="Buscar por nombre, correo o área"
+            className={campo}
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+          />
           {error && (
             <div className="mt-2">
               <Aviso>{error}</Aviso>
@@ -104,7 +119,9 @@ export function DialogoVerComo({ onCerrar }: { onCerrar: () => void }) {
         </div>
         <ul className="mt-2 flex-1 divide-y divide-line overflow-y-auto px-2 pb-3">
           {!lista && !error && <li className="px-3 py-2 text-[13px] text-ink-3">Cargando…</li>}
-          {lista && visibles.length === 0 && <li className="px-3 py-2 text-[13px] text-ink-3">Nadie coincide. Solo aparecen quienes ya entraron alguna vez.</li>}
+          {lista && visibles.length === 0 && (
+            <li className="px-3 py-2 text-[13px] text-ink-3">Nadie coincide. Solo aparecen quienes ya entraron alguna vez.</li>
+          )}
           {visibles.map((p) => (
             <li key={p.id}>
               <button
@@ -115,7 +132,9 @@ export function DialogoVerComo({ onCerrar }: { onCerrar: () => void }) {
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-semibold text-ink">{p.nombre || p.correo}</span>
-                  <span className="block truncate text-[12px] text-ink-3">{[p.correo, p.area, p.es_administracion ? "administración" : null, p.activo ? null : "inactiva"].filter(Boolean).join(" · ")}</span>
+                  <span className="block truncate text-[12px] text-ink-3">
+                    {[p.correo, p.area, p.es_administracion ? "administración" : null, p.activo ? null : "inactiva"].filter(Boolean).join(" · ")}
+                  </span>
                 </span>
                 {entrando === p.correo && <span className="text-[12px] text-ink-3">Entrando…</span>}
               </button>

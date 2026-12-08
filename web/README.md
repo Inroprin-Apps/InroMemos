@@ -9,7 +9,12 @@ npm install
 npm run dev      # http://localhost:3000/InroMemos/web/
 npm run build    # exporta a out/
 npm run lint
+npm run format   # ordena el formato (Prettier)
 ```
+
+Al instalar (`npm install`) queda activo un paso antes de cada commit
+(husky): ordena el formato de lo que cambiaste, lo revisa con el lint y
+comprueba los tipos. El CI revisa lo mismo.
 
 Esta versión de Next.js tiene cambios respecto a versiones anteriores: antes
 de escribir código, leer la guía correspondiente en

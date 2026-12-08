@@ -24,7 +24,10 @@ function Iniciales({ persona }: { persona: Persona }) {
     .map((p) => p[0]?.toUpperCase() ?? "")
     .join("");
   return (
-    <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[12px] font-bold text-primary-strong">
+    <span
+      aria-hidden="true"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[12px] font-bold text-primary-strong"
+    >
       {iniciales}
     </span>
   );

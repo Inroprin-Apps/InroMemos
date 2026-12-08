@@ -90,7 +90,12 @@ export function Solicitar({ persona, origen, onCerrar }: { persona: Persona; ori
               Llega a la jefatura del área. El memo lo emite el área; tú quedas en copia y te enteras de cada paso.
             </p>
           </div>
-          <button type="button" onClick={onCerrar} aria-label="Cerrar" className="flex h-8 w-8 items-center justify-center rounded-control text-ink-2 hover:bg-surface-2">
+          <button
+            type="button"
+            onClick={onCerrar}
+            aria-label="Cerrar"
+            className="flex h-8 w-8 items-center justify-center rounded-control text-ink-2 hover:bg-surface-2"
+          >
             <IconoCerrar className="h-4 w-4" />
           </button>
         </div>
@@ -122,7 +127,9 @@ export function Solicitar({ persona, origen, onCerrar }: { persona: Persona; ori
                 ))}
               </select>
               {elegida && !elegida.jefe_correo && (
-                <span className="mt-1 block text-[12px] font-normal text-warning-strong">Esa área todavía no tiene jefatura configurada: la verán quienes emiten ahí.</span>
+                <span className="mt-1 block text-[12px] font-normal text-warning-strong">
+                  Esa área todavía no tiene jefatura configurada: la verán quienes emiten ahí.
+                </span>
               )}
             </label>
 
@@ -153,7 +160,11 @@ export function Solicitar({ persona, origen, onCerrar }: { persona: Persona; ori
                 value={que}
                 maxLength={1000}
                 onChange={(e) => setQue(e.target.value)}
-                placeholder={viaticos ? "Viáticos para la instalación del paquete 8 en Puno (hospedaje, alimentación, transporte)" : "Pago a proveedor por el servicio de mantenimiento de octubre"}
+                placeholder={
+                  viaticos
+                    ? "Viáticos para la instalación del paquete 8 en Puno (hospedaje, alimentación, transporte)"
+                    : "Pago a proveedor por el servicio de mantenimiento de octubre"
+                }
               />
             </label>
 

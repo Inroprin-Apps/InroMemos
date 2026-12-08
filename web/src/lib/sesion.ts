@@ -17,10 +17,7 @@ export type Persona = {
   superadmin?: boolean;
 };
 
-export type Sesion =
-  | { estado: "cargando" }
-  | { estado: "fuera"; aviso: string | null }
-  | { estado: "dentro"; persona: Persona };
+export type Sesion = { estado: "cargando" } | { estado: "fuera"; aviso: string | null } | { estado: "dentro"; persona: Persona };
 
 /**
  * Quién está dentro, si alguien. Se resuelve UNA vez por pestaña y todas las
@@ -29,7 +26,11 @@ export type Sesion =
  * o salir.
  */
 export function useSesion(): Sesion {
-  return useSyncExternalStore(suscribir, () => actual, () => CARGANDO);
+  return useSyncExternalStore(
+    suscribir,
+    () => actual,
+    () => CARGANDO,
+  );
 }
 
 const CARGANDO: Sesion = { estado: "cargando" };
@@ -106,8 +107,7 @@ function iniciar() {
 
 const CLAVE = "inroscan.persona";
 
-const sinSenal = (e: { message?: string }) =>
-  !navigator.onLine || /failed to fetch|networkerror|load failed/i.test(e.message ?? "");
+const sinSenal = (e: { message?: string }) => !navigator.onLine || /failed to fetch|networkerror|load failed/i.test(e.message ?? "");
 
 function guardar(p: Persona) {
   try {

@@ -91,16 +91,13 @@ export async function subirPreparado(rendicionId: string, { blob, mime, ext }: P
     .single();
   if (archivo.error) throw new FallaDeBase(archivo.error);
 
-  const fila = await db
-    .from("comprobantes")
-    .insert({ rendicion_id: rendicionId, archivo_id: archivo.data.id, client_id: crypto.randomUUID(), ...base });
+  const fila = await db.from("comprobantes").insert({ rendicion_id: rendicionId, archivo_id: archivo.data.id, client_id: crypto.randomUUID(), ...base });
   if (fila.error) throw new FallaDeBase(fila.error);
   return archivo.data.id;
 }
 
 /** El error es la falta de señal (vale reintentar), no un problema del archivo. */
-export const esSinConexion = (e: unknown) =>
-  (typeof navigator !== "undefined" && !navigator.onLine) || /^Sin conexión/.test((e as Error)?.message ?? "");
+export const esSinConexion = (e: unknown) => (typeof navigator !== "undefined" && !navigator.onLine) || /^Sin conexión/.test((e as Error)?.message ?? "");
 
 export const YA_SUBIDO = "Ese archivo ya está subido en esta rendición.";
 

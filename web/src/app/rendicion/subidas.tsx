@@ -115,8 +115,8 @@ export function EnCola({ rendicionId, errores }: { rendicionId: string; errores:
           <div role="status" className="flex gap-3 rounded-control bg-warning-soft px-4 py-3 text-sm text-warning-strong">
             <IconoSinSenal className="mt-0.5 h-5 w-5 shrink-0" />
             <p>
-              <b>Sin señal.</b> {esperando.length} foto{esperando.length === 1 ? "" : "s"} guardada{esperando.length === 1 ? "" : "s"} en
-              el teléfono: se suben y se leen solas cuando vuelva la conexión.
+              <b>Sin señal.</b> {esperando.length} foto{esperando.length === 1 ? "" : "s"} guardada{esperando.length === 1 ? "" : "s"} en el teléfono: se suben
+              y se leen solas cuando vuelva la conexión.
               <span className="block text-[13px]">En iPhone, abre la app cuando tengas internet para que se suba todo.</span>
             </p>
           </div>

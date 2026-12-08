@@ -46,7 +46,6 @@ export function Ingreso({ aviso }: { aviso: string | null }) {
           {yendo ? "Abriendo Google…" : "Entrar con Google"}
         </button>
         <p className="mt-3 text-center text-sm text-ink-3">Solo cuentas @inroprin.com</p>
-
       </section>
     </main>
   );

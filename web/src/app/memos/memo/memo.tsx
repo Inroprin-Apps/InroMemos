@@ -3,7 +3,20 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { guardarLinea, guardarMemo, leerMemo, revisarMemo, modoEnvio, type ModoEnvio, useContextoMemos, type CambiosLinea, type CambiosMemo, type Contexto, type Linea, type Revision } from "@/lib/memos";
+import {
+  guardarLinea,
+  guardarMemo,
+  leerMemo,
+  revisarMemo,
+  modoEnvio,
+  type ModoEnvio,
+  useContextoMemos,
+  type CambiosLinea,
+  type CambiosMemo,
+  type Contexto,
+  type Linea,
+  type Revision,
+} from "@/lib/memos";
 import type { Persona } from "@/lib/sesion";
 import { IconoBajar, IconoCarpeta } from "../../iconos";
 import { ConSesion } from "../../marco";
@@ -101,13 +114,23 @@ function Memo_({
         {tipo?.propuesto_inromemos && <ChipPropuesta />}
         {editable && <span className="text-[12.5px] font-semibold text-success-strong">Borrador guardado</span>}
         {!editable && memo.drive_carpeta_id && (
-          <a href={`https://drive.google.com/drive/folders/${memo.drive_carpeta_id}`} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 text-[13px] ${botonSecundario}`}>
+          <a
+            href={`https://drive.google.com/drive/folders/${memo.drive_carpeta_id}`}
+            target="_blank"
+            rel="noreferrer"
+            className={`inline-flex items-center gap-2 text-[13px] ${botonSecundario}`}
+          >
             <IconoCarpeta className="h-4 w-4" />
             Abrir legajo
           </a>
         )}
         {!editable && memo.pdf_drive_id && (
-          <a href={`https://drive.google.com/file/d/${memo.pdf_drive_id}/view`} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 text-[13px] ${botonSecundario}`}>
+          <a
+            href={`https://drive.google.com/file/d/${memo.pdf_drive_id}/view`}
+            target="_blank"
+            rel="noreferrer"
+            className={`inline-flex items-center gap-2 text-[13px] ${botonSecundario}`}
+          >
             <IconoBajar className="h-4 w-4" />
             Descargar PDF
           </a>

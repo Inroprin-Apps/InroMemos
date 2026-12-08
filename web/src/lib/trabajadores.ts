@@ -81,7 +81,12 @@ export async function cambiarTrabajador(dni: string, cambios: Partial<DatosTraba
 
 export async function leerCambiosTrabajador(dni: string): Promise<CambioTrabajador[]> {
   return exigir(
-    await supabase().from("trabajadores_cambios").select("id, cuando, quien, suplantado_por, cambios").eq("dni", dni).order("cuando", { ascending: false }).limit(50),
+    await supabase()
+      .from("trabajadores_cambios")
+      .select("id, cuando, quien, suplantado_por, cambios")
+      .eq("dni", dni)
+      .order("cuando", { ascending: false })
+      .limit(50),
   ) as CambioTrabajador[];
 }
 
@@ -100,8 +105,7 @@ export function arbolDelArea(gente: Trabajador[]): { t: Trabajador; nivel: numbe
     else raices.push(t);
   }
   // Quien tiene equipo va antes; después, por nombre.
-  const orden = (a: Trabajador, b: Trabajador) =>
-    Number(hijos.has(b.dni)) - Number(hijos.has(a.dni)) || a.nombre.localeCompare(b.nombre, "es");
+  const orden = (a: Trabajador, b: Trabajador) => Number(hijos.has(b.dni)) - Number(hijos.has(a.dni)) || a.nombre.localeCompare(b.nombre, "es");
   const fuera: { t: Trabajador; nivel: number }[] = [];
   const vistos = new Set<string>();
   const poner = (t: Trabajador, nivel: number) => {

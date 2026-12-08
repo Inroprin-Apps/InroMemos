@@ -71,9 +71,7 @@ function Contenido() {
   if (!rendiciones) return <p className="text-ink-3">Cargando…</p>;
 
   const de = (estado: Pestana) =>
-    rendiciones.filter((r) =>
-      estado === "todas" ? true : estado === "cerradas" ? ["repuesta", "liquidada"].includes(r.estado) : r.estado === estado,
-    );
+    rendiciones.filter((r) => (estado === "todas" ? true : estado === "cerradas" ? ["repuesta", "liquidada"].includes(r.estado) : r.estado === estado));
   const enviadas = de("enviada");
   // Solo lo que está en manos de administración: lo cerrado ya se revisó.
   const conRepetidos = rendiciones.filter((r) => (repetidos.get(r.id) ?? 0) > 0 && ["enviada", "observada"].includes(r.estado));
@@ -83,11 +81,7 @@ function Contenido() {
   const texto = busqueda.trim().toLowerCase();
   const lista = de(pestana)
     .filter((r) => !tipo || r.tipo === tipo)
-    .filter(
-      (r) =>
-        !texto ||
-        [tituloRendicion(r), r.responsable?.nombre ?? "", r.responsable?.correo ?? ""].some((v) => v.toLowerCase().includes(texto)),
-    )
+    .filter((r) => !texto || [tituloRendicion(r), r.responsable?.nombre ?? "", r.responsable?.correo ?? ""].some((v) => v.toLowerCase().includes(texto)))
     // Lo más antiguo primero: lo que lleva más tiempo esperando.
     .sort((a, b) => (a.enviada_en ?? a.creado_en).localeCompare(b.enviada_en ?? b.creado_en));
 
@@ -111,7 +105,12 @@ function Contenido() {
           valor={String(enviadas.length)}
           detalle={`${soles(enviadas.reduce((s, r) => s + cuentas(r.comprobantes, r.monto, []).gastado, 0))} en total`}
         />
-        <Indicador titulo="Repetidos" valor={String(conRepetidos.length)} detalle="En revisión, con un comprobante ya rendido en otra" alerta={conRepetidos.length > 0} />
+        <Indicador
+          titulo="Repetidos"
+          valor={String(conRepetidos.length)}
+          detalle="En revisión, con un comprobante ya rendido en otra"
+          alerta={conRepetidos.length > 0}
+        />
         <Indicador titulo="Esperando corrección" valor={String(de("observada").length)} detalle="Observadas por administración" />
         <Indicador titulo="Aprobadas este mes" valor={String(aprobadasMes.length)} detalle={`${de("aprobada").length} por reponer o liquidar`} />
       </section>
@@ -142,7 +141,13 @@ function Contenido() {
             <option value="memo">Solo memos</option>
             <option value="caja">Solo cajas chicas</option>
           </select>
-          <input aria-label="Buscar persona o rendición" placeholder="Persona o N°" className={`${campoSuelto} w-48`} value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+          <input
+            aria-label="Buscar persona o rendición"
+            placeholder="Persona o N°"
+            className={`${campoSuelto} w-48`}
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
         </div>
 
         {lista.length === 0 ? (
@@ -152,12 +157,24 @@ function Contenido() {
             <table className={`${tablaAdmin} min-w-[980px]`}>
               <thead>
                 <tr className={cabeceraAdmin}>
-                  <th scope="col" className="px-3 py-2.5">Rendición</th>
-                  <th scope="col" className="px-3 py-2.5">Responsable</th>
-                  <th scope="col" className="px-3 py-2.5">Enviada</th>
-                  <th scope="col" className="px-3 py-2.5">Comprobantes</th>
-                  <th scope="col" className="px-3 py-2.5 text-right">Gastado</th>
-                  <th scope="col" className="px-3 py-2.5">A mirar</th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Rendición
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Responsable
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Enviada
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Comprobantes
+                  </th>
+                  <th scope="col" className="px-3 py-2.5 text-right">
+                    Gastado
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    A mirar
+                  </th>
                   <th scope="col" className="px-3 py-2.5" />
                 </tr>
               </thead>

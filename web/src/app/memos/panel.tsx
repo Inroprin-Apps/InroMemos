@@ -11,7 +11,22 @@ import { marcarPestanaPanel } from "../marco-estado";
 import { Aviso, botonPrincipal, botonSecundario, campoSuelto } from "../piezas";
 import { ConfirmarAprobacion, Fila } from "./panel-fila";
 import { PanelLateral } from "./panel-lateral";
-import { BANDEJA_MOVIL, diaLima, escribirFiltros, exportar, filtrar, filtrarPago, type FiltroPago, leerFiltros, mesLima, type Pestana, PESTANAS, POR_PAGINA, tituloDia, vencido } from "./panel-logica";
+import {
+  BANDEJA_MOVIL,
+  diaLima,
+  escribirFiltros,
+  exportar,
+  filtrar,
+  filtrarPago,
+  type FiltroPago,
+  leerFiltros,
+  mesLima,
+  type Pestana,
+  PESTANAS,
+  POR_PAGINA,
+  tituloDia,
+  vencido,
+} from "./panel-logica";
 import { Bienvenida, Cifra, Corte, nombreMes, Selector } from "./panel-resumen";
 import { Encabezado } from "./piezas-memo";
 import { PanelSalud } from "./salud";
@@ -142,7 +157,11 @@ function Contenido({ persona }: { persona: Persona }) {
   };
 
   const leido = memosLeidosEn();
-  const haceTexto = !leido ? "Sincronizando…" : ahora - leido < 60_000 ? "Sincronizado recién" : `Sincronizado hace ${Math.round((ahora - leido) / 60_000)} min`;
+  const haceTexto = !leido
+    ? "Sincronizando…"
+    : ahora - leido < 60_000
+      ? "Sincronizado recién"
+      : `Sincronizado hace ${Math.round((ahora - leido) / 60_000)} min`;
   const hayFiltros = Boolean(tipo || pago || mes || unidad || texto);
 
   // La página visible, agrupada por día de emisión.
@@ -167,7 +186,12 @@ function Contenido({ persona }: { persona: Persona }) {
             Salud
           </button>
         )}
-        <button type="button" onClick={sincronizar} disabled={sincronizando} className={`hidden items-center gap-2 text-[13px] sm:inline-flex ${botonSecundario}`}>
+        <button
+          type="button"
+          onClick={sincronizar}
+          disabled={sincronizando}
+          className={`hidden items-center gap-2 text-[13px] sm:inline-flex ${botonSecundario}`}
+        >
           <IconoSincronizar className={`h-4 w-4 ${sincronizando ? "animate-spin" : ""}`} />
           Sincronizar
         </button>
@@ -213,7 +237,9 @@ function Contenido({ persona }: { persona: Persona }) {
             }`}
           >
             {p.texto}
-            <span className={`rounded-full px-1.5 text-[10.5px] tabular-nums ${pestana === p.clave ? "bg-on-fill/20" : "bg-surface-3"}`}>{memos ? contar(p.clave) : "·"}</span>
+            <span className={`rounded-full px-1.5 text-[10.5px] tabular-nums ${pestana === p.clave ? "bg-on-fill/20" : "bg-surface-3"}`}>
+              {memos ? contar(p.clave) : "·"}
+            </span>
           </button>
         ))}
       </div>
@@ -275,14 +301,24 @@ function Contenido({ persona }: { persona: Persona }) {
           />
         </label>
         <div className="hidden flex-wrap items-center gap-2 md:flex">
-          <Selector etiqueta="Período" valor={mes} onCambiar={(v) => (setMes(v), setPagina(0))} opciones={[["", "Todo el período"], ...meses.map((x) => [x, nombreMes(x)] as [string, string])]} />
+          <Selector
+            etiqueta="Período"
+            valor={mes}
+            onCambiar={(v) => (setMes(v), setPagina(0))}
+            opciones={[["", "Todo el período"], ...meses.map((x) => [x, nombreMes(x)] as [string, string])]}
+          />
           <Selector
             etiqueta="Área"
             valor={unidad ? String(unidad) : ""}
             onCambiar={(v) => (setUnidad(v ? Number(v) : null), setPagina(0))}
             opciones={[["", "Todas las áreas"], ...unidadesVisibles.map((u) => [String(u.id), `${u.empresa?.codigo ?? ""} · ${u.nombre}`] as [string, string])]}
           />
-          <Selector etiqueta="Tipo" valor={tipo} onCambiar={(v) => (setTipo(v), setPagina(0))} opciones={[["", "Todos los tipos"], ...tiposVisibles.map((t) => [t.codigo, t.nombre] as [string, string])]} />
+          <Selector
+            etiqueta="Tipo"
+            valor={tipo}
+            onCambiar={(v) => (setTipo(v), setPagina(0))}
+            opciones={[["", "Todos los tipos"], ...tiposVisibles.map((t) => [t.codigo, t.nombre] as [string, string])]}
+          />
           <Selector
             etiqueta="Pago"
             valor={pago}
@@ -294,7 +330,12 @@ function Contenido({ persona }: { persona: Persona }) {
               ["sin-pago", "Sin pago"],
             ]}
           />
-          <button type="button" onClick={() => exportar(lista, contexto)} disabled={!lista.length} className={`inline-flex items-center gap-2 text-[13px] ${botonSecundario}`}>
+          <button
+            type="button"
+            onClick={() => exportar(lista, contexto)}
+            disabled={!lista.length}
+            className={`inline-flex items-center gap-2 text-[13px] ${botonSecundario}`}
+          >
             <IconoBajar className="h-4 w-4" />
             Excel
           </button>
@@ -334,7 +375,11 @@ function Contenido({ persona }: { persona: Persona }) {
               {p.texto}
               <span
                 className={`rounded-full px-1.75 text-[11px] font-bold tabular-nums ${
-                  pestana === p.clave ? "bg-ink text-on-fill" : p.clave === "te-esperan" && n > 0 ? "bg-danger-soft text-danger-strong" : "bg-surface-3 text-ink-2"
+                  pestana === p.clave
+                    ? "bg-ink text-on-fill"
+                    : p.clave === "te-esperan" && n > 0
+                      ? "bg-danger-soft text-danger-strong"
+                      : "bg-surface-3 text-ink-2"
                 }`}
               >
                 {memos ? n : "·"}
@@ -377,7 +422,11 @@ function Contenido({ persona }: { persona: Persona }) {
               {grupos.map((g) => (
                 <Fragment key={g.dia}>
                   <tr className="block bg-surface-2 md:table-row">
-                    <th colSpan={6} scope="colgroup" className="block border-b border-line px-5 py-1.5 text-left text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-3 md:table-cell">
+                    <th
+                      colSpan={6}
+                      scope="colgroup"
+                      className="block border-b border-line px-5 py-1.5 text-left text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-3 md:table-cell"
+                    >
                       {tituloDia(g.dia)}
                     </th>
                   </tr>
