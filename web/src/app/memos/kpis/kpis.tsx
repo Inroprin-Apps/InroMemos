@@ -5,7 +5,8 @@ import { medirCorte, proximoCiclo, textoDia, textoHora } from "@/lib/memo-reglas
 import { dinero, leerKpis, leerKpisPagos, useContextoMemos, type Kpis, type KpisPagos } from "@/lib/memos";
 import type { Persona } from "@/lib/sesion";
 import { TEXTO_ACCION, type Accion } from "@/lib/valoracion";
-import { ConSesion, veKpis } from "../../marco";
+import { ConSesion } from "../../marco";
+import { veKpis } from "../../marco-menu";
 import { Aviso, campoSuelto, Etiqueta } from "../../piezas";
 import { Encabezado, Kpi, Tarjeta } from "../piezas-memo";
 
