@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { leerErroresWeb, type ErrorWeb } from "@/lib/errores-web";
 import { generarTokenInroPay, leerInroconta, leerSalud, traerDeInroconta, type EstadoInroconta, type Salud } from "@/lib/memos-admin";
 import { botonPrincipal } from "../../piezas";
 import { Tarjeta } from "../piezas-memo";
@@ -134,6 +135,50 @@ export function SaludSistema() {
                   {new Date(c.iniciada_en).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "short", timeStyle: "short" })}
                 </span>
                 {c.error && <span className="w-full text-danger-strong">{c.error}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Tarjeta>
+  );
+}
+
+const ORIGEN: Record<ErrorWeb["origen"], string> = {
+  pantalla: "en la pantalla",
+  global: "en el marco",
+  ventana: "suelto",
+  promesa: "en segundo plano",
+};
+
+/** Lo que falló en el navegador de alguien: qué, dónde, a quién y cuándo. */
+export function ErroresApp() {
+  const [d, setD] = useState<{ errores: ErrorWeb[]; semana: number } | null>(null);
+  const [falla, setFalla] = useState(false);
+  useEffect(() => {
+    leerErroresWeb().then(setD, () => setFalla(true));
+  }, []);
+  return (
+    <Tarjeta titulo="Errores de la app" nota="Lo que falló en el navegador de alguien">
+      {falla ? (
+        <p className="text-[13px] text-ink-3">No se pudo leer la lista.</p>
+      ) : !d ? (
+        <span className="hueco h-12 w-full" />
+      ) : d.errores.length === 0 ? (
+        <p className="text-[13.5px] text-ink">Sin errores anotados. 👍</p>
+      ) : (
+        <>
+          <p className="text-[13.5px] text-ink">
+            Últimos 7 días: <b className={d.semana ? "text-danger-strong" : ""}>{d.semana}</b>
+          </p>
+          <ul className="mt-3 divide-y divide-line text-[12.5px]">
+            {d.errores.map((e) => (
+              <li key={e.id} className="py-1.5">
+                <p className="break-words font-semibold text-ink">{e.mensaje}</p>
+                <p className="text-ink-3">
+                  {e.pantalla} · {ORIGEN[e.origen]} · {e.persona?.nombre || e.persona?.correo || "sin nombre"} ·{" "}
+                  {new Date(e.en).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "short", timeStyle: "short" })}
+                </p>
               </li>
             ))}
           </ul>
