@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { cuando } from "@/lib/fechas";
-import { proximoCiclo, textoCorte, textoDia } from "@/lib/memo-reglas";
+import { proximoCiclo, textoCorte, textoDia, type ReglasCorte } from "@/lib/memo-reglas";
 import {
   ESTADOS_MEMO,
   ESTADOS_PAGO,
@@ -400,7 +400,7 @@ function Contenido({ persona }: { persona: Persona }) {
         </div>
       </div>
 
-      <Corte entran={memos ? entran : null} porAprobar={memos ? porAprobarConPago : null} />
+      <Corte reglas={contexto?.catalogos.parametros} entran={memos ? entran : null} porAprobar={memos ? porAprobarConPago : null} />
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative min-w-55 flex-1">
@@ -617,7 +617,7 @@ function Fila({
   const mia = espera(m, persona, contexto?.permisos ?? null);
   // Borde fino: ámbar si espera aprobación, rojo si pasó la meta (como Franco, más discreto).
   const borde = abierto ? "border-l-primary bg-primary-soft/40" : vencido ? "border-l-danger/70" : m.estado === "pendiente" ? "border-l-warning-strong/50" : "border-l-transparent";
-  const ciclo = proximoCiclo(new Date(ahora));
+  const ciclo = proximoCiclo(new Date(ahora), contexto?.catalogos.parametros);
   const corte = ciclo.corte.toLocaleDateString("es-PE", { weekday: "short", day: "numeric", timeZone: "America/Lima" });
 
   // La línea gris bajo el estado: qué espera y desde cuándo.
@@ -831,9 +831,9 @@ function Cifra({ etiqueta, valor, riesgo, onClick }: { etiqueta: string; valor: 
   );
 }
 
-/** El próximo corte (lun/mié 16:00), su día de pago y cuántos memos entran. */
-function Corte({ entran, porAprobar }: { entran: number | null; porAprobar: number | null }) {
-  const c = proximoCiclo(new Date());
+/** El próximo corte (por defecto lun/mié 16:00), su día de pago y cuántos memos entran. */
+function Corte({ reglas, entran, porAprobar }: { reglas?: Partial<ReglasCorte>; entran: number | null; porAprobar: number | null }) {
+  const c = proximoCiclo(new Date(), reglas);
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-card border border-line bg-surface px-4 py-2.5 text-[12.5px] text-ink-2">
       <IconoReloj className="h-4 w-4 shrink-0 text-warning-strong" />

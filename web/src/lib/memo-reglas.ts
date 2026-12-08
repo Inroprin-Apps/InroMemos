@@ -137,14 +137,17 @@ export const idTecnico = (codigoEmpresa: string, visible: string) => `${codigoEm
 
 // ---------------------------------------------------------------------------
 // Corte y pago. Finanzas entrega la programación a las 17:00, pero todo pasa
-// por revisión: el corte de memos es lunes y miércoles a las 16:00 (estricto:
-// a las 16:00 exactas ya no entra) y el pago, martes y jueves. Lima es UTC-5
+// por revisión: el corte de memos es, por defecto, lunes y miércoles a las
+// 16:00 (estricto: a la hora exacta ya no entra) y el pago, martes y jueves.
+// Administración los cambia en Configuración (parametros_memo). Lima es UTC-5
 // todo el año: se calcula con aritmética, sin depender del huso del equipo.
 // ---------------------------------------------------------------------------
 
 const LIMA = -5 * 3600_000;
-const HORA_CORTE = 16;
-const DIAS_CORTE = [1, 3]; // lunes, miércoles
+
+/** Días 1 = lunes … 5 = viernes, como los guarda la base. */
+export type ReglasCorte = { dias_corte: number[]; hora_corte: number; dias_pago: number[] };
+export const CORTE_POR_DEFECTO: ReglasCorte = { dias_corte: [1, 3], hora_corte: 16, dias_pago: [2, 4] };
 
 /** La fecha en Lima como si fuera UTC: para leer día y hora sin husos. */
 const enLima = (d: Date) => new Date(d.getTime() + LIMA);
@@ -152,14 +155,26 @@ const desdeLima = (d: Date) => new Date(d.getTime() - LIMA);
 
 export type Ciclo = { corte: Date; pago: Date };
 
-/** El próximo corte que todavía alcanza algo aprobado en `momento`, y su pago. */
-export function proximoCiclo(momento: Date): Ciclo {
+/**
+ * El próximo corte que todavía alcanza algo aprobado en `momento`, y su pago:
+ * el primer día de pago después del día del corte.
+ */
+export function proximoCiclo(momento: Date, reglas: Partial<ReglasCorte> = {}): Ciclo {
+  const r = { ...CORTE_POR_DEFECTO, ...reglas };
+  const diasCorte = r.dias_corte.length ? r.dias_corte : CORTE_POR_DEFECTO.dias_corte;
   const l = enLima(momento);
   for (let i = 0; i < 8; i++) {
-    const dia = new Date(Date.UTC(l.getUTCFullYear(), l.getUTCMonth(), l.getUTCDate() + i, HORA_CORTE));
-    if (!DIAS_CORTE.includes(dia.getUTCDay())) continue;
-    if (dia.getTime() <= l.getTime()) continue; // a las 16:00 exactas ya no entra
-    const pago = new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate() + 1));
+    const dia = new Date(Date.UTC(l.getUTCFullYear(), l.getUTCMonth(), l.getUTCDate() + i, r.hora_corte));
+    if (!diasCorte.includes(dia.getUTCDay())) continue;
+    if (dia.getTime() <= l.getTime()) continue; // a la hora exacta ya no entra
+    let pago = new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate() + 1));
+    for (let j = 1; j <= 7; j++) {
+      const p = new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate() + j));
+      if (r.dias_pago.includes(p.getUTCDay())) {
+        pago = p;
+        break;
+      }
+    }
     return { corte: desdeLima(dia), pago: desdeLima(pago) };
   }
   throw new Error("Sin corte en la semana: no debería pasar.");
@@ -180,4 +195,15 @@ export function textoCorte(d: Date): string {
 export function textoDia(d: Date): string {
   const l = enLima(d);
   return `${DIAS[l.getUTCDay()]} ${l.getUTCDate()} ${MESES[l.getUTCMonth()]}`;
+}
+
+/** «lunes y miércoles», «martes, jueves y viernes». */
+export function textoDias(dias: number[]): string {
+  const n = [...dias].sort((a, b) => a - b).map((d) => DIAS[d]);
+  return n.length <= 1 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} y ${n[n.length - 1]}`;
+}
+
+/** «4:00 pm». */
+export function textoHora(h: number): string {
+  return `${h % 12 || 12}:00 ${h < 12 ? "am" : "pm"}`;
 }

@@ -47,9 +47,30 @@ export type TipoMemo = {
 /** Parámetros generales y las funciones que administración enciende o apaga. */
 export type ParametrosMemo = {
   meta_atencion_horas: number;
+  horas_recordatorio: number;
+  umbral_contrato: number;
+  umbral_agrupacion: number;
+  /** Corte y pago: 1 = lunes … 5 = viernes. */
+  dias_corte: number[];
+  hora_corte: number;
+  dias_pago: number[];
   segundo_control_pagos: boolean;
   cuenta_verificada_para_pagar: boolean;
   solicitar_memo: boolean;
+};
+
+/** Lo que trae la base si la fila no se pudiera leer (y los valores de fábrica). */
+export const PARAMETROS_POR_DEFECTO: ParametrosMemo = {
+  meta_atencion_horas: 3,
+  horas_recordatorio: 1,
+  umbral_contrato: 3000,
+  umbral_agrupacion: 15,
+  dias_corte: [1, 3],
+  hora_corte: 16,
+  dias_pago: [2, 4],
+  segundo_control_pagos: true,
+  cuenta_verificada_para_pagar: true,
+  solicitar_memo: false,
 };
 
 export type Sustento = {
@@ -182,7 +203,9 @@ export async function leerCatalogosMemo(): Promise<CatalogosMemo> {
     db.from("empresas").select("id, nombre, codigo, activo").order("nombre"),
     db.from("proyectos").select("id, nombre, activo, confirmado").order("nombre"),
     db.from("conceptos").select("id, nombre, activo").order("nombre"),
-    db.from("parametros_memo").select("meta_atencion_horas, segundo_control_pagos, cuenta_verificada_para_pagar, solicitar_memo").maybeSingle(),
+    db.from("parametros_memo").select(
+      "meta_atencion_horas, horas_recordatorio, umbral_contrato, umbral_agrupacion, dias_corte, hora_corte, dias_pago, segundo_control_pagos, cuenta_verificada_para_pagar, solicitar_memo",
+    ).maybeSingle(),
   ]);
   return {
     unidades: exigir(unidades) as Unidad[],
@@ -197,12 +220,7 @@ export async function leerCatalogosMemo(): Promise<CatalogosMemo> {
       activo: p.activo && p.confirmado !== false,
     })),
     conceptos: exigir(conceptos),
-    parametros: (parametros.data as ParametrosMemo | null) ?? {
-      meta_atencion_horas: 3,
-      segundo_control_pagos: true,
-      cuenta_verificada_para_pagar: true,
-      solicitar_memo: false,
-    },
+    parametros: { ...PARAMETROS_POR_DEFECTO, ...(parametros.data as ParametrosMemo | null) },
   };
 }
 

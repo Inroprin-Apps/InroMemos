@@ -2,6 +2,7 @@
 
 import { FallaDeBase } from "./errores-de-base";
 import { supabase } from "./supabase";
+import type { ParametrosMemo } from "./memos";
 
 /** Lo que administración configura de la plataforma de memos. */
 
@@ -45,8 +46,8 @@ export async function guardarUnidad(
   revisar(await supabase().from("unidades").update(cambios).eq("id", id));
 }
 
-/** Encender o apagar una función de INROMEMOS (solo administración). */
-export async function guardarParametros(cambios: { segundo_control_pagos?: boolean; cuenta_verificada_para_pagar?: boolean; solicitar_memo?: boolean }) {
+/** Encender o apagar una función de INROMEMOS, o cambiar el corte y los plazos (solo administración). */
+export async function guardarParametros(cambios: Partial<ParametrosMemo>) {
   revisar(await supabase().from("parametros_memo").update(cambios).eq("id", 1));
 }
 

@@ -159,7 +159,7 @@ function Contenido({ persona }: { persona: Persona }) {
         )}
       </Tarjeta>
 
-      {t?.lleva_pago && <AvisoCorte />}
+      {t?.lleva_pago && <AvisoCorte reglas={catalogos.parametros} />}
       {falla && <Aviso>{falla}</Aviso>}
 
       <div className="flex justify-end">
