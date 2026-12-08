@@ -1,6 +1,6 @@
 "use client";
 
-import { FallaDeBase } from "./errores-de-base";
+import { exigir } from "./errores-de-base";
 import { supabase } from "./supabase";
 import type { Archivo, Caja, Catalogos, Comprobante, Rendicion } from "./tipos";
 import { pedirValoracion } from "./valoracion";
@@ -9,11 +9,6 @@ import { pedirValoracion } from "./valoracion";
  * Todo lo que la app le pide a la base, en un solo lugar. Cada función lanza
  * FallaDeBase con un mensaje ya listo para mostrar.
  */
-
-function exigir<T>({ data, error }: { data: T | null; error: unknown }): T {
-  if (error || data == null) throw new FallaDeBase(error as never);
-  return data;
-}
 
 export async function leerCatalogos(): Promise<Catalogos> {
   const db = supabase();
@@ -48,14 +43,34 @@ export type RendicionConResumen = Rendicion & {
 };
 
 /** Las rendiciones que quien está dentro puede ver: las suyas, o todas si es administración. */
+/** Supabase entrega a lo más 1000 filas por pedido: se piden por páginas hasta la última. */
+const PAGINA = 1000;
+
 export async function leerRendiciones(): Promise<RendicionConResumen[]> {
-  const r = await supabase()
-    .from("rendiciones")
-    .select(
-      `*, caja:cajas(numero), responsable:personas(nombre, correo), ${ENTREGA}, comprobantes(total, tipo_comprobante_id, descartado, fecha, numero, proyecto_id, concepto_id, moneda, observacion)`,
-    )
-    .order("creado_en", { ascending: false });
-  return exigir(r) as RendicionConResumen[];
+  const todas: RendicionConResumen[] = [];
+  for (let desde = 0; ; desde += PAGINA) {
+    const r = await supabase()
+      .from("rendiciones")
+      .select(
+        `*, caja:cajas(numero), responsable:personas(nombre, correo), ${ENTREGA}, comprobantes(total, tipo_comprobante_id, descartado, fecha, numero, proyecto_id, concepto_id, moneda, observacion)`,
+      )
+      .order("creado_en", { ascending: false })
+      .order("id")
+      .range(desde, desde + PAGINA - 1);
+    const filas = exigir(r) as RendicionConResumen[];
+    todas.push(...filas);
+    if (filas.length < PAGINA) return todas;
+  }
+}
+
+/**
+ * La «versión» de las rendiciones que ve esta persona (cuántas hay, de cuándo
+ * es el último cambio, lo mismo de sus comprobantes): si no cambió, no se
+ * vuelven a bajar. Null si no se pudo saber: entonces se bajan.
+ */
+export async function leerVersionRendiciones(): Promise<string | null> {
+  const r = await supabase().rpc("version_rendiciones");
+  return r.error ? null : ((r.data as string | null) ?? null);
 }
 
 export async function leerMisCajas(uid: string): Promise<Caja[]> {

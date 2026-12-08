@@ -54,3 +54,9 @@ export class FallaDeBase extends Error {
     this.name = "FallaDeBase";
   }
 }
+
+/** Lo que devolvió Supabase, o la falla ya en palabras. Una sola para todos los módulos. */
+export function exigir<T>({ data, error }: { data: T | null; error: unknown }): T {
+  if (error || data == null) throw new FallaDeBase(error as never);
+  return data;
+}

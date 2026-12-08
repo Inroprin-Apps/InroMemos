@@ -10,15 +10,13 @@ import {
   aprobarMemo,
   dinero,
   espera,
-  memosLeidosEn,
   publicarMemo,
-  recargarMemos,
   useContextoMemos,
-  useMemos,
   type Contexto,
   type EstadoPago,
   type Memo,
 } from "@/lib/memos";
+import { memosLeidosEn, recargarMemos, useMemos } from "@/lib/memos-almacen";
 import type { Persona } from "@/lib/sesion";
 import { IconoBajar, IconoBuscar, IconoCarpeta, IconoCheck, IconoDerecha, IconoMas, IconoPulso, IconoReloj, IconoSincronizar } from "../iconos";
 import { ConSesion, marcarPestanaPanel } from "../marco";
@@ -280,7 +278,7 @@ function Contenido({ persona }: { persona: Persona }) {
   };
   const sincronizar = async () => {
     setSincronizando(true);
-    await recargarMemos();
+    await recargarMemos({ completa: true });
     setAhora(Date.now());
     setSincronizando(false);
   };

@@ -436,5 +436,31 @@ reset role; select count(*) as todos_avisos from avisos \gset
 select pruebas.como('carla@inroprin.com');
 select pruebas.ok((select count(*) from avisos) = :todos_avisos, 'administración sigue viéndolos todos');
 
+\echo '\n· Lectura rápida: mismos permisos, menos trabajo'
+
+reset role; select pruebas.como('emi@inroprin.com');
+insert into memos (unidad_id, tipo_codigo, asunto, cuerpo, destinatario_correo)
+values (:finanzas, 'RR-VIA', 'Borrador con pago a Dora', 'Texto', 'jefa@inroprin.com') returning id as borrador_dora \gset
+insert into lineas_pago (memo_id, empresa_pagadora_id, beneficiario_doc, beneficiario, concepto_id, monto)
+values (:'borrador_dora', :inroprin, '45678913', 'Dora Destino', :concepto, 10);
+reset role; select pruebas.como('dora@inroprin.com');
+select pruebas.ok((select count(*) = 0 from memos where id = :'borrador_dora')
+               and (select count(*) = 0 from lineas_pago where memo_id = :'borrador_dora'),
+  'quien cobra no ve un borrador, ni sus líneas');
+select pruebas.ok((select count(*) >= 1 from memos where id = any (memos_donde_cobro())), 'sí ve los memos enviados donde cobra');
+
+reset role; select pruebas.como('ana@inroprin.com');
+select version_rendiciones() as version_ana \gset
+reset role; select pruebas.como('carla@inroprin.com');
+select pruebas.ok(version_rendiciones() <> :'version_ana', 'cada quien tiene su propia versión de rendiciones');
+select version_rendiciones() as version_admin \gset
+reset role;
+update comprobantes set total = total + 1 where id = (select id from comprobantes order by creado_en limit 1);
+select pruebas.como('carla@inroprin.com');
+select pruebas.ok(version_rendiciones() <> :'version_admin', 'un comprobante que cambia mueve la versión');
+select pruebas.ok(version_rendiciones() = version_rendiciones(), 'y sin cambios, la versión es la misma');
+reset role; select pruebas.como_anonimo();
+select pruebas.falla($$select version_rendiciones()$$, 'sin sesión no hay versión');
+
 reset role;
 \echo '\nCiclo en orden\n'

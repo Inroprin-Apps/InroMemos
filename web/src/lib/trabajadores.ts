@@ -1,6 +1,6 @@
 "use client";
 
-import { FallaDeBase } from "./errores-de-base";
+import { exigir } from "./errores-de-base";
 import { supabase } from "./supabase";
 
 /**
@@ -66,11 +66,6 @@ export type CambioTrabajador = {
   suplantado_por: string | null;
   cambios: Record<string, { antes: unknown; despues: unknown }>;
 };
-
-function exigir<T>({ data, error }: { data: T | null; error: unknown }): T {
-  if (error || data == null) throw new FallaDeBase(error as never);
-  return data;
-}
 
 export async function leerTrabajadores(): Promise<Trabajador[]> {
   return exigir(await supabase().from("trabajadores").select("*").order("nombre")) as Trabajador[];

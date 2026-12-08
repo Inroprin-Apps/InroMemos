@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { FallaDeBase } from "./errores-de-base";
-import { recargarMemos } from "./memos";
+import { recargarMemos } from "./memos-almacen";
 import { supabase } from "./supabase";
 
 /**

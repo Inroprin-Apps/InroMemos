@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { FallaDeBase } from "./errores-de-base";
+import { recargarMemos } from "./memos-almacen";
+import { exigir, FallaDeBase } from "./errores-de-base";
 import { supabase } from "./supabase";
 import type { PagoParaKpi, PendienteParaKpi } from "./memo-reglas";
 import { pedirValoracion, type Accion } from "./valoracion";
@@ -176,11 +177,6 @@ export type MisPermisos = {
   registraPagos: boolean;
 };
 
-function exigir<T>({ data, error }: { data: T | null; error: unknown }): T {
-  if (error || data == null) throw new FallaDeBase(error as never);
-  return data;
-}
-
 // ---------------------------------------------------------------------------
 // Catálogos y permisos
 // ---------------------------------------------------------------------------
@@ -245,95 +241,6 @@ export async function leerMisPermisos(correo: string, unidades: Unidad[]): Promi
 export async function leerDirectorio(): Promise<{ correo: string; nombre: string }[]> {
   return exigir(await supabase().rpc("directorio")) as { correo: string; nombre: string }[];
 }
-
-// ---------------------------------------------------------------------------
-// Los memos visibles, compartidos entre la barra lateral y el panel
-// ---------------------------------------------------------------------------
-
-type Estado = { memos: Memo[] | null; error: string | null };
-let actual: Estado = { memos: null, error: null };
-let enCurso: Promise<void> | null = null;
-const oyentes = new Set<() => void>();
-
-function avisar(nuevo: Estado) {
-  actual = nuevo;
-  oyentes.forEach((f) => f());
-}
-
-// Lo que el panel necesita de cada memo: todo menos el cuerpo, que es lo que
-// más pesa y solo se lee al abrir uno («pedir menos», como INROCONTA).
-const COLUMNAS_PANEL =
-  "pdf_drive_id, drive_carpeta_id, id, unidad_id, empresa_id, tipo_codigo, proyecto_id, anio, numero, numero_visible, id_tecnico, asunto, emisor_id, emisor_nombre, destinatario_correo, destinatario_nombre, copias, estado, estado_pago, confidencialidad, requiere_pago, total, moneda, version, ultima_observacion, aprobado_por, aprobado_en, codigo_sello, emitido_en, enviado_en, recibido_en, valoracion, motivo_anulacion, rendicion_id, creado_en, actualizado_en";
-
-/** Supabase entrega a lo más 1000 filas por pedido: se piden por páginas hasta la última. */
-const PAGINA = 1000;
-
-async function leerTodos(): Promise<Memo[]> {
-  const todos: Memo[] = [];
-  for (let desde = 0; ; desde += PAGINA) {
-    const r = await supabase()
-      .from("memos")
-      .select(COLUMNAS_PANEL)
-      .order("creado_en", { ascending: false })
-      .order("id")
-      .range(desde, desde + PAGINA - 1);
-    const filas = exigir(r) as unknown as Memo[];
-    todos.push(...filas.map((m) => ({ ...m, cuerpo: "" })));
-    if (filas.length < PAGINA) return todos;
-  }
-}
-
-let leidoEn = 0;
-
-/** Cuándo se pidió la lista por última vez (para «Sincronizado hace…»). */
-export const memosLeidosEn = () => leidoEn;
-
-export function recargarMemos(): Promise<void> {
-  leidoEn = Date.now();
-  enCurso = (async () => {
-    try {
-      avisar({ memos: await leerTodos(), error: null });
-    } catch (e) {
-      avisar({ ...actual, error: (e as Error).message });
-    } finally {
-      enCurso = null;
-    }
-  })();
-  return enCurso;
-}
-
-// Lo que hacen otras personas (emitir, aprobar, dar cargo) llega sin recargar
-// la página: al volver a la pestaña y cada minuto mientras está a la vista.
-// Nunca más de una lectura cada 10 segundos.
-const CADA = 60_000;
-const MINIMO = 10_000;
-let reloj: ReturnType<typeof setInterval> | null = null;
-
-function refrescarSiToca() {
-  if (document.visibilityState === "visible" && !enCurso && Date.now() - leidoEn >= MINIMO) recargarMemos();
-}
-
-function suscribir(f: () => void) {
-  oyentes.add(f);
-  if (!enCurso && (!actual.memos || Date.now() - leidoEn >= MINIMO)) recargarMemos();
-  if (oyentes.size === 1) {
-    document.addEventListener("visibilitychange", refrescarSiToca);
-    window.addEventListener("focus", refrescarSiToca);
-    reloj = setInterval(refrescarSiToca, CADA);
-  }
-  return () => {
-    oyentes.delete(f);
-    if (oyentes.size === 0) {
-      document.removeEventListener("visibilitychange", refrescarSiToca);
-      window.removeEventListener("focus", refrescarSiToca);
-      if (reloj) clearInterval(reloj);
-      reloj = null;
-    }
-  };
-}
-
-const sinDatos: Estado = { memos: null, error: null };
-export const useMemos = (): Estado => useSyncExternalStore(suscribir, () => actual, () => sinDatos);
 
 // ---------------------------------------------------------------------------
 // Un memo

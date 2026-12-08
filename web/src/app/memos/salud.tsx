@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { leerSalud, type Salud } from "@/lib/memos-admin";
-import { useMemos, type Contexto } from "@/lib/memos";
+import { type Contexto } from "@/lib/memos";
+import { useMemos } from "@/lib/memos-almacen";
 import { supabase } from "@/lib/supabase";
 import { IconoCerrar } from "../iconos";
 import { Etiqueta } from "../piezas";

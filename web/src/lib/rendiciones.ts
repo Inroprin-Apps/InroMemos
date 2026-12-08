@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { leerRendiciones, type RendicionConResumen } from "./datos";
+import { leerRendiciones, leerVersionRendiciones, type RendicionConResumen } from "./datos";
 
 /**
  * Las rendiciones visibles, compartidas entre la barra lateral, el inicio y la
@@ -31,8 +31,19 @@ function avisar(nuevo: Estado) {
   oyentes.forEach((f) => f());
 }
 
+/** La versión de lo que está en pantalla (ver leerVersionRendiciones). */
+let version: string | null = null;
+
+/** Baja las rendiciones de nuevo (después de un cambio propio, o si la versión cambió). */
 export function recargarRendiciones(): Promise<void> {
-  enCurso = leerRendiciones()
+  // Primero la versión y después la lista: si algo cambia entre las dos, la
+  // próxima consulta ve otra versión y vuelve a bajar (nunca se pierde un cambio).
+  enCurso = leerVersionRendiciones()
+    .then(async (v) => {
+      const rendiciones = await leerRendiciones();
+      version = v;
+      return rendiciones;
+    })
     .then(
       (rendiciones) => {
         try {
@@ -62,10 +73,19 @@ const MINIMO = 15_000;
 let leidoEn = 0;
 let reloj: ReturnType<typeof setInterval> | null = null;
 
+/** Pregunta la versión (unos bytes) y baja la lista solo si cambió, como el 304 de INROCONTA. */
+async function refrescarSiCambio() {
+  const v = await leerVersionRendiciones();
+  if (v && v === version && actual.rendiciones) return;
+  await recargarRendiciones();
+}
+
 function refrescarSiToca() {
   if (document.visibilityState === "visible" && navigator.onLine && !enCurso && Date.now() - leidoEn >= MINIMO) {
     leidoEn = Date.now();
-    recargarRendiciones();
+    enCurso = refrescarSiCambio().finally(() => {
+      enCurso = null;
+    });
   }
 }
 
