@@ -1,0 +1,4 @@
+# Commits que solo cambian el formato: git blame los salta (GitHub lo hace solo;
+# en local: git config blame.ignoreRevsFile .git-blame-ignore-revs).
+# Prettier aplicado a todo web/ (PR #42).
+f032b5cfdb339af1b717288d61ead089fe7fa374
