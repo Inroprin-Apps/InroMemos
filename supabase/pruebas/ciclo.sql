@@ -447,7 +447,7 @@ reset role; select pruebas.como('dora@inroprin.com');
 select pruebas.ok((select count(*) = 0 from memos where id = :'borrador_dora')
                and (select count(*) = 0 from lineas_pago where memo_id = :'borrador_dora'),
   'quien cobra no ve un borrador, ni sus líneas');
-select pruebas.ok((select count(*) >= 1 from memos where id = any (memos_donde_cobro())), 'sí ve los memos enviados donde cobra');
+select pruebas.ok((select count(*) >= 1 from memos where id = any (privado.memos_donde_cobro())), 'sí ve los memos enviados donde cobra');
 
 reset role; select pruebas.como('ana@inroprin.com');
 select version_rendiciones() as version_ana \gset
