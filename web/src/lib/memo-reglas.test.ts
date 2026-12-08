@@ -12,6 +12,7 @@ import {
   rucValido,
   textoCorte,
   textoDia,
+  medirCorte,
   textoDias,
   textoHora,
   tipoDocumento,
@@ -123,6 +124,40 @@ describe("corte configurable", () => {
     expect(textoDias([2, 4, 5])).toBe("martes, jueves y viernes");
     expect(textoHora(16)).toBe("4:00 pm");
     expect(textoHora(9)).toBe("9:00 am");
+  });
+});
+
+describe("KPIs del corte", () => {
+  const lima = (iso: string) => new Date(`${iso}-05:00`).toISOString();
+  it("pagado en su día cuenta a tiempo; un día después, no", () => {
+    const m = medirCorte(
+      [
+        { aprobado_en: lima("2026-11-09T10:00:00"), pagado_en: lima("2026-11-10T11:00:00") }, // lunes antes del corte → martes: a tiempo
+        { aprobado_en: lima("2026-11-09T10:00:00"), pagado_en: lima("2026-11-11T09:00:00") }, // pagado el miércoles: tarde
+        { aprobado_en: lima("2026-11-09T17:00:00"), pagado_en: lima("2026-11-12T09:00:00") }, // después del corte → jueves: a tiempo
+        { aprobado_en: lima("2026-11-09T10:00:00"), pagado_en: null }, // sin pagar: no cuenta
+      ],
+      [],
+      {},
+      new Date(lima("2026-11-20T12:00:00")),
+    );
+    expect(m).toMatchObject({ pagados: 3, a_tiempo: 2, a_tiempo_pct: 66.7 });
+  });
+  it("atrasado: ya pasó su día de pago y sigue sin pagarse", () => {
+    const m = medirCorte(
+      [],
+      [
+        { aprobado_en: lima("2026-11-09T10:00:00"), total: "1500.50", moneda: "PEN" }, // tocaba el martes 10
+        { aprobado_en: lima("2026-11-11T10:00:00"), total: 200, moneda: "USD" }, // tocaba el jueves 12
+        { aprobado_en: lima("2026-11-11T17:00:00"), total: 300, moneda: "PEN" }, // toca el martes 17: todavía no
+      ],
+      {},
+      new Date(lima("2026-11-13T09:00:00")),
+    );
+    expect(m).toMatchObject({ atrasados: 2, monto_atrasado_pen: 1500.5, sin_pagar: 3 });
+  });
+  it("sin pagos en el período no hay porcentaje", () => {
+    expect(medirCorte([], [], {}, new Date()).a_tiempo_pct).toBeNull();
   });
 });
 

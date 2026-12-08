@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { FallaDeBase } from "./errores-de-base";
 import { supabase } from "./supabase";
+import type { PagoParaKpi, PendienteParaKpi } from "./memo-reglas";
 import { pedirValoracion, type Accion } from "./valoracion";
 
 /**
@@ -697,6 +698,13 @@ export type Kpis = {
   comentarios: { accion: string; puntaje: number; comentario: string; en: string }[];
   auditoria: { en: string; auditor: string; nivel: "ok" | "observaciones" | "critico"; resumen: string; hallazgos: number; periodo_desde: string | null; periodo_hasta: string | null } | null;
 };
+
+export type KpisPagos = { periodo: PagoParaKpi[]; sin_pagar: PendienteParaKpi[] };
+
+/** Fechas de los memos con pago, para medir el corte en la web (con las reglas configuradas). */
+export async function leerKpisPagos(desde: string, hasta: string): Promise<KpisPagos> {
+  return exigir(await supabase().rpc("kpis_pagos", { desde, hasta })) as KpisPagos;
+}
 
 export async function leerKpis(desde: string, hasta: string): Promise<Kpis> {
   return exigir(await supabase().rpc("kpis_memos", { desde, hasta })) as Kpis;

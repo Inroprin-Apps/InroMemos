@@ -207,3 +207,30 @@ export function textoDias(dias: number[]): string {
 export function textoHora(h: number): string {
   return `${h % 12 || 12}:00 ${h < 12 ? "am" : "pm"}`;
 }
+
+/** «2026-11-10»: el día en Lima. */
+export const fechaLima = (d: Date) => enLima(d).toISOString().slice(0, 10);
+
+export type PagoParaKpi = { aprobado_en: string; pagado_en: string | null };
+export type PendienteParaKpi = { aprobado_en: string; total: number | string; moneda: string };
+
+/**
+ * Cómo le va al corte: de lo aprobado con pago en el período, cuánto se pagó
+ * en el día de pago de su corte (o antes); y de lo que sigue sin pagarse,
+ * cuánto ya pasó ese día (atrasado).
+ */
+export function medirCorte(periodo: PagoParaKpi[], sinPagar: PendienteParaKpi[], reglas: Partial<ReglasCorte>, ahora: Date) {
+  const diaDePago = (aprobado: string) => fechaLima(proximoCiclo(new Date(aprobado), reglas).pago);
+  const pagados = periodo.filter((p) => p.pagado_en);
+  const aTiempo = pagados.filter((p) => fechaLima(new Date(p.pagado_en!)) <= diaDePago(p.aprobado_en)).length;
+  const hoy = fechaLima(ahora);
+  const atrasados = sinPagar.filter((p) => diaDePago(p.aprobado_en) < hoy);
+  return {
+    pagados: pagados.length,
+    a_tiempo: aTiempo,
+    a_tiempo_pct: pagados.length ? Math.round((1000 * aTiempo) / pagados.length) / 10 : null,
+    atrasados: atrasados.length,
+    monto_atrasado_pen: atrasados.filter((p) => p.moneda === "PEN").reduce((s, p) => s + (Number(p.total) || 0), 0),
+    sin_pagar: sinPagar.length,
+  };
+}
