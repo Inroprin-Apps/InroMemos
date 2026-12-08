@@ -6,7 +6,8 @@ import { ESTADOS_PAGO, aprobarMemo, dinero, publicarMemo, useContextoMemos, type
 import { memosLeidosEn, recargarMemos, useMemos } from "@/lib/memos-almacen";
 import type { Persona } from "@/lib/sesion";
 import { IconoBajar, IconoBuscar, IconoMas, IconoPulso, IconoSincronizar } from "../iconos";
-import { ConSesion, marcarPestanaPanel } from "../marco";
+import { ConSesion } from "../marco";
+import { marcarPestanaPanel } from "../marco-estado";
 import { Aviso, botonPrincipal, botonSecundario, campoSuelto } from "../piezas";
 import { ConfirmarAprobacion, Fila } from "./panel-fila";
 import { PanelLateral } from "./panel-lateral";

@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import type { Persona } from "@/lib/sesion";
-import { ConSesion, type Activo } from "./marco";
+import { ConSesion } from "./marco";
+import type { Activo } from "./marco-estado";
 import { Aviso } from "./piezas";
 
 /** El marco de las pantallas de administración: título, y nada para quien no lo es. */
