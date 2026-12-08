@@ -19,7 +19,7 @@ const rotulo = "text-[11px] font-bold uppercase tracking-wider text-ink-3";
 /** Título, estado y acciones de la rendición. */
 export function Cabecera({ r, caja, acciones }: { r: Rendicion; caja: Caja | null; acciones: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3 md:pr-12">
+    <header className="flex flex-wrap items-end justify-between gap-3 md:pr-20">
       <div className="min-w-0">
         <Link href="/" className="text-[13px] font-medium text-primary-strong hover:underline">
           Mis rendiciones

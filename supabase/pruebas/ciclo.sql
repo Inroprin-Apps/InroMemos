@@ -166,7 +166,9 @@ select pruebas.ok((select count(*) = 1 from avisos where memo_id = :'v2' and tip
 select pruebas.ok(encolar_recordatorios('2026-11-08 15:00:00+00') = 0, 'ni en domingo');
 
 reset role; select pruebas.como('emi@inroprin.com');
-select pruebas.ok((select count(*) from avisos) = 0, 'la bandeja de correos solo la ve administración');
+select pruebas.ok((select count(*) >= 1 from avisos), 'quien emite ve los avisos que le llegan (la campana)');
+select pruebas.ok(not exists (select 1 from avisos where not ('emi@inroprin.com' = any (para) or 'emi@inroprin.com' = any (copia))),
+  'pero la bandeja de correos de los demás solo la ve administración');
 
 \echo '\n· Ciclo: cuentas bancarias'
 
@@ -415,6 +417,16 @@ select pruebas.falla($$update parametros_memo set dias_pago = '{}'$$, 'tiene que
 select pruebas.falla($$update parametros_memo set hora_corte = 3$$, 'la hora de corte es de oficina');
 select pruebas.falla($$update parametros_memo set horas_recordatorio = 0$$, 'el recordatorio no puede ser cada 0 horas');
 update parametros_memo set dias_corte = '{1,3}', hora_corte = 16, dias_pago = '{2,4}';
+
+\echo '\n· Campana: cada quien ve sus avisos'
+
+reset role; select pruebas.como('jefa@inroprin.com');
+select pruebas.ok((select count(*) >= 1 from avisos), 'la jefa ve los avisos que le llegan');
+select pruebas.ok((select bool_and('jefa@inroprin.com' = any (para) or 'jefa@inroprin.com' = any (copia)) from avisos),
+  'y solo esos: no los de otras personas');
+reset role; select count(*) as todos_avisos from avisos \gset
+select pruebas.como('carla@inroprin.com');
+select pruebas.ok((select count(*) from avisos) = :todos_avisos, 'administración sigue viéndolos todos');
 
 reset role;
 \echo '\nCiclo en orden\n'

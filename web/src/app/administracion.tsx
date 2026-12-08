@@ -29,7 +29,7 @@ export function PaginaAdmin({
       {(persona) =>
         permitido(persona) ? (
           <div className="space-y-5">
-            <header className="flex flex-wrap items-end justify-between gap-3 md:pr-12">
+            <header className="flex flex-wrap items-end justify-between gap-3 md:pr-20">
               <div>
                 <h1 className="text-[21px] font-extrabold text-ink">{titulo}</h1>
                 <p className="mt-1 text-ink-2">{descripcion}</p>
