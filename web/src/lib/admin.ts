@@ -66,7 +66,9 @@ export async function crearVariosEnCatalogo(
   const ya = new Set(existentes.map((n) => n.toUpperCase()));
   const nuevos = [...new Set(nombres)].filter((n) => !ya.has(n));
   if (nuevos.length) {
-    const r = await supabase().from(tabla).insert(nuevos.map((nombre) => ({ nombre })));
+    const r = await supabase()
+      .from(tabla)
+      .insert(nuevos.map((nombre) => ({ nombre })));
     if (r.error) throw new FallaDeBase(r.error as never);
   }
   return { agregados: nuevos.length, repetidos: nombres.length - nuevos.length };

@@ -34,7 +34,10 @@ export type Solicitud = {
   creado_en: string;
 };
 
-export type NuevaSolicitud = Pick<Solicitud, "unidad_id" | "tipo_codigo" | "que" | "moneda" | "beneficiario" | "beneficiario_doc" | "viaje_desde" | "viaje_hasta" | "origen"> & {
+export type NuevaSolicitud = Pick<
+  Solicitud,
+  "unidad_id" | "tipo_codigo" | "que" | "moneda" | "beneficiario" | "beneficiario_doc" | "viaje_desde" | "viaje_hasta" | "origen"
+> & {
   monto: number | null;
 };
 
@@ -62,7 +65,11 @@ function suscribir(f: () => void) {
 }
 
 export const useSolicitudes = (): Estado =>
-  useSyncExternalStore(suscribir, () => actual, () => ({ solicitudes: null, error: null }));
+  useSyncExternalStore(
+    suscribir,
+    () => actual,
+    () => ({ solicitudes: null, error: null }),
+  );
 
 function revisar(error: unknown) {
   if (error) throw new FallaDeBase(error as never);

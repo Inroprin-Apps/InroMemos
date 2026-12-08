@@ -124,7 +124,11 @@ function Subarea({ nombre, gente, porDni, onAbrir }: { nombre: string; gente: Tr
                 className={`flex w-full items-start gap-2 py-2 pr-3 text-left transition-colors hover:bg-surface-2 ${t.activo ? "" : "opacity-55"}`}
                 style={{ paddingLeft: `${12 + Math.min(nivel, 4) * 20}px` }}
               >
-                {nivel > 0 && <span aria-hidden className="mt-0.5 text-ink-3">└</span>}
+                {nivel > 0 && (
+                  <span aria-hidden className="mt-0.5 text-ink-3">
+                    └
+                  </span>
+                )}
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate text-[13.5px] text-ink ${t.dni === lider ? "font-bold" : "font-semibold"}`}>{nombrePropio(t.nombre)}</span>
                   <span className="block truncate text-[12.5px] text-ink-3">

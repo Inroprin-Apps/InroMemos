@@ -1,12 +1,6 @@
 /** Las filas tal como las devuelve la base (supabase/migrations). */
 
-export type EstadoRendicion =
-  | "abierta"
-  | "enviada"
-  | "observada"
-  | "aprobada"
-  | "repuesta"
-  | "liquidada";
+export type EstadoRendicion = "abierta" | "enviada" | "observada" | "aprobada" | "repuesta" | "liquidada";
 
 export type Comprobante = {
   id: string;

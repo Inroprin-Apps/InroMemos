@@ -63,7 +63,10 @@ export function LineaEditable({
   // social si falta y avisa lo que importa antes de pagar.
   useEffect(() => {
     let vigente = true;
-    fichaRuc(linea.beneficiario_doc).then((f) => vigente && setFicha(f), () => vigente && setFicha(null));
+    fichaRuc(linea.beneficiario_doc).then(
+      (f) => vigente && setFicha(f),
+      () => vigente && setFicha(null),
+    );
     return () => {
       vigente = false;
     };
@@ -79,7 +82,11 @@ export function LineaEditable({
         <span className="text-[13px] font-bold text-ink">Línea {n}</span>
         {l.beneficiario_doc &&
           (doc === "RUC" ? (
-            rucValido(l.beneficiario_doc) ? <Chip tono="ok">RUC válido</Chip> : <Chip tono="danger">RUC con dígito equivocado</Chip>
+            rucValido(l.beneficiario_doc) ? (
+              <Chip tono="ok">RUC válido</Chip>
+            ) : (
+              <Chip tono="danger">RUC con dígito equivocado</Chip>
+            )
           ) : doc === "DNI" ? (
             <Chip tono="ok">DNI</Chip>
           ) : (
@@ -300,58 +307,58 @@ export function LineaEditable({
         <>
           {!entrega && (
             <>
-          <p className="mb-1.5 mt-3.5 text-[11px] font-bold uppercase tracking-[0.07em] text-ink-3">
-            Comprobante {modo === "por_documento" ? "" : "(si lo hay)"}
-          </p>
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            <label className="block">
-              <span className={etiqueta}>Tipo</span>
-              <select
-                className={campo}
-                value={l.tipo_comprobante}
-                onChange={(e) => {
-                  const v = e.target.value as Linea["tipo_comprobante"];
-                  setL({ ...l, tipo_comprobante: v });
-                  guardar({ tipo_comprobante: v });
-                }}
-              >
-                <option value="">—</option>
-                <option value="FT">Factura</option>
-                <option value="BV">Boleta</option>
-                <option value="RH">Recibo por honorarios</option>
-                <option value="OTRO">Otro</option>
-              </select>
-            </label>
-            <label className="block">
-              <span className={etiqueta}>Serie y número</span>
-              <input
-                className={campo}
-                value={comp}
-                placeholder="F001-599"
-                onChange={(e) => setComp(e.target.value)}
-                onBlur={() => {
-                  const c = comprobante(comp);
-                  if (c) {
-                    setComp(c.texto);
-                    guardar({ serie: c.serie, numero: c.numero });
-                  } else if (!comp.trim()) guardar({ serie: "", numero: "" });
-                }}
-              />
-            </label>
-            <label className="block">
-              <span className={etiqueta}>Fecha de emisión</span>
-              <input
-                className={campo}
-                type="date"
-                value={l.fecha_comprobante ?? ""}
-                onChange={(e) => {
-                  setL({ ...l, fecha_comprobante: e.target.value || null });
-                  guardar({ fecha_comprobante: e.target.value || null });
-                }}
-              />
-            </label>
-          </div>
-          {comp && !comprobante(comp) && <p className="mt-1 text-[12px] text-danger-strong">Escríbelo como serie-número: F001-599.</p>}
+              <p className="mb-1.5 mt-3.5 text-[11px] font-bold uppercase tracking-[0.07em] text-ink-3">
+                Comprobante {modo === "por_documento" ? "" : "(si lo hay)"}
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                <label className="block">
+                  <span className={etiqueta}>Tipo</span>
+                  <select
+                    className={campo}
+                    value={l.tipo_comprobante}
+                    onChange={(e) => {
+                      const v = e.target.value as Linea["tipo_comprobante"];
+                      setL({ ...l, tipo_comprobante: v });
+                      guardar({ tipo_comprobante: v });
+                    }}
+                  >
+                    <option value="">—</option>
+                    <option value="FT">Factura</option>
+                    <option value="BV">Boleta</option>
+                    <option value="RH">Recibo por honorarios</option>
+                    <option value="OTRO">Otro</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className={etiqueta}>Serie y número</span>
+                  <input
+                    className={campo}
+                    value={comp}
+                    placeholder="F001-599"
+                    onChange={(e) => setComp(e.target.value)}
+                    onBlur={() => {
+                      const c = comprobante(comp);
+                      if (c) {
+                        setComp(c.texto);
+                        guardar({ serie: c.serie, numero: c.numero });
+                      } else if (!comp.trim()) guardar({ serie: "", numero: "" });
+                    }}
+                  />
+                </label>
+                <label className="block">
+                  <span className={etiqueta}>Fecha de emisión</span>
+                  <input
+                    className={campo}
+                    type="date"
+                    value={l.fecha_comprobante ?? ""}
+                    onChange={(e) => {
+                      setL({ ...l, fecha_comprobante: e.target.value || null });
+                      guardar({ fecha_comprobante: e.target.value || null });
+                    }}
+                  />
+                </label>
+              </div>
+              {comp && !comprobante(comp) && <p className="mt-1 text-[12px] text-danger-strong">Escríbelo como serie-número: F001-599.</p>}
             </>
           )}
 
@@ -416,8 +423,8 @@ export function LineaEditable({
           )}
           {errorCuenta && <p className="mt-1 text-[12px] text-danger-strong">{errorCuenta}</p>}
           <p className="mt-1.5 text-[12px] text-ink-3">
-            La cuenta completa solo viaja al servidor para compararla con las bases de cuentas (Compras, Importaciones, RRHH): la base
-            guarda los últimos 4 dígitos y una huella que no se puede revertir.
+            La cuenta completa solo viaja al servidor para compararla con las bases de cuentas (Compras, Importaciones, RRHH): la base guarda los últimos 4
+            dígitos y una huella que no se puede revertir.
           </p>
         </>
       )}

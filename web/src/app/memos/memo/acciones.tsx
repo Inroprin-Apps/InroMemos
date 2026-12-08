@@ -1,7 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { anularMemo, aprobarMemo, darCargo, emitirMemo, espera, observarMemo, publicarMemo, type ModoEnvio, type Contexto, type Memo, type Revision } from "@/lib/memos";
+import {
+  anularMemo,
+  aprobarMemo,
+  darCargo,
+  emitirMemo,
+  espera,
+  observarMemo,
+  publicarMemo,
+  type ModoEnvio,
+  type Contexto,
+  type Memo,
+  type Revision,
+} from "@/lib/memos";
 import type { Persona } from "@/lib/sesion";
 import { IconoAprobar, IconoEnviar } from "../../iconos";
 import { botonPrincipal, botonSecundario, campo } from "../../piezas";
@@ -63,9 +75,7 @@ export function Enviar({ memo, revision, envio, onHecho }: { memo: Memo; revisio
         <IconoEnviar className="h-4 w-4" />
         {enviando ? "Enviando…" : envio && envio.modo !== "aprobacion" ? "Emitir (sale aprobado)" : "Enviar a aprobación"}
       </button>
-      {envio && (
-        <p className={`mt-2 text-[12px] ${envio.modo === "permiso" ? "font-semibold text-success-strong" : "text-ink-3"}`}>{envio.explicacion}</p>
-      )}
+      {envio && <p className={`mt-2 text-[12px] ${envio.modo === "permiso" ? "font-semibold text-success-strong" : "text-ink-3"}`}>{envio.explicacion}</p>}
       {memo.estado === "borrador" &&
         (descartar ? (
           <div className="mt-3 space-y-2">
@@ -111,9 +121,7 @@ export function Acciones({ memo, persona, contexto, onHecho }: { memo: Memo; per
   const puedeAnular =
     memo.estado !== "anulado" &&
     !["registrado", "programado", "pagado"].includes(memo.estado_pago ?? "") &&
-    (persona.es_administracion ||
-      contexto.permisos.aprueba.includes(memo.unidad_id) ||
-      (memo.emisor_id === persona.id && memo.estado === "pendiente"));
+    (persona.es_administracion || contexto.permisos.aprueba.includes(memo.unidad_id) || (memo.emisor_id === persona.id && memo.estado === "pendiente"));
 
   const hacer = async (f: () => Promise<unknown>) => {
     setTrabajando(true);
@@ -141,7 +149,12 @@ export function Acciones({ memo, persona, contexto, onHecho }: { memo: Memo; per
       )}
       {mia === "aprobar" && (
         <div className="flex flex-wrap gap-2.5">
-          <button type="button" disabled={trabajando} onClick={() => hacer(async () => (await aprobarMemo(memo.id), publicarMemo(memo.id)))} className={`inline-flex items-center gap-2 ${botonPrincipal}`}>
+          <button
+            type="button"
+            disabled={trabajando}
+            onClick={() => hacer(async () => (await aprobarMemo(memo.id), publicarMemo(memo.id)))}
+            className={`inline-flex items-center gap-2 ${botonPrincipal}`}
+          >
             <IconoAprobar className="h-4.5 w-4.5" />
             Aprobar
           </button>
@@ -178,7 +191,11 @@ export function Acciones({ memo, persona, contexto, onHecho }: { memo: Memo; per
       )}
 
       {puedeAnular && mia !== "cargo" && (
-        <button type="button" onClick={() => setModo(modo === "anular" ? null : "anular")} className="mt-3 text-[12.5px] font-semibold text-danger-strong hover:underline">
+        <button
+          type="button"
+          onClick={() => setModo(modo === "anular" ? null : "anular")}
+          className="mt-3 text-[12.5px] font-semibold text-danger-strong hover:underline"
+        >
           Anular el memo
         </button>
       )}

@@ -32,7 +32,11 @@ export function QuienEmite({ memo, contexto, persona }: { memo: Memo; contexto: 
         {tipo?.propuesto_inromemos && <ChipPropuesta />}
       </div>
       <p className="mt-3 rounded-row bg-surface-2 px-3 py-2 text-[12.5px] text-ink-2">
-        Número del memo: <b className="font-semibold text-ink">{memo.numero_visible ?? `se asigna al enviar (serie ${unidad?.empresa?.codigo ?? "—"} · ${unidad?.codigo ?? "—"})`}</b>. Nadie lo escribe ni lo repite.
+        Número del memo:{" "}
+        <b className="font-semibold text-ink">
+          {memo.numero_visible ?? `se asigna al enviar (serie ${unidad?.empresa?.codigo ?? "—"} · ${unidad?.codigo ?? "—"})`}
+        </b>
+        . Nadie lo escribe ni lo repite.
       </p>
     </Tarjeta>
   );
@@ -46,9 +50,7 @@ function plantilla(memo: Memo): string {
   if (memo.tipo_codigo === ENTREGA_VIATICOS) {
     return `Me dirijo a usted a fin de solicitar la asignación de viáticos para ${memo.asunto ? memo.asunto.charAt(0).toLowerCase() + memo.asunto.slice(1) : "…"}, según el detalle de personas, fechas y montos que se indica. Los gastos se rendirán con sus comprobantes al término del viaje.\n\nFavor de proceder con el depósito de los montos indicados.`;
   }
-  const pago = memo.requiere_pago
-    ? "\n\nSu despacho servirá para disponer el pago correspondiente."
-    : "";
+  const pago = memo.requiere_pago ? "\n\nSu despacho servirá para disponer el pago correspondiente." : "";
   return `Me dirijo a usted a fin de ${memo.requiere_pago ? "solicitar el pago de " : "comunicarle "}${memo.asunto ? memo.asunto.charAt(0).toLowerCase() + memo.asunto.slice(1) : "…"}, según el detalle y los documentos adjuntos.${pago}`;
 }
 
@@ -146,42 +148,45 @@ export function Destinatarios({ memo, persona, onCambiar }: { memo: Memo; person
   }, []);
   return (
     <>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block">
-            <span className={etiqueta}>Destinatario principal (da el cargo)</span>
-            <input
-              className={campo}
-              type="email"
-              list="directorio"
-              value={destinatario}
-              onChange={(e) => setDestinatario(e.target.value)}
-              onBlur={() => destinatario !== memo.destinatario_correo && onCambiar({ destinatario_correo: destinatario })}
-              placeholder="nombre@inroprin.com"
-            />
-          </label>
-          <label className="block">
-            <span className={etiqueta}>Con copia (separados por coma)</span>
-            <input
-              className={campo}
-              list="directorio"
-              value={copias}
-              onChange={(e) => setCopias(e.target.value)}
-              onBlur={() => {
-                const lista = copias.split(/[,;\s]+/).map((c) => c.trim().toLowerCase()).filter(Boolean);
-                if (lista.join(",") !== memo.copias.join(",")) onCambiar({ copias: lista });
-              }}
-            />
-          </label>
-        </div>
-        <datalist id="directorio">
-          {directorio
-            .filter((d) => d.correo !== persona.correo)
-            .map((d) => (
-              <option key={d.correo} value={d.correo}>
-                {d.nombre}
-              </option>
-            ))}
-        </datalist>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className={etiqueta}>Destinatario principal (da el cargo)</span>
+          <input
+            className={campo}
+            type="email"
+            list="directorio"
+            value={destinatario}
+            onChange={(e) => setDestinatario(e.target.value)}
+            onBlur={() => destinatario !== memo.destinatario_correo && onCambiar({ destinatario_correo: destinatario })}
+            placeholder="nombre@inroprin.com"
+          />
+        </label>
+        <label className="block">
+          <span className={etiqueta}>Con copia (separados por coma)</span>
+          <input
+            className={campo}
+            list="directorio"
+            value={copias}
+            onChange={(e) => setCopias(e.target.value)}
+            onBlur={() => {
+              const lista = copias
+                .split(/[,;\s]+/)
+                .map((c) => c.trim().toLowerCase())
+                .filter(Boolean);
+              if (lista.join(",") !== memo.copias.join(",")) onCambiar({ copias: lista });
+            }}
+          />
+        </label>
+      </div>
+      <datalist id="directorio">
+        {directorio
+          .filter((d) => d.correo !== persona.correo)
+          .map((d) => (
+            <option key={d.correo} value={d.correo}>
+              {d.nombre}
+            </option>
+          ))}
+      </datalist>
     </>
   );
 }

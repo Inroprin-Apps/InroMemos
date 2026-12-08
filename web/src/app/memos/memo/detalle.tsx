@@ -15,7 +15,17 @@ export function Resumen({ memo, contexto }: { memo: Memo; contexto: Contexto }) 
   const unidad = contexto.catalogos.unidades.find((u) => u.id === memo.unidad_id);
   const tipo = contexto.catalogos.tipos.find((t) => t.codigo === memo.tipo_codigo);
   const fecha = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleString("es-PE", { timeZone: "America/Lima", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : "—";
+    iso
+      ? new Date(iso).toLocaleString("es-PE", {
+          timeZone: "America/Lima",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        })
+      : "—";
   const datos: [string, React.ReactNode][] = [
     ["Empresa", unidad?.empresa?.nombre ?? "—"],
     ["Área", unidad?.nombre ?? "—"],
@@ -23,11 +33,27 @@ export function Resumen({ memo, contexto }: { memo: Memo; contexto: Contexto }) 
     ["Emisor", memo.emisor_nombre],
     ["Destinatario principal", memo.destinatario_nombre || memo.destinatario_correo || "—"],
     ["En copia", memo.copias.length ? memo.copias.join(", ") : "—"],
-    ["Fecha de emisión", <span key="f" className="tabular-nums">{fecha(memo.emitido_en)}</span>],
+    [
+      "Fecha de emisión",
+      <span key="f" className="tabular-nums">
+        {fecha(memo.emitido_en)}
+      </span>,
+    ],
     ["Versión", memo.version > 1 ? `${memo.version} (corregido)` : "1"],
-    ["ID técnico", <span key="i" className="tabular-nums">{memo.id_tecnico ?? "—"}</span>],
+    [
+      "ID técnico",
+      <span key="i" className="tabular-nums">
+        {memo.id_tecnico ?? "—"}
+      </span>,
+    ],
   ];
-  if (memo.requiere_pago) datos.push(["Total", <b key="t" className="tabular-nums">{dinero(memo.total, memo.moneda)}</b>]);
+  if (memo.requiere_pago)
+    datos.push([
+      "Total",
+      <b key="t" className="tabular-nums">
+        {dinero(memo.total, memo.moneda)}
+      </b>,
+    ]);
   if (memo.recibido_en) datos.push(["Cargo", `${fecha(memo.recibido_en)}${memo.valoracion ? ` · valoró ${memo.valoracion}/5` : ""}`]);
   return (
     <Tarjeta titulo="Resumen" nota={memo.confidencialidad !== "normal" ? `Confidencialidad: ${memo.confidencialidad}` : undefined}>
@@ -139,7 +165,12 @@ export function Seguimiento({ memo, eventos }: { memo: Memo; eventos: Evento[] }
   const cifras: [string, string][] = [
     ["Emisión → aprobación", t.aprobacion ?? "—"],
     ["Emisión → cargo", t.cargo ?? "—"],
-    ...(memo.requiere_pago ? ([["Emisión → registro", t.registro ?? "—"], ["Emisión → pago", t.pago ?? "—"]] as [string, string][]) : []),
+    ...(memo.requiere_pago
+      ? ([
+          ["Emisión → registro", t.registro ?? "—"],
+          ["Emisión → pago", t.pago ?? "—"],
+        ] as [string, string][])
+      : []),
     ["Observaciones", t.observaciones === 0 ? "Ninguna" : t.observaciones === 1 ? "1 vez" : `${t.observaciones} veces`],
   ];
   return (
@@ -186,7 +217,7 @@ export function Seguimiento({ memo, eventos }: { memo: Memo; eventos: Evento[] }
                       {p.titulo}
                     </span>
                     <span className={`text-[12px] ${llego ? "text-ink-2" : "text-ink-3"}`}>
-                      {llego ? (i === 0 ? memo.id_tecnico ?? "aprobado" : "hecho") : `pendiente · ${p.nota}`}
+                      {llego ? (i === 0 ? (memo.id_tecnico ?? "aprobado") : "hecho") : `pendiente · ${p.nota}`}
                     </span>
                   </div>
                 </li>

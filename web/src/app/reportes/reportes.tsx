@@ -123,9 +123,15 @@ function Contenido() {
             <table className={`${tablaAdmin} min-w-[640px]`}>
               <thead>
                 <tr className={cabeceraAdmin}>
-                  <th scope="col" className="px-3 py-2.5">{POR.find((p) => p.clave === por)?.texto}</th>
-                  <th scope="col" className="w-32 px-3 py-2.5 text-right">Comprobantes</th>
-                  <th scope="col" className="w-[38%] px-3 py-2.5">Total</th>
+                  <th scope="col" className="px-3 py-2.5">
+                    {POR.find((p) => p.clave === por)?.texto}
+                  </th>
+                  <th scope="col" className="w-32 px-3 py-2.5 text-right">
+                    Comprobantes
+                  </th>
+                  <th scope="col" className="w-[38%] px-3 py-2.5">
+                    Total
+                  </th>
                 </tr>
               </thead>
               <tbody>

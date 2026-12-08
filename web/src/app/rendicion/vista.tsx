@@ -38,9 +38,7 @@ export function VistaRendicion() {
   const id = useSearchParams().get("id");
   return (
     <ConSesion activo={id ?? undefined}>
-      {(persona) =>
-        id ? <HojaRendicion id={id} persona={persona} /> : <Aviso>Falta indicar qué rendición abrir.</Aviso>
-      }
+      {(persona) => (id ? <HojaRendicion id={id} persona={persona} /> : <Aviso>Falta indicar qué rendición abrir.</Aviso>)}
     </ConSesion>
   );
 }
@@ -166,8 +164,7 @@ export function useRendicion(id: string, persona: Persona) {
 
   const reemplazar = (nuevas: DatosRendicion["comprobantes"]) =>
     setDatos((d) => d && { ...d, comprobantes: d.comprobantes.map((x) => nuevas.find((n) => n.id === x.id) ?? x) });
-  const conRendicion = (nueva: Partial<DatosRendicion["rendicion"]>) =>
-    setDatos((d) => d && { ...d, rendicion: { ...d.rendicion, ...nueva } });
+  const conRendicion = (nueva: Partial<DatosRendicion["rendicion"]>) => setDatos((d) => d && { ...d, rendicion: { ...d.rendicion, ...nueva } });
 
   const acciones = {
     guardarFila: (fila: string, cambios: CambiosComprobante) =>
@@ -180,10 +177,8 @@ export function useRendicion(id: string, persona: Persona) {
         }
         reemplazar([await cambiarComprobante(fila, cambios)]);
       }),
-    guardarVarios: (ids: string[], cambios: CambiosComprobante) =>
-      ejecutar(async () => reemplazar(await cambiarComprobantes(ids, cambios))),
-    guardarRendicion: (cambios: Parameters<typeof cambiarRendicion>[1]) =>
-      ejecutar(async () => conRendicion(await cambiarRendicion(id, cambios))),
+    guardarVarios: (ids: string[], cambios: CambiosComprobante) => ejecutar(async () => reemplazar(await cambiarComprobantes(ids, cambios))),
+    guardarRendicion: (cambios: Parameters<typeof cambiarRendicion>[1]) => ejecutar(async () => conRendicion(await cambiarRendicion(id, cambios))),
     agregar: () =>
       ejecutar(async () => {
         const d = datosActuales.current;
@@ -287,12 +282,7 @@ function HojaRendicion({ id, persona }: { id: string; persona: Persona }) {
               </a>
             )}
             {ultima?.pdf_drive_id && (
-              <a
-                href={`https://drive.google.com/file/d/${ultima.pdf_drive_id}/view`}
-                target="_blank"
-                rel="noreferrer"
-                className={`text-sm ${botonSecundario}`}
-              >
+              <a href={`https://drive.google.com/file/d/${ultima.pdf_drive_id}/view`} target="_blank" rel="noreferrer" className={`text-sm ${botonSecundario}`}>
                 PDF
               </a>
             )}
@@ -316,9 +306,7 @@ function HojaRendicion({ id, persona }: { id: string; persona: Persona }) {
           <BotonesSubida onArchivos={recibir} telefono />
         </div>
       )}
-      {sinSenal && (
-        <Aviso tono="aviso">Sin conexión: ves lo último guardado en este equipo. Puedes tomar fotos igual.</Aviso>
-      )}
+      {sinSenal && <Aviso tono="aviso">Sin conexión: ves lo último guardado en este equipo. Puedes tomar fotos igual.</Aviso>}
       <EnCola rendicionId={r.id} errores={errores} />
 
       {r.estado === "observada" && r.observacion && (
@@ -326,9 +314,7 @@ function HojaRendicion({ id, persona }: { id: string; persona: Persona }) {
           <b>Observación de administración:</b> {r.observacion}
         </Aviso>
       )}
-      {r.estado === "enviada" && (
-        <Aviso tono="info">Enviada a administración (versión {r.version}). No se puede editar mientras la revisan.</Aviso>
-      )}
+      {r.estado === "enviada" && <Aviso tono="info">Enviada a administración (versión {r.version}). No se puede editar mientras la revisan.</Aviso>}
       <PuenteMemo rendicionId={r.id} estado={r.estado} persona={persona} />
       {editable && motivo && c.comprobantes > 0 && <p className="text-[13px] text-ink-2">Para enviar: {motivo}</p>}
 
@@ -372,9 +358,7 @@ function HojaRendicion({ id, persona }: { id: string; persona: Persona }) {
         }
       />
 
-      {verHistorial && (
-        <Historial rendicionId={r.id} persona={persona} filas={comprobantes} catalogos={catalogos} onCerrar={cerrarHistorial} />
-      )}
+      {verHistorial && <Historial rendicionId={r.id} persona={persona} filas={comprobantes} catalogos={catalogos} onCerrar={cerrarHistorial} />}
     </div>
   );
 }

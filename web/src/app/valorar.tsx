@@ -49,7 +49,12 @@ export function Valorar() {
         <p className="flex-1 text-[13.5px] font-semibold text-ink">
           {estado === "gracias" ? "¡Gracias! Así mejoramos INROMEMOS." : `¿Cómo te fue al ${TEXTO_ACCION[pedido.accion]}?`}
         </p>
-        <button type="button" onClick={cerrarValoracion} aria-label="Cerrar" className="flex h-6 w-6 items-center justify-center rounded-row text-ink-3 hover:bg-surface-2">
+        <button
+          type="button"
+          onClick={cerrarValoracion}
+          aria-label="Cerrar"
+          className="flex h-6 w-6 items-center justify-center rounded-row text-ink-3 hover:bg-surface-2"
+        >
           <IconoCerrar className="h-3.5 w-3.5" />
         </button>
       </div>

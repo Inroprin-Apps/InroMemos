@@ -15,7 +15,17 @@ export const nombreMes = (m: string) => {
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
-export function Selector({ etiqueta, valor, onCambiar, opciones }: { etiqueta: string; valor: string; onCambiar: (v: string) => void; opciones: [string, string][] }) {
+export function Selector({
+  etiqueta,
+  valor,
+  onCambiar,
+  opciones,
+}: {
+  etiqueta: string;
+  valor: string;
+  onCambiar: (v: string) => void;
+  opciones: [string, string][];
+}) {
   return (
     <select aria-label={etiqueta} value={valor} onChange={(e) => onCambiar(e.target.value)} className={`max-w-56 text-[13px] ${campoSuelto}`}>
       {opciones.map(([v, t]) => (
@@ -117,7 +127,8 @@ export function Bienvenida({
           <p className="mt-1.5 flex flex-wrap gap-1.5">
             {conPago.length > 0 && (
               <Etiqueta tono="aviso">
-                {conPago.length === 1 ? "1 con pago" : `${conPago.length} con pago`}: apruébalos antes del {textoCorte(ciclo.corte)} para pagarse el {textoDia(ciclo.pago)}
+                {conPago.length === 1 ? "1 con pago" : `${conPago.length} con pago`}: apruébalos antes del {textoCorte(ciclo.corte)} para pagarse el{" "}
+                {textoDia(ciclo.pago)}
               </Etiqueta>
             )}
             {vencidos > 0 && (
@@ -152,11 +163,7 @@ export function Corte({ reglas, entran, porAprobar }: { reglas?: Partial<ReglasC
           {entran} {entran === 1 ? "memo entra" : "memos entran"} a tiempo
         </Etiqueta>
       )}
-      {porAprobar != null && porAprobar > 0 && (
-        <Etiqueta tono="aviso">
-          {porAprobar} por aprobar antes del corte
-        </Etiqueta>
-      )}
+      {porAprobar != null && porAprobar > 0 && <Etiqueta tono="aviso">{porAprobar} por aprobar antes del corte</Etiqueta>}
     </p>
   );
 }

@@ -59,10 +59,8 @@ function Contenido() {
   if (!cajas || !catalogos) return error ? <Aviso>{error}</Aviso> : <p className="text-ink-3">Cargando…</p>;
 
   const opcionesPersonas = personas.map((p) => ({ id: p.id, nombre: p.nombre || p.correo, activo: p.activo }));
-  const enCurso = (caja: Caja) =>
-    (rendiciones ?? []).find((r) => r.caja_id === caja.id && (EN_CURSO as readonly string[]).includes(r.estado));
-  const ultima = (caja: Caja) =>
-    Math.max(0, ...(rendiciones ?? []).filter((r) => r.caja_id === caja.id).map((r) => r.correlativo ?? 0));
+  const enCurso = (caja: Caja) => (rendiciones ?? []).find((r) => r.caja_id === caja.id && (EN_CURSO as readonly string[]).includes(r.estado));
+  const ultima = (caja: Caja) => Math.max(0, ...(rendiciones ?? []).filter((r) => r.caja_id === caja.id).map((r) => r.correlativo ?? 0));
 
   return (
     <>
@@ -91,13 +89,27 @@ function Contenido() {
             <table className={`${tablaAdmin} min-w-[900px]`}>
               <thead>
                 <tr className={cabeceraAdmin}>
-                  <th scope="col" className="px-3 py-2.5">Caja</th>
-                  <th scope="col" className="px-3 py-2.5">Administrador</th>
-                  <th scope="col" className="px-3 py-2.5">Área</th>
-                  <th scope="col" className="px-3 py-2.5">Empresa</th>
-                  <th scope="col" className="px-3 py-2.5 text-right">Fondo</th>
-                  <th scope="col" className="px-3 py-2.5">Reposición</th>
-                  <th scope="col" className="px-3 py-2.5">Activa</th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Caja
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Administrador
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Área
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Empresa
+                  </th>
+                  <th scope="col" className="px-3 py-2.5 text-right">
+                    Fondo
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Reposición
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Activa
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -107,7 +119,12 @@ function Contenido() {
                     <tr key={c.id} className={`border-t border-line ${c.activa ? "" : "opacity-60"}`}>
                       <td className="px-3 py-2 text-base font-bold">Caja {c.numero}</td>
                       <td className="px-2 py-2">
-                        <Lista valor={c.administrador_id} etiqueta="Administrador" opciones={opcionesPersonas} onGuardar={(v) => v && cambiar(c.id, { administrador_id: v })} />
+                        <Lista
+                          valor={c.administrador_id}
+                          etiqueta="Administrador"
+                          opciones={opcionesPersonas}
+                          onGuardar={(v) => v && cambiar(c.id, { administrador_id: v })}
+                        />
                       </td>
                       <td className="px-2 py-2">
                         <Lista valor={c.area_id} etiqueta="Área" opciones={catalogos.areas} onGuardar={(v) => v && cambiar(c.id, { area_id: Number(v) })} />
@@ -136,23 +153,13 @@ function Contenido() {
             </table>
           </div>
         )}
-        <p className="mt-3 text-[13px] text-ink-3">
-          Un cambio de fondo vale para las próximas reposiciones; la que está en curso conserva el suyo.
-        </p>
+        <p className="mt-3 text-[13px] text-ink-3">Un cambio de fondo vale para las próximas reposiciones; la que está en curso conserva el suyo.</p>
       </section>
     </>
   );
 }
 
-function NuevaCaja({
-  personas,
-  onCancelar,
-  onCreada,
-}: {
-  personas: { id: string; nombre: string }[];
-  onCancelar: () => void;
-  onCreada: () => Promise<void>;
-}) {
+function NuevaCaja({ personas, onCancelar, onCreada }: { personas: { id: string; nombre: string }[]; onCancelar: () => void; onCreada: () => Promise<void> }) {
   const { catalogos } = useCatalogos();
   const empresas = (catalogos?.empresas ?? []).filter((e) => e.activo);
   const [numero, setNumero] = useState("");

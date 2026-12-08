@@ -42,13 +42,23 @@ export function Fila({
   const t = contexto?.catalogos.tipos.find((x) => x.codigo === m.tipo_codigo);
   const mia = espera(m, persona, contexto?.permisos ?? null);
   // Borde fino: ámbar si espera aprobación, rojo si pasó la meta (como Franco, más discreto).
-  const borde = abierto ? "border-l-primary bg-primary-soft/40" : vencido ? "border-l-danger/70" : m.estado === "pendiente" ? "border-l-warning-strong/50" : "border-l-transparent";
+  const borde = abierto
+    ? "border-l-primary bg-primary-soft/40"
+    : vencido
+      ? "border-l-danger/70"
+      : m.estado === "pendiente"
+        ? "border-l-warning-strong/50"
+        : "border-l-transparent";
   const ciclo = proximoCiclo(new Date(ahora), contexto?.catalogos.parametros);
   const corte = ciclo.corte.toLocaleDateString("es-PE", { weekday: "short", day: "numeric", timeZone: "America/Lima" });
 
   // La línea gris bajo el estado: qué espera y desde cuándo.
   const lleva =
-    m.estado === "pendiente" ? espera_(m.actualizado_en, ahora) : m.estado === "aprobado" || m.estado === "enviado" ? espera_(m.enviado_en ?? m.aprobado_en, ahora) : null;
+    m.estado === "pendiente"
+      ? espera_(m.actualizado_en, ahora)
+      : m.estado === "aprobado" || m.estado === "enviado"
+        ? espera_(m.enviado_en ?? m.aprobado_en, ahora)
+        : null;
   const nota =
     m.estado === "pendiente"
       ? "Espera aprobación"
@@ -64,7 +74,8 @@ export function Fila({
 
   const icono = "flex h-8 w-8 items-center justify-center rounded-[9px] text-ink-3 hover:bg-surface-2 hover:text-ink";
   // Botón chico de fila (el mediano de INROCONTA, un punto más compacto).
-  const boton = "inline-flex items-center justify-center whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  const boton =
+    "inline-flex items-center justify-center whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
   const lleno = "bg-primary text-on-fill hover:bg-primary-hover active:bg-primary-active";
   const borde_ = "border border-control bg-surface text-ink hover:bg-surface-2 active:bg-surface-3";
 
@@ -135,7 +146,14 @@ export function Fila({
             </Link>
           )}
           {m.drive_carpeta_id && (
-            <a href={drive(m.drive_carpeta_id, true)} target="_blank" rel="noreferrer" aria-label="Abrir el legajo en Drive" title="Legajo en Drive" className={icono}>
+            <a
+              href={drive(m.drive_carpeta_id, true)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Abrir el legajo en Drive"
+              title="Legajo en Drive"
+              className={icono}
+            >
               <IconoCarpeta className="h-4 w-4" />
             </a>
           )}

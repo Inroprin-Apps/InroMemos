@@ -200,9 +200,12 @@ export async function leerCatalogosMemo(): Promise<CatalogosMemo> {
     db.from("empresas").select("id, nombre, codigo, activo").order("nombre"),
     db.from("proyectos").select("id, nombre, activo, confirmado").order("nombre"),
     db.from("conceptos").select("id, nombre, activo").order("nombre"),
-    db.from("parametros_memo").select(
-      "meta_atencion_horas, horas_recordatorio, umbral_contrato, umbral_agrupacion, dias_corte, hora_corte, dias_pago, segundo_control_pagos, cuenta_verificada_para_pagar, solicitar_memo",
-    ).maybeSingle(),
+    db
+      .from("parametros_memo")
+      .select(
+        "meta_atencion_horas, horas_recordatorio, umbral_contrato, umbral_agrupacion, dias_corte, hora_corte, dias_pago, segundo_control_pagos, cuenta_verificada_para_pagar, solicitar_memo",
+      )
+      .maybeSingle(),
   ]);
   return {
     unidades: exigir(unidades) as Unidad[],
@@ -277,20 +280,14 @@ export async function crearBorrador(datos: { unidad_id: number; tipo_codigo: str
   return memo;
 }
 
-export type CambiosMemo = Partial<
-  Pick<Memo, "asunto" | "cuerpo" | "destinatario_correo" | "copias" | "proyecto_id" | "tipo_codigo" | "unidad_id">
->;
+export type CambiosMemo = Partial<Pick<Memo, "asunto" | "cuerpo" | "destinatario_correo" | "copias" | "proyecto_id" | "tipo_codigo" | "unidad_id">>;
 
 export async function guardarMemo(id: string, cambios: CambiosMemo): Promise<Memo> {
   return exigir(await supabase().from("memos").update(cambios).eq("id", id).select().single()) as Memo;
 }
 
 export async function agregarLinea(memoId: string, orden: number, empresaId: number, moneda: string): Promise<Linea> {
-  const r = await supabase()
-    .from("lineas_pago")
-    .insert({ memo_id: memoId, orden, empresa_pagadora_id: empresaId, moneda })
-    .select()
-    .single();
+  const r = await supabase().from("lineas_pago").insert({ memo_id: memoId, orden, empresa_pagadora_id: empresaId, moneda }).select().single();
   return exigir(r) as Linea;
 }
 
@@ -325,10 +322,8 @@ export const emitirMemo = (id: string) => transicion("emitir_memo", { mid: id })
 export const aprobarMemo = (id: string) => transicion("aprobar_memo", { mid: id });
 export const observarMemo = (id: string, comentario: string) => transicion("observar_memo", { mid: id, comentario });
 export const anularMemo = (id: string, motivo: string) => transicion("anular_memo", { mid: id, motivo });
-export const darCargo = (id: string, puntaje: number | null, comentario: string) =>
-  transicion("dar_cargo", { mid: id, puntaje, comentario });
-export const memoDesdeRendicion = (rendicionId: string, unidadId: number) =>
-  transicion("memo_desde_rendicion", { rid: rendicionId, unidad: unidadId });
+export const darCargo = (id: string, puntaje: number | null, comentario: string) => transicion("dar_cargo", { mid: id, puntaje, comentario });
+export const memoDesdeRendicion = (rendicionId: string, unidadId: number) => transicion("memo_desde_rendicion", { rid: rendicionId, unidad: unidadId });
 
 // ---------------------------------------------------------------------------
 // Palabras
@@ -366,11 +361,7 @@ export function dinero(monto: number | string, moneda: string): string {
 }
 
 /** Lo que el memo espera de quien lo mira, para el panel y la barra. */
-export function espera(
-  m: Memo,
-  yo: { id: string; correo: string },
-  permisos: MisPermisos | null,
-): "aprobar" | "cargo" | "corregir" | null {
+export function espera(m: Memo, yo: { id: string; correo: string }, permisos: MisPermisos | null): "aprobar" | "cargo" | "corregir" | null {
   if (m.estado === "pendiente" && m.emisor_id !== yo.id && permisos?.aprueba.includes(m.unidad_id)) return "aprobar";
   if ((m.estado === "aprobado" || m.estado === "enviado") && m.destinatario_correo === yo.correo) return "cargo";
   if (m.estado === "observado" && m.emisor_id === yo.id) return "corregir";
@@ -445,7 +436,6 @@ export async function fichaRuc(ruc: string): Promise<Contribuyente | null> {
   return (data as Contribuyente) ?? null;
 }
 
-
 // ---------------------------------------------------------------------------
 // Funciones del servidor: IA, Drive (PDF y cuentas)
 // ---------------------------------------------------------------------------
@@ -465,8 +455,7 @@ export type Redaccion = { asunto: string; cuerpo: string; fuente: "IA" | "PLANTI
 export const redactar = (memoId: string, idea: string) => invocar<Redaccion>("ia", { accion: "redactar", memo_id: memoId, idea });
 
 /** El PDF membretado y el legajo en Drive (también lo hace el reloj cada 5 minutos). */
-export const publicarMemo = (memoId: string) =>
-  invocar<{ publicado: boolean; pdf?: string }>("drive", { accion: "memo", memo_id: memoId }).catch(() => null);
+export const publicarMemo = (memoId: string) => invocar<{ publicado: boolean; pdf?: string }>("drive", { accion: "memo", memo_id: memoId }).catch(() => null);
 
 export type CuentaVerificada = { banco: string; cuenta: string; cci: string; estado_cuenta: string };
 
@@ -493,13 +482,15 @@ export type MemoSustento = {
 };
 
 export async function leerSustentos(memoId: string): Promise<MemoSustento[]> {
-  return exigir(
-    await supabase().from("memo_sustentos").select("*").eq("memo_id", memoId).eq("descartado", false).order("creado_en"),
-  ) as MemoSustento[];
+  return exigir(await supabase().from("memo_sustentos").select("*").eq("memo_id", memoId).eq("descartado", false).order("creado_en")) as MemoSustento[];
 }
 
 export async function subirSustento(memoId: string, archivo: File, sustentoId: number | null): Promise<MemoSustento> {
-  const limpio = archivo.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_").slice(-80);
+  const limpio = archivo.name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9._-]+/g, "_")
+    .slice(-80);
   const ruta = `${memoId}/${crypto.randomUUID()}-${limpio}`;
   const subida = await supabase().storage.from("sustentos").upload(ruta, archivo, { contentType: archivo.type });
   if (subida.error) throw new Error(`No se pudo subir ${archivo.name}: ${subida.error.message}`);
@@ -517,8 +508,7 @@ export async function descartarSustento(id: string): Promise<void> {
 }
 
 /** La IA lee el sustento y lo cruza con las líneas (RUC, número, monto). */
-export const leerSustentoIA = (id: string) =>
-  invocar<{ lectura: MemoSustento["lectura"] }>("ia", { accion: "leer_sustento", sustento_id: id });
+export const leerSustentoIA = (id: string) => invocar<{ lectura: MemoSustento["lectura"] }>("ia", { accion: "leer_sustento", sustento_id: id });
 
 export async function enlaceSustento(ruta: string): Promise<string> {
   const { data, error } = await supabase().storage.from("sustentos").createSignedUrl(ruta, 300);
@@ -530,8 +520,7 @@ export async function enlaceSustento(ruta: string): Promise<string> {
 // Pago, rendición y DNI
 // ---------------------------------------------------------------------------
 
-export const registrarEstadoPago = (id: string, estado: EstadoPago, detalle: string) =>
-  transicion("registrar_estado_pago", { mid: id, estado, detalle });
+export const registrarEstadoPago = (id: string, estado: EstadoPago, detalle: string) => transicion("registrar_estado_pago", { mid: id, estado, detalle });
 
 /** El tipo de memo que entrega viáticos antes del viaje; después se rinden con comprobantes. */
 export const ENTREGA_VIATICOS = "RR-EVI";
@@ -603,7 +592,15 @@ export type Kpis = {
   acogida_dist: Record<string, number>;
   acogida_por_accion: { accion: string; n: number; promedio: number }[];
   comentarios: { accion: string; puntaje: number; comentario: string; en: string }[];
-  auditoria: { en: string; auditor: string; nivel: "ok" | "observaciones" | "critico"; resumen: string; hallazgos: number; periodo_desde: string | null; periodo_hasta: string | null } | null;
+  auditoria: {
+    en: string;
+    auditor: string;
+    nivel: "ok" | "observaciones" | "critico";
+    resumen: string;
+    hallazgos: number;
+    periodo_desde: string | null;
+    periodo_hasta: string | null;
+  } | null;
 };
 
 export type KpisPagos = { periodo: PagoParaKpi[]; sin_pagar: PendienteParaKpi[] };

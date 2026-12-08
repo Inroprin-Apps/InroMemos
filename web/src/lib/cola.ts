@@ -91,7 +91,11 @@ const vacia: Pendiente[] = [];
 
 /** Lo que espera subir; de una rendición, o de todas. */
 export function usePendientes(rendicionId?: string): Pendiente[] {
-  const todos = useSyncExternalStore(suscribir, () => actual, () => vacia);
+  const todos = useSyncExternalStore(
+    suscribir,
+    () => actual,
+    () => vacia,
+  );
   return rendicionId ? todos.filter((p) => p.rendicionId === rendicionId) : todos;
 }
 

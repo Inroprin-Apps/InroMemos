@@ -78,9 +78,7 @@ export function lineaDeTiempo(m: Memo, eventos: Evento[]): Linea {
   ];
   if (m.requiere_pago) {
     const alcanzado = m.estado_pago && m.estado_pago !== "observado_analisis" ? PAGO.findIndex((p) => p.estado === m.estado_pago) : -1;
-    PAGO.forEach((p, i) =>
-      camino.push({ clave: p.estado, titulo: p.titulo, fecha: momentoPago(p.estado), hecho: i <= alcanzado }),
-    );
+    PAGO.forEach((p, i) => camino.push({ clave: p.estado, titulo: p.titulo, fecha: momentoPago(p.estado), hecho: i <= alcanzado }));
   }
 
   // Lo que pasó, en el orden en que pasó: pasos cumplidos y observaciones.
@@ -88,11 +86,31 @@ export function lineaDeTiempo(m: Memo, eventos: Evento[]): Linea {
   const pasados: Paso[] = camino.filter((p) => p.hecho).map((p) => ({ ...sinMarca(p), estado: "hecho" as const }));
   for (const e of ev) {
     if (e.tipo === "observado") {
-      pasados.push({ clave: `obs-${e.id}`, titulo: "Observado", fecha: e.en, quien: e.actor_nombre || undefined, detalle: String(e.detalle?.comentario ?? "") || undefined, estado: "alerta" });
+      pasados.push({
+        clave: `obs-${e.id}`,
+        titulo: "Observado",
+        fecha: e.en,
+        quien: e.actor_nombre || undefined,
+        detalle: String(e.detalle?.comentario ?? "") || undefined,
+        estado: "alerta",
+      });
     } else if (e.tipo === "pago" && e.detalle?.despues === "observado_analisis") {
-      pasados.push({ clave: `obs-pago-${e.id}`, titulo: "Observado en análisis", fecha: e.en, detalle: String(e.detalle?.detalle ?? "") || undefined, estado: "alerta" });
+      pasados.push({
+        clave: `obs-pago-${e.id}`,
+        titulo: "Observado en análisis",
+        fecha: e.en,
+        detalle: String(e.detalle?.detalle ?? "") || undefined,
+        estado: "alerta",
+      });
     } else if (e.tipo === "anulado") {
-      pasados.push({ clave: "anulado", titulo: "Anulado", fecha: e.en, quien: e.actor_nombre || undefined, detalle: m.motivo_anulacion || undefined, estado: "alerta" });
+      pasados.push({
+        clave: "anulado",
+        titulo: "Anulado",
+        fecha: e.en,
+        quien: e.actor_nombre || undefined,
+        detalle: m.motivo_anulacion || undefined,
+        estado: "alerta",
+      });
     }
   }
   pasados.sort((a, b) => (a.fecha ?? "").localeCompare(b.fecha ?? ""));
@@ -101,9 +119,7 @@ export function lineaDeTiempo(m: Memo, eventos: Evento[]): Linea {
   const terminado = m.estado === "anulado" || camino.every((p) => p.hecho);
   const faltan: Paso[] = terminado
     ? []
-    : camino
-        .filter((p) => !p.hecho)
-        .map((p, i) => ({ ...sinMarca(p), fecha: null, estado: i === 0 ? ("siguiente" as const) : ("pendiente" as const) }));
+    : camino.filter((p) => !p.hecho).map((p, i) => ({ ...sinMarca(p), fecha: null, estado: i === 0 ? ("siguiente" as const) : ("pendiente" as const) }));
 
   return {
     pasos: [...pasados, ...faltan],

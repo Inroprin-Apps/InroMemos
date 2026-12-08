@@ -83,21 +83,43 @@ export function Formulario({
             N° comprobante
             <MarcaIA leidos={leidos} campo="numero" />
           </span>
-          <Texto key={k("numero", numeroCompleto(c))} valor={numeroCompleto(c)} etiqueta="N° de comprobante" disabled={!editable} className={campo} onGuardar={(v) => onGuardar(c.id, partirNumero(v))} />
+          <Texto
+            key={k("numero", numeroCompleto(c))}
+            valor={numeroCompleto(c)}
+            etiqueta="N° de comprobante"
+            disabled={!editable}
+            className={campo}
+            onGuardar={(v) => onGuardar(c.id, partirNumero(v))}
+          />
         </label>
         <label className={rotulo}>
           <span>
             RUC
             <MarcaIA leidos={leidos} campo="ruc" />
           </span>
-          <Texto key={k("ruc", c.ruc)} valor={c.ruc} etiqueta="RUC" inputMode="numeric" disabled={!editable} className={campo} onGuardar={(v) => onGuardar(c.id, { ruc: v })} />
+          <Texto
+            key={k("ruc", c.ruc)}
+            valor={c.ruc}
+            etiqueta="RUC"
+            inputMode="numeric"
+            disabled={!editable}
+            className={campo}
+            onGuardar={(v) => onGuardar(c.id, { ruc: v })}
+          />
         </label>
         <label className={`${rotulo} col-span-2`}>
           <span>
             Proveedor
             <MarcaIA leidos={leidos} campo="proveedor" />
           </span>
-          <Texto key={k("proveedor", c.proveedor)} valor={c.proveedor} etiqueta="Proveedor" disabled={!editable} className={campo} onGuardar={(v) => onGuardar(c.id, { proveedor: v })} />
+          <Texto
+            key={k("proveedor", c.proveedor)}
+            valor={c.proveedor}
+            etiqueta="Proveedor"
+            disabled={!editable}
+            className={campo}
+            onGuardar={(v) => onGuardar(c.id, { proveedor: v })}
+          />
         </label>
         <label className={`${rotulo} col-span-2`}>
           Proyecto
@@ -112,14 +134,28 @@ export function Formulario({
         </label>
         <label className={rotulo}>
           Área
-          <Lista valor={c.area_id} etiqueta="Área del solicitante" opciones={catalogos.areas} disabled={!editable} className={campo} onGuardar={(v) => onGuardar(c.id, { area_id: num(v) })} />
+          <Lista
+            valor={c.area_id}
+            etiqueta="Área del solicitante"
+            opciones={catalogos.areas}
+            disabled={!editable}
+            className={campo}
+            onGuardar={(v) => onGuardar(c.id, { area_id: num(v) })}
+          />
         </label>
         <label className={rotulo}>
           <span>
             Solicitante
             <MarcaIA leidos={leidos} campo="solicitante" />
           </span>
-          <Texto key={k("solicitante", c.solicitante)} valor={c.solicitante} etiqueta="Solicitante" disabled={!editable} className={campo} onGuardar={(v) => onGuardar(c.id, { solicitante: v })} />
+          <Texto
+            key={k("solicitante", c.solicitante)}
+            valor={c.solicitante}
+            etiqueta="Solicitante"
+            disabled={!editable}
+            className={campo}
+            onGuardar={(v) => onGuardar(c.id, { solicitante: v })}
+          />
         </label>
         <label className={`${rotulo} col-span-2`}>
           <span>
@@ -140,7 +176,14 @@ export function Formulario({
             Descripción · motivo
             <MarcaIA leidos={leidos} campo="descripcion" />
           </span>
-          <Texto key={k("descripcion", c.descripcion)} valor={c.descripcion} etiqueta="Descripción" disabled={!editable} className={campo} onGuardar={(v) => onGuardar(c.id, { descripcion: v })} />
+          <Texto
+            key={k("descripcion", c.descripcion)}
+            valor={c.descripcion}
+            etiqueta="Descripción"
+            disabled={!editable}
+            className={campo}
+            onGuardar={(v) => onGuardar(c.id, { descripcion: v })}
+          />
         </label>
         <label className={rotulo}>
           <span>
@@ -167,7 +210,9 @@ export function Formulario({
       </div>
 
       {c.ruc && c.numero && (
-        <p className={`flex gap-2 rounded-control px-3 py-2 text-[13px] ${repetido ? "bg-warning-soft text-warning-strong" : "bg-success-soft text-success-strong"}`}>
+        <p
+          className={`flex gap-2 rounded-control px-3 py-2 text-[13px] ${repetido ? "bg-warning-soft text-warning-strong" : "bg-success-soft text-success-strong"}`}
+        >
           {!repetido && <IconoCheck className="mt-0.5 h-4 w-4 shrink-0" />}
           {repetido ? "Este comprobante (RUC y número) ya está en otra rendición." : "No está registrado en otra rendición."}
         </p>

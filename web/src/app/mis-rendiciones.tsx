@@ -20,8 +20,7 @@ const en = (lista: readonly string[], estado: string) => lista.includes(estado);
 function resumen(r: RendicionConResumen) {
   const c = cuentas(r.comprobantes, r.monto, r.no_sustentan ?? []);
   const porCompletar = r.comprobantes.filter((x) => faltan(x).length > 0).length;
-  const saldo =
-    c.saldo < 0 ? `${soles(-c.saldo)} a reembolsar` : `${soles(c.saldo)} ${r.tipo === "caja" ? "en caja" : "por devolver"}`;
+  const saldo = c.saldo < 0 ? `${soles(-c.saldo)} a reembolsar` : `${soles(c.saldo)} ${r.tipo === "caja" ? "en caja" : "por devolver"}`;
   return { c, porCompletar, saldo };
 }
 
@@ -89,13 +88,21 @@ export function MisRendiciones({ persona }: { persona: Persona }) {
             alerta={observadas.length > 0}
           />
           {memosAbiertos.length === 0 && cajasAbiertas.length > 0 ? (
-            <Indicador titulo="Queda en caja" valor={soles(enCaja)} detalle={aReembolsar > 0 ? `y ${soles(aReembolsar)} a reponer de más` : "Lo que no se gastó todavía"} />
+            <Indicador
+              titulo="Queda en caja"
+              valor={soles(enCaja)}
+              detalle={aReembolsar > 0 ? `y ${soles(aReembolsar)} a reponer de más` : "Lo que no se gastó todavía"}
+            />
           ) : (
             <Indicador
               titulo="Por devolver"
               valor={soles(porDevolver)}
               detalle={
-                aReembolsar > 0 ? `y ${soles(aReembolsar)} a reembolsarte` : enCaja > 0 ? `De tus viáticos · ${soles(enCaja)} quedan en caja` : "De lo que sigue abierto"
+                aReembolsar > 0
+                  ? `y ${soles(aReembolsar)} a reembolsarte`
+                  : enCaja > 0
+                    ? `De tus viáticos · ${soles(enCaja)} quedan en caja`
+                    : "De lo que sigue abierto"
               }
             />
           )}
@@ -138,13 +145,27 @@ export function MisRendiciones({ persona }: { persona: Persona }) {
                 <table className="w-full min-w-[860px] border-collapse text-sm">
                   <thead>
                     <tr className="bg-surface-2 text-left text-[11px] font-bold uppercase tracking-wider text-ink-3">
-                      <th scope="col" className="px-3 py-2.5">Rendición</th>
-                      <th scope="col" className="px-3 py-2.5">Solicitada</th>
-                      <th scope="col" className="px-3 py-2.5">Comprobantes</th>
-                      <th scope="col" className="w-[30%] px-3 py-2.5">Avance</th>
-                      <th scope="col" className="px-3 py-2.5 text-right">Saldo</th>
-                      <th scope="col" className="px-3 py-2.5">Estado</th>
-                      <th scope="col" className="px-3 py-2.5">Último cambio</th>
+                      <th scope="col" className="px-3 py-2.5">
+                        Rendición
+                      </th>
+                      <th scope="col" className="px-3 py-2.5">
+                        Solicitada
+                      </th>
+                      <th scope="col" className="px-3 py-2.5">
+                        Comprobantes
+                      </th>
+                      <th scope="col" className="w-[30%] px-3 py-2.5">
+                        Avance
+                      </th>
+                      <th scope="col" className="px-3 py-2.5 text-right">
+                        Saldo
+                      </th>
+                      <th scope="col" className="px-3 py-2.5">
+                        Estado
+                      </th>
+                      <th scope="col" className="px-3 py-2.5">
+                        Último cambio
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -213,17 +234,7 @@ export function MisRendiciones({ persona }: { persona: Persona }) {
   );
 }
 
-export function Indicador({
-  titulo,
-  valor,
-  detalle,
-  alerta,
-}: {
-  titulo: string;
-  valor: string;
-  detalle: string;
-  alerta?: boolean;
-}) {
+export function Indicador({ titulo, valor, detalle, alerta }: { titulo: string; valor: string; detalle: string; alerta?: boolean }) {
   // Como el Kpi de INROCONTA: la tarjeta no se pinta; un punto rojo junto al título avisa.
   return (
     <div className="min-w-0 rounded-card border border-control bg-surface px-4.5 pb-3.5 pt-4">

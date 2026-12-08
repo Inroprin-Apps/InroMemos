@@ -126,7 +126,14 @@ function Armazon({
           {children}
         </main>
       </div>
-      <NavInferior persona={persona} activo={activo} modulo={modulo} onNueva={() => setNueva(true)} onCola={() => setVerCola(true)} onSolicitar={setSolicitar} />
+      <NavInferior
+        persona={persona}
+        activo={activo}
+        modulo={modulo}
+        onNueva={() => setNueva(true)}
+        onCola={() => setVerCola(true)}
+        onSolicitar={setSolicitar}
+      />
       {nueva && <NuevaRendicion persona={persona} onCerrar={cerrarNueva} />}
       {verCola && <PorSubir onCerrar={cerrarCola} />}
       {solicitar && <Solicitar persona={persona} origen={solicitar} onCerrar={cerrarSolicitar} />}

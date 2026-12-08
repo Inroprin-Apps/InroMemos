@@ -15,7 +15,8 @@ export function Visor({ archivo, archivos, pagina }: { archivo: Archivo | undefi
   const pdf = archivo?.tipo_mime === "application/pdf";
   // Ya archivada en Drive: se ve con el visor de Drive (pide estar dentro con una cuenta que tenga acceso).
   const enDrive = archivo && !archivo.ruta && archivo.drive_id ? archivo.drive_id : null;
-  const boton = "flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 text-on-fill hover:bg-white/10 disabled:bg-disabled disabled:text-disabled-ink";
+  const boton =
+    "flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 text-on-fill hover:bg-white/10 disabled:bg-disabled disabled:text-disabled-ink";
 
   return (
     <section aria-label="Imagen del comprobante" className="flex min-h-[55dvh] flex-col overflow-hidden rounded-card bg-[#3a4654] lg:min-h-0">

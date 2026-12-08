@@ -74,10 +74,7 @@ export function Campana({ persona }: { persona: Persona }) {
                       onClick={() => setAbierto(false)}
                       className={`flex gap-2.5 px-3.5 py-2.5 hover:bg-surface-2 ${nuevo ? "bg-primary-soft/40" : ""}`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${nuevo ? "bg-primary" : "bg-transparent"}`}
-                      />
+                      <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${nuevo ? "bg-primary" : "bg-transparent"}`} />
                       <span className="min-w-0 flex-1">
                         <span className="block text-[13px] font-semibold text-ink">
                           {textoAviso(a.tipo)}

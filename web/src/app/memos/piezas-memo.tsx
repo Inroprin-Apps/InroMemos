@@ -101,7 +101,10 @@ export function Tarjeta({
           {titulo && (
             <h2 className="flex items-center gap-2.5 text-[15px] font-bold text-ink">
               {paso != null && (
-                <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-control text-[12px] font-bold tabular-nums text-ink-2">
+                <span
+                  aria-hidden="true"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-control text-[12px] font-bold tabular-nums text-ink-2"
+                >
                   {paso}
                 </span>
               )}
@@ -125,7 +128,9 @@ export function AvisoCorte({ ahora = new Date(), reglas }: { ahora?: Date; regla
     <p className="flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface-2 px-4 py-3 text-[13px] text-ink-2">
       <IconoReloj className="h-4.5 w-4.5 shrink-0 text-warning-strong" />
       <b className="font-semibold text-ink">Próximo corte: {textoCorte(c.corte)}</b>
-      <span>· se paga el {textoDia(c.pago)}. Lo aprobado a las {hora} exactas ya pasa al siguiente.</span>
+      <span>
+        · se paga el {textoDia(c.pago)}. Lo aprobado a las {hora} exactas ya pasa al siguiente.
+      </span>
     </p>
   );
 }
@@ -144,19 +149,7 @@ function fechaPapel(iso: string | null): string {
  * líneas de pago con la cuenta enmascarada y el bloque de aprobación. Si es
  * restringido o confidencial, sin personas: solo el total.
  */
-export function Papel({
-  memo,
-  lineas,
-  empresa,
-  unidad,
-  firmante,
-}: {
-  memo: Memo;
-  lineas: Linea[];
-  empresa: string;
-  unidad: string;
-  firmante?: string;
-}) {
+export function Papel({ memo, lineas, empresa, unidad, firmante }: { memo: Memo; lineas: Linea[]; empresa: string; unidad: string; firmante?: string }) {
   const reservado = memo.confidencialidad !== "normal";
   // La entrega de viáticos no tiene comprobantes todavía: muestra el periodo del viaje.
   const entrega = memo.tipo_codigo === ENTREGA_VIATICOS;

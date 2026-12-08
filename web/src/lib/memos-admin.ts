@@ -39,10 +39,7 @@ export async function leerConfiguracion(): Promise<{ usuarios: UsuarioMemo[]; co
   };
 }
 
-export async function guardarUnidad(
-  id: number,
-  cambios: { requiere_aprobacion?: boolean; jefe_correo?: string | null; suplente_correo?: string | null },
-) {
+export async function guardarUnidad(id: number, cambios: { requiere_aprobacion?: boolean; jefe_correo?: string | null; suplente_correo?: string | null }) {
   revisar(await supabase().from("unidades").update(cambios).eq("id", id));
 }
 
@@ -154,8 +151,12 @@ export async function leerInroconta(): Promise<EstadoInroconta> {
     return r.count ?? 0;
   };
   const [corridas, contribuyentes, ssco, sire] = await Promise.all([
-    db.from("corridas").select("id, job, iniciada_en, terminada_en, resultado, filas, error").like("job", "inroconta-%")
-      .order("iniciada_en", { ascending: false }).limit(30),
+    db
+      .from("corridas")
+      .select("id, job, iniciada_en, terminada_en, resultado, filas, error")
+      .like("job", "inroconta-%")
+      .order("iniciada_en", { ascending: false })
+      .limit(30),
     contar("contribuyentes"),
     contar("contribuyentes", ["ssco", true]),
     contar("sire_comprobantes"),

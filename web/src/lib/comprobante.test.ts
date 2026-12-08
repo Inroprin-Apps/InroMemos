@@ -33,11 +33,7 @@ describe("qué le falta a una fila", () => {
   });
 
   it("nombra lo que falta", () => {
-    expect(faltan({ ...completa, fecha: null, total: null, concepto_id: null })).toEqual([
-      "fecha",
-      "total",
-      "concepto",
-    ]);
+    expect(faltan({ ...completa, fecha: null, total: null, concepto_id: null })).toEqual(["fecha", "total", "concepto"]);
   });
 
   it("la declaración jurada no lleva número", () => {
@@ -57,18 +53,25 @@ describe("qué le falta a una fila", () => {
 describe("herencia de una fila nueva", () => {
   const persona = { nombre: "Ana Pérez", area_id: 3 };
   const fila = (proyecto_id: number | null, area_id: number | null, solicitante: string, descartado = false) => ({
-    proyecto_id, area_id, solicitante, descartado,
+    proyecto_id,
+    area_id,
+    solicitante,
+    descartado,
   });
 
   it("en un memo: proyecto de la última fila, área y solicitante de quien viaja", () => {
     expect(herencia([fila(1, 9, "OTRO"), fila(2, 9, "OTRO")], "memo", persona)).toEqual({
-      proyecto_id: 2, area_id: 3, solicitante: "Ana Pérez",
+      proyecto_id: 2,
+      area_id: 3,
+      solicitante: "Ana Pérez",
     });
   });
 
   it("en una caja: todo de la última fila llenada, saltando descartadas y vacías", () => {
     expect(herencia([fila(1, 4, "JUAN"), fila(5, 6, "LUIS", true), fila(null, null, "")], "caja", persona)).toEqual({
-      proyecto_id: 1, area_id: 4, solicitante: "JUAN",
+      proyecto_id: 1,
+      area_id: 4,
+      solicitante: "JUAN",
     });
   });
 
@@ -80,8 +83,15 @@ describe("herencia de una fila nueva", () => {
 
 describe("estado de una fila", () => {
   const completa = {
-    fecha: "2026-10-20", tipo_comprobante_id: "BOLETA", numero: "135", total: "45.50",
-    proyecto_id: 1, concepto_id: 1, descartado: false, observacion: "", via: "ia",
+    fecha: "2026-10-20",
+    tipo_comprobante_id: "BOLETA",
+    numero: "135",
+    total: "45.50",
+    proyecto_id: 1,
+    concepto_id: 1,
+    descartado: false,
+    observacion: "",
+    via: "ia",
   };
   it("lo que bloquea va primero", () => {
     expect(estadoFila({ ...completa, descartado: true }).clave).toBe("descartado");

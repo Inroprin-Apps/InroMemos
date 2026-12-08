@@ -12,7 +12,26 @@ import { EN_CURSO, tituloRendicion, useRendiciones } from "@/lib/rendiciones";
 import { useSolicitudes } from "@/lib/solicitudes";
 import { type Persona } from "@/lib/sesion";
 import { Campana } from "./campana";
-import { IconoAjustes, IconoBandeja, IconoCheck, IconoCaja, IconoDerecha, IconoEnviar, IconoInicio, IconoIzquierda, IconoLista, IconoMas, IconoMemo, IconoReloj, IconoNube, IconoPago, IconoOrganigrama, IconoPersonas, IconoReportes, IconoSubir } from "./iconos";
+import {
+  IconoAjustes,
+  IconoBandeja,
+  IconoCheck,
+  IconoCaja,
+  IconoDerecha,
+  IconoEnviar,
+  IconoInicio,
+  IconoIzquierda,
+  IconoLista,
+  IconoMas,
+  IconoMemo,
+  IconoReloj,
+  IconoNube,
+  IconoPago,
+  IconoOrganigrama,
+  IconoPersonas,
+  IconoReportes,
+  IconoSubir,
+} from "./iconos";
 import { BotonSalir, Marca } from "./marco-cuenta";
 import { type Activo, type Modulo, usePestanaPanel } from "./marco-estado";
 
@@ -121,7 +140,16 @@ function useMenu(persona: Persona, modulo: Modulo) {
           { clave: "solicitar-viaticos", texto: "Solicitar viáticos", href: "/memos/solicitudes/", Icono: IconoEnviar, accion: "solicitar-viaticos" as const },
         ];
   const admin = persona.es_administracion ? (modulo === "memos" ? ADMIN_MEMOS : ADMIN_RENDICIONES) : [];
-  return { items, admin, general: persona.es_administracion ? ADMIN_GENERAL : persona.gestiona_personal ? [TRABAJADORES] : [], porAtender, porRevisar, observadas, emite, solicitarMemo };
+  return {
+    items,
+    admin,
+    general: persona.es_administracion ? ADMIN_GENERAL : persona.gestiona_personal ? [TRABAJADORES] : [],
+    porAtender,
+    porRevisar,
+    observadas,
+    emite,
+    solicitarMemo,
+  };
 }
 
 /** Memorandums | Rendiciones: el interruptor de módulo, arriba de la barra. */
@@ -135,9 +163,7 @@ function SelectorModulo({ modulo, porAtender, porRevisar }: { modulo: Modulo; po
       }`}
     >
       {texto}
-      {n > 0 && (
-        <span className={`rounded-full px-1.5 text-[10.5px] tabular-nums ${modulo === m ? "bg-on-fill/20" : "bg-surface-3 text-ink-2"}`}>{n}</span>
-      )}
+      {n > 0 && <span className={`rounded-full px-1.5 text-[10.5px] tabular-nums ${modulo === m ? "bg-on-fill/20" : "bg-surface-3 text-ink-2"}`}>{n}</span>}
     </Link>
   );
   return (
@@ -170,9 +196,7 @@ export function BarraLateral({
   const { rendiciones } = useRendiciones();
   const enCola = usePendientes().length;
   const empresas = (useContextoMemos(persona.correo).contexto?.catalogos.empresas ?? []).filter((e) => e.activo).length;
-  const mias = (rendiciones ?? []).filter(
-    (r) => r.responsable_id === persona.id && (EN_CURSO as readonly string[]).includes(r.estado),
-  );
+  const mias = (rendiciones ?? []).filter((r) => r.responsable_id === persona.id && (EN_CURSO as readonly string[]).includes(r.estado));
   const { items, admin, general, porAtender, porRevisar } = useMenu(persona, modulo);
   const pestana = usePestanaPanel();
   const PESTANAS_MENU = ["pendiente", "sin-cargo", "por-pagar"];
@@ -185,11 +209,25 @@ export function BarraLateral({
   const accionar = (a: Accion) => (a === "nueva" ? onNueva() : onSolicitar(a === "solicitar-memo" ? "memos" : "rendiciones"));
   const aIcono = (it: Item & { accion?: Accion }) =>
     it.accion ? (
-      <button key={it.clave} type="button" onClick={() => accionar(it.accion!)} aria-label={it.texto} title={it.texto} className={`${enlace(false)} h-11 w-11 justify-center px-0`}>
+      <button
+        key={it.clave}
+        type="button"
+        onClick={() => accionar(it.accion!)}
+        aria-label={it.texto}
+        title={it.texto}
+        className={`${enlace(false)} h-11 w-11 justify-center px-0`}
+      >
         <it.Icono />
       </button>
     ) : (
-      <Link key={it.href} href={it.href} onClick={alPestana(it)} aria-label={it.texto} title={it.texto} className={`${enlace(marcado(it))} h-11 w-11 justify-center px-0`}>
+      <Link
+        key={it.href}
+        href={it.href}
+        onClick={alPestana(it)}
+        aria-label={it.texto}
+        title={it.texto}
+        className={`${enlace(marcado(it))} h-11 w-11 justify-center px-0`}
+      >
         <it.Icono />
       </Link>
     );
@@ -213,7 +251,13 @@ export function BarraLateral({
         {items.map(aIcono)}
         {[...admin, ...general].map(aIcono)}
         {onAlternar && (
-          <button type="button" onClick={onAlternar} aria-label="Expandir la barra" title="Expandir la barra" className="mt-auto flex h-11 w-11 items-center justify-center rounded-control text-ink-2 hover:bg-surface-2">
+          <button
+            type="button"
+            onClick={onAlternar}
+            aria-label="Expandir la barra"
+            title="Expandir la barra"
+            className="mt-auto flex h-11 w-11 items-center justify-center rounded-control text-ink-2 hover:bg-surface-2"
+          >
             <IconoDerecha />
           </button>
         )}
@@ -273,7 +317,9 @@ export function BarraLateral({
               >
                 <span className="flex justify-between gap-2">
                   <span className="truncate">{tituloRendicion(r)}</span>
-                  <span className={`shrink-0 text-xs ${observada ? "font-bold text-danger-strong" : r.estado === "enviada" ? "text-warning-strong" : "text-ink-3"}`}>
+                  <span
+                    className={`shrink-0 text-xs ${observada ? "font-bold text-danger-strong" : r.estado === "enviada" ? "text-warning-strong" : "text-ink-3"}`}
+                  >
                     {observada ? "Observada" : r.estado === "enviada" ? "Enviada" : `${c.consumo ?? 0} %`}
                   </span>
                 </span>
@@ -319,7 +365,11 @@ export function BarraLateral({
       )}
 
       {enCola > 0 && (
-        <button type="button" onClick={onCola} className="mt-auto flex items-center gap-2 rounded-control bg-warning-soft px-2.5 py-2 text-left text-[13px] font-semibold text-warning-strong">
+        <button
+          type="button"
+          onClick={onCola}
+          className="mt-auto flex items-center gap-2 rounded-control bg-warning-soft px-2.5 py-2 text-left text-[13px] font-semibold text-warning-strong"
+        >
           <IconoSubir className="h-4 w-4" />
           {enCola} por subir
         </button>

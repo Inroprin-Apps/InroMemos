@@ -173,4 +173,9 @@ function suscribir(f: () => void) {
 }
 
 const sinDatos: Estado = { memos: null, error: null };
-export const useMemos = (): Estado => useSyncExternalStore(suscribir, () => actual, () => sinDatos);
+export const useMemos = (): Estado =>
+  useSyncExternalStore(
+    suscribir,
+    () => actual,
+    () => sinDatos,
+  );

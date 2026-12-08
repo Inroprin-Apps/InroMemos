@@ -70,7 +70,11 @@ export function Resumen({
 
   return (
     <section aria-label="Resumen" className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-card border border-control bg-surface p-4 sm:px-5 lg:grid-cols-4">
-      <button type="button" onClick={() => setVerDatos((v) => !v)} className="col-span-full -mb-1 text-left text-[13px] font-semibold text-primary-strong md:hidden">
+      <button
+        type="button"
+        onClick={() => setVerDatos((v) => !v)}
+        className="col-span-full -mb-1 text-left text-[13px] font-semibold text-primary-strong md:hidden"
+      >
         {verDatos ? "Ocultar datos de la rendición" : "Ver datos de la rendición"}
       </button>
       <Dato titulo={r.tipo === "caja" ? "N° de caja" : "N° de memo"} className={plegable}>
@@ -99,7 +103,9 @@ export function Resumen({
         ) : (
           <span className="font-semibold">{new Date(`${r.fecha_solicitud}T00:00`).toLocaleDateString("es-PE")}</span>
         )}
-        {(r.entrega?.viaje_desde || r.entrega?.viaje_hasta) && <span className="block text-xs text-ink-3">Viaje: {periodoViaje(r.entrega.viaje_desde, r.entrega.viaje_hasta)}</span>}
+        {(r.entrega?.viaje_desde || r.entrega?.viaje_hasta) && (
+          <span className="block text-xs text-ink-3">Viaje: {periodoViaje(r.entrega.viaje_desde, r.entrega.viaje_hasta)}</span>
+        )}
       </Dato>
       <Dato titulo="Empresa" className={plegable}>
         <span className="font-semibold">{empresa}</span>

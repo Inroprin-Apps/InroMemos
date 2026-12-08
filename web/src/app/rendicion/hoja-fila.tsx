@@ -67,7 +67,14 @@ function campos({ c, e, catalogos, conceptos, editable, intento, onGuardar }: Pr
       />
     ),
     proveedor: (
-      <Texto key={k("proveedor", c.proveedor)} valor={c.proveedor} etiqueta="Proveedor" disabled={!puede} className={`${celda} ${tachado}`} onGuardar={(v) => onGuardar(c.id, { proveedor: v })} />
+      <Texto
+        key={k("proveedor", c.proveedor)}
+        valor={c.proveedor}
+        etiqueta="Proveedor"
+        disabled={!puede}
+        className={`${celda} ${tachado}`}
+        onGuardar={(v) => onGuardar(c.id, { proveedor: v })}
+      />
     ),
     ruc: (
       <Texto
@@ -91,7 +98,14 @@ function campos({ c, e, catalogos, conceptos, editable, intento, onGuardar }: Pr
       />
     ),
     area: (
-      <Lista valor={c.area_id} etiqueta="Área del solicitante" opciones={catalogos.areas} disabled={!puede} vacio="Área…" onGuardar={(v) => onGuardar(c.id, { area_id: num(v) })} />
+      <Lista
+        valor={c.area_id}
+        etiqueta="Área del solicitante"
+        opciones={catalogos.areas}
+        disabled={!puede}
+        vacio="Área…"
+        onGuardar={(v) => onGuardar(c.id, { area_id: num(v) })}
+      />
     ),
     solicitante: (
       <Texto
@@ -175,9 +189,7 @@ export function Fila(p: PropsFila & { elegida: boolean; onElegir: () => void }) 
   const fondo = elegida ? "bg-primary-soft/60" : e.clave === "descartado" ? "opacity-55" : e.porRevisar ? "bg-warning-soft/30" : "";
   return (
     <tr className={`border-t border-line align-middle ${fondo}`}>
-      <td className="px-2 py-1.5">
-        {editable && <input type="checkbox" aria-label="Elegir fila" checked={elegida} onChange={onElegir} />}
-      </td>
+      <td className="px-2 py-1.5">{editable && <input type="checkbox" aria-label="Elegir fila" checked={elegida} onChange={onElegir} />}</td>
       <td className="px-1 py-1.5">
         <Link href={`/rendicion/revisar/?id=${rendicionId}&c=${c.id}`} title="Revisar con la imagen" className="block w-fit">
           <Miniatura archivo={archivo} pagina={c.pagina} enlace={enlace} />

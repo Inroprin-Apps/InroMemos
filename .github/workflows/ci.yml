@@ -23,6 +23,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run lint
+      # El formato lo pone Prettier (también antes de cada commit, con husky).
+      - run: npm run format:check
       # typegen primero: LayoutProps y PageProps son tipos que genera Next.js,
       # y sin build previo no existen.
       - run: npm run typecheck

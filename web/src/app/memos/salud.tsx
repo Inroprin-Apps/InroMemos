@@ -56,7 +56,15 @@ export function PanelSalud({ contexto, onCerrar }: { contexto: Contexto | null; 
 
   const fila = (texto: string, valor: number | null, malo: boolean, href?: string) => (
     <li className="flex items-center justify-between gap-3 py-2.5">
-      <span className="text-[13.5px] text-ink-2">{href ? <Link href={href} className="hover:text-ink hover:underline">{texto}</Link> : texto}</span>
+      <span className="text-[13.5px] text-ink-2">
+        {href ? (
+          <Link href={href} className="hover:text-ink hover:underline">
+            {texto}
+          </Link>
+        ) : (
+          texto
+        )}
+      </span>
       {valor == null ? (
         <span className="hueco h-4 w-8" />
       ) : (
@@ -82,7 +90,13 @@ export function PanelSalud({ contexto, onCerrar }: { contexto: Contexto | null; 
             <h2 className="text-[17px] font-extrabold text-ink">Salud de la plataforma</h2>
             <p className="text-[12.5px] text-ink-3">Solo administración. Verde: en orden; rojo: hay algo que mirar.</p>
           </div>
-          <button type="button" onClick={cerrar} aria-label="Cerrar" title="Cerrar (Esc)" className="flex h-8 w-8 items-center justify-center rounded-row text-ink-2 hover:bg-surface-2">
+          <button
+            type="button"
+            onClick={cerrar}
+            aria-label="Cerrar"
+            title="Cerrar (Esc)"
+            className="flex h-8 w-8 items-center justify-center rounded-row text-ink-2 hover:bg-surface-2"
+          >
             <IconoCerrar className="h-4 w-4" />
           </button>
         </header>
@@ -91,8 +105,18 @@ export function PanelSalud({ contexto, onCerrar }: { contexto: Contexto | null; 
           <section>
             <h3 className="text-[11px] font-bold uppercase tracking-[0.07em] text-ink-3">Memos</h3>
             <ul className="divide-y divide-line">
-              {fila(`Por aprobar hace más de ${contexto?.catalogos.parametros.meta_atencion_horas ?? 3} h`, memos ? aprobarFuera : null, true, "/memos/?ver=pendiente")}
-              {fila(`Sin cargo hace más de ${contexto?.catalogos.parametros.meta_atencion_horas ?? 3} h`, memos ? cargoFuera : null, true, "/memos/?ver=sin-cargo")}
+              {fila(
+                `Por aprobar hace más de ${contexto?.catalogos.parametros.meta_atencion_horas ?? 3} h`,
+                memos ? aprobarFuera : null,
+                true,
+                "/memos/?ver=pendiente",
+              )}
+              {fila(
+                `Sin cargo hace más de ${contexto?.catalogos.parametros.meta_atencion_horas ?? 3} h`,
+                memos ? cargoFuera : null,
+                true,
+                "/memos/?ver=sin-cargo",
+              )}
               {fila("Aprobados sin PDF en Drive", memos ? sinPdf : null, true)}
               {fila("Cuentas bancarias por verificar", cuentas, true, "/memos/cuentas/")}
             </ul>

@@ -289,9 +289,7 @@ export function Miniatura({
 }) {
   if (!archivo) {
     return (
-      <span className={`flex ${className} items-center justify-center rounded-md border border-dashed border-control text-[10px] text-ink-3`}>
-        a mano
-      </span>
+      <span className={`flex ${className} items-center justify-center rounded-md border border-dashed border-control text-[10px] text-ink-3`}>a mano</span>
     );
   }
   const pdf = archivo.tipo_mime === "application/pdf";
@@ -315,7 +313,10 @@ function MiniaturaDrive({ id, pdf, pagina, className }: { id: string; pdf: boole
   const [falla, setFalla] = useState(false);
   if (falla || pdf) {
     return (
-      <span title="Archivada en Drive" className={`flex ${className} items-center justify-center rounded-md border border-control bg-surface-2 text-[10px] font-bold text-ink-2`}>
+      <span
+        title="Archivada en Drive"
+        className={`flex ${className} items-center justify-center rounded-md border border-control bg-surface-2 text-[10px] font-bold text-ink-2`}
+      >
         {pdf ? `PDF${pagina > 1 ? ` ${pagina}` : ""}` : "Drive"}
       </span>
     );

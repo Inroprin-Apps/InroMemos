@@ -64,10 +64,14 @@ export function PuenteMemo({ rendicionId, estado, persona }: { rendicionId: stri
   return (
     <section className="flex flex-wrap items-center gap-2.5 rounded-card border border-primary-line bg-primary-soft px-4 py-3 text-[13px] text-primary-strong">
       <span className="min-w-60 flex-1">
-        <b className="font-semibold">Aprobada.</b> Pide su pago con un memo: se arma solo con el monto y el beneficiario, y queda en borrador
-        para revisarlo.
+        <b className="font-semibold">Aprobada.</b> Pide su pago con un memo: se arma solo con el monto y el beneficiario, y queda en borrador para revisarlo.
       </span>
-      <select aria-label="Área que emite el memo" className={`text-[13px] ${campoSuelto}`} value={elegida ?? ""} onChange={(e) => setUnidad(Number(e.target.value) || null)}>
+      <select
+        aria-label="Área que emite el memo"
+        className={`text-[13px] ${campoSuelto}`}
+        value={elegida ?? ""}
+        onChange={(e) => setUnidad(Number(e.target.value) || null)}
+      >
         {unidades.map((u) => (
           <option key={u.id} value={u.id}>
             {u.empresa?.codigo} · {u.nombre}

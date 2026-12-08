@@ -12,11 +12,7 @@ describe("cuentas de la rendición", () => {
   // declaraciones juradas por S/ 105.50. Recibió S/ 334.00. Los totales son
   // los de la plantilla real con la que se validó la versión anterior; cómo se
   // reparten entre los doce comprobantes es inventado.
-  const memo675 = [
-    ...[30, 25.5, 18, 40, 22, 15, 35.5, 20, 16, 20].map((t) => fila(t, "BOLETA")),
-    fila(60, "DJ"),
-    fila(45.5, "DJ"),
-  ];
+  const memo675 = [...[30, 25.5, 18, 40, 22, 15, 35.5, 20, 16, 20].map((t) => fila(t, "BOLETA")), fila(60, "DJ"), fila(45.5, "DJ")];
 
   it("reproduce el memo 675 al centavo", () => {
     const c = cuentas(memo675, 334, ["DJ"]);
@@ -80,10 +76,14 @@ describe("cuentas de la rendición", () => {
 
 describe("gasto por proyecto", () => {
   it("suma por proyecto, sin lo descartado ni los dólares, el mayor primero", () => {
-    const f = (proyecto_id: number | null, total: number, extra: object = {}) => ({ proyecto_id, total, tipo_comprobante_id: "BOLETA", descartado: false, ...extra });
-    expect(
-      porProyecto([f(1, 10.1), f(2, 50), f(1, 0.2), f(null, 5), f(2, 99, { descartado: true }), f(1, 30, { moneda: "USD" })]),
-    ).toEqual([
+    const f = (proyecto_id: number | null, total: number, extra: object = {}) => ({
+      proyecto_id,
+      total,
+      tipo_comprobante_id: "BOLETA",
+      descartado: false,
+      ...extra,
+    });
+    expect(porProyecto([f(1, 10.1), f(2, 50), f(1, 0.2), f(null, 5), f(2, 99, { descartado: true }), f(1, 30, { moneda: "USD" })])).toEqual([
       { proyecto_id: 2, cuantos: 1, importe: 50 },
       { proyecto_id: 1, cuantos: 2, importe: 10.3 },
       { proyecto_id: null, cuantos: 1, importe: 5 },

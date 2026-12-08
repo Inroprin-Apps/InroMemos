@@ -46,9 +46,7 @@ export function NuevaRendicion({ persona, onCerrar }: { persona: Persona; onCerr
   };
 
   // Una caja con su ciclo en curso no ofrece abrir otro: la base no lo permitiría.
-  const ocupadas = new Set(
-    (rendiciones ?? []).filter((r) => (EN_CURSO as readonly string[]).includes(r.estado)).map((r) => r.caja_id),
-  );
+  const ocupadas = new Set((rendiciones ?? []).filter((r) => (EN_CURSO as readonly string[]).includes(r.estado)).map((r) => r.caja_id));
 
   return (
     <div className="animar-velo fixed inset-0 z-40 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4" onClick={onCerrar}>
@@ -88,20 +86,13 @@ export function NuevaRendicion({ persona, onCerrar }: { persona: Persona; onCerr
                 className={`flex w-full items-center justify-between gap-3 text-left ${botonSecundario}`}
               >
                 <span>Nueva reposición · Caja {c.numero}</span>
-                <span className="text-sm text-ink-2">
-                  {ocupadas.has(c.id) ? "Tiene una en curso" : `Fondo ${soles(c.monto_fondo)}`}
-                </span>
+                <span className="text-sm text-ink-2">{ocupadas.has(c.id) ? "Tiene una en curso" : `Fondo ${soles(c.monto_fondo)}`}</span>
               </button>
             ))}
           </div>
         )}
 
-        <FormularioMemo
-          persona={persona}
-          empresas={(catalogos?.empresas ?? []).filter((e) => e.activo)}
-          onCreado={abrir}
-          conCajas={cajas.length > 0}
-        />
+        <FormularioMemo persona={persona} empresas={(catalogos?.empresas ?? []).filter((e) => e.activo)} onCreado={abrir} conCajas={cajas.length > 0} />
         {error && (
           <div className="mt-3">
             <Aviso>{error}</Aviso>
@@ -192,8 +183,8 @@ function FormularioMemo({
       <p className="text-sm font-medium text-ink-2">Viáticos</p>
       {paraRendir.length === 0 && (
         <p className="rounded-control bg-primary-soft px-3 py-2.5 text-[13px] text-primary-strong">
-          Una rendición de viáticos sale de un memo: primero la jefatura emite la <b>Entrega de viáticos (a rendir)</b> en Memorandums
-          y, cuando se aprueba, aparece aquí para rendirla.
+          Una rendición de viáticos sale de un memo: primero la jefatura emite la <b>Entrega de viáticos (a rendir)</b> en Memorandums y, cuando se aprueba,
+          aparece aquí para rendirla.
         </p>
       )}
       {paraRendir.length > 0 && (
@@ -227,7 +218,13 @@ function FormularioMemo({
         <div className="flex flex-wrap items-end gap-2 rounded-control bg-surface-2 px-3 py-2.5">
           <label className="min-w-40 flex-1 text-[12.5px] text-ink-2">
             Tu DNI: con él aparecen aquí tus entregas de viáticos de la plataforma
-            <input className={`mt-1 ${campo}`} inputMode="numeric" maxLength={8} value={nuevoDni} onChange={(e) => setNuevoDni(e.target.value.replace(/\D/g, ""))} />
+            <input
+              className={`mt-1 ${campo}`}
+              inputMode="numeric"
+              maxLength={8}
+              value={nuevoDni}
+              onChange={(e) => setNuevoDni(e.target.value.replace(/\D/g, ""))}
+            />
           </label>
           <button
             type="button"
@@ -247,41 +244,36 @@ function FormularioMemo({
       <details className="group rounded-control border border-line px-3 py-2.5">
         <summary className="text-[13px] font-semibold text-ink-2">¿El memo es anterior a INROMEMOS (en Word)? Escríbelo aquí</summary>
         <div className="mt-3 space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="block text-sm font-medium text-ink-2">
-          N° de memo
-          <input className={`mt-1 ${campo}`} value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="675-2026" />
-        </label>
-        <label className="block text-sm font-medium text-ink-2">
-          Monto recibido
-          <input
-            className={`mt-1 ${campo}`}
-            value={monto}
-            onChange={(e) => setMonto(e.target.value)}
-            inputMode="decimal"
-          />
-        </label>
-        <label className="block text-sm font-medium text-ink-2">
-          Fecha de solicitud
-          <input className={`mt-1 ${campo}`} type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-        </label>
-        {empresas.length > 1 && (
-          <label className="block text-sm font-medium text-ink-2 sm:col-span-3">
-            Empresa
-            <select className={`mt-1 ${campo}`} value={empresa ?? ""} onChange={(e) => setEmpresa(Number(e.target.value) || null)}>
-              <option value="">Elige…</option>
-              {empresas.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-      <button type="submit" className={`w-full ${botonPrincipal}`} disabled={guardando}>
-        {guardando ? "Creando…" : "Empezar la rendición"}
-      </button>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <label className="block text-sm font-medium text-ink-2">
+              N° de memo
+              <input className={`mt-1 ${campo}`} value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="675-2026" />
+            </label>
+            <label className="block text-sm font-medium text-ink-2">
+              Monto recibido
+              <input className={`mt-1 ${campo}`} value={monto} onChange={(e) => setMonto(e.target.value)} inputMode="decimal" />
+            </label>
+            <label className="block text-sm font-medium text-ink-2">
+              Fecha de solicitud
+              <input className={`mt-1 ${campo}`} type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+            </label>
+            {empresas.length > 1 && (
+              <label className="block text-sm font-medium text-ink-2 sm:col-span-3">
+                Empresa
+                <select className={`mt-1 ${campo}`} value={empresa ?? ""} onChange={(e) => setEmpresa(Number(e.target.value) || null)}>
+                  <option value="">Elige…</option>
+                  {empresas.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+          <button type="submit" className={`w-full ${botonPrincipal}`} disabled={guardando}>
+            {guardando ? "Creando…" : "Empezar la rendición"}
+          </button>
         </div>
       </details>
       {error && <Aviso>{error}</Aviso>}

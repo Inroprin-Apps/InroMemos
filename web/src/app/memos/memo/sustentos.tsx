@@ -1,15 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  descartarSustento,
-  enlaceSustento,
-  leerSustentoIA,
-  leerSustentos,
-  subirSustento,
-  type Contexto,
-  type MemoSustento,
-} from "@/lib/memos";
+import { descartarSustento, enlaceSustento, leerSustentoIA, leerSustentos, subirSustento, type Contexto, type MemoSustento } from "@/lib/memos";
 import { IconoSubir } from "../../iconos";
 import { Etiqueta } from "../../piezas";
 import { Tarjeta } from "../piezas-memo";
@@ -70,7 +62,11 @@ export function Sustentos({
   const de = (id: number | null) => (lista ?? []).filter((s) => s.sustento_id === id);
 
   return (
-    <Tarjeta paso={paso} titulo={editable ? "Sustentos" : "Sustentos y validación"} nota={editable ? "PDF, foto, Excel o Word · hasta 20 MB" : "Se copian al legajo de Drive"}>
+    <Tarjeta
+      paso={paso}
+      titulo={editable ? "Sustentos" : "Sustentos y validación"}
+      nota={editable ? "PDF, foto, Excel o Word · hasta 20 MB" : "Se copian al legajo de Drive"}
+    >
       <ul className="space-y-2.5">
         {pedidos.map((p) => (
           <Fila

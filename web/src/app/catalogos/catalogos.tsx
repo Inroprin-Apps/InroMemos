@@ -129,7 +129,11 @@ function Contenido() {
               ? undefined
               : (nombres) =>
                   hacer(async () => {
-                    const r = await crearVariosEnCatalogo(pestana as "proyectos" | "areas" | "empresas", nombres, todas.map((f) => f.nombre));
+                    const r = await crearVariosEnCatalogo(
+                      pestana as "proyectos" | "areas" | "empresas",
+                      nombres,
+                      todas.map((f) => f.nombre),
+                    );
                     setHecho(
                       `${r.agregados === 1 ? "Se agregó 1" : `Se agregaron ${r.agregados}`}${r.repetidos ? ` · ${r.repetidos} ya ${r.repetidos === 1 ? "estaba" : "estaban"} en la lista` : ""}.`,
                     );
@@ -153,15 +157,27 @@ function Contenido() {
         <table className={`${tablaAdmin} ${conceptos ? "min-w-[760px]" : ""}`}>
           <thead>
             <tr className={cabeceraAdmin}>
-              <th scope="col" className="px-3 py-2.5">Nombre</th>
+              <th scope="col" className="px-3 py-2.5">
+                Nombre
+              </th>
               {conceptos && (
                 <>
-                  <th scope="col" className="px-3 py-2.5">Categoría</th>
-                  <th scope="col" className="px-3 py-2.5">Subcategoría</th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Categoría
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">
+                    Subcategoría
+                  </th>
                 </>
               )}
-              {tipos && <th scope="col" className="w-28 px-3 py-2.5">Sustenta</th>}
-              <th scope="col" className="w-24 px-3 py-2.5">Activo</th>
+              {tipos && (
+                <th scope="col" className="w-28 px-3 py-2.5">
+                  Sustenta
+                </th>
+              )}
+              <th scope="col" className="w-24 px-3 py-2.5">
+                Activo
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -171,11 +187,18 @@ function Contenido() {
               .map((f) => (
                 <tr key={f.id} className={`border-t border-line ${f.activo ? "" : "opacity-55"}`}>
                   <td className="px-2 py-1.5">
-                    <Texto key={`${f.id}-${f.nombre}-${intento}`} valor={f.nombre} etiqueta="Nombre" className={`${celda} font-medium`} onGuardar={(v) => v && cambiar(f.id, { nombre: mayus(v) })} />
+                    <Texto
+                      key={`${f.id}-${f.nombre}-${intento}`}
+                      valor={f.nombre}
+                      etiqueta="Nombre"
+                      className={`${celda} font-medium`}
+                      onGuardar={(v) => v && cambiar(f.id, { nombre: mayus(v) })}
+                    />
                     {f.confirmado === false && f.activo && (
                       <span className="flex flex-wrap items-center gap-2 px-2 pb-1 text-xs text-ink-3">
                         <Etiqueta tono="aviso">Por confirmar</Etiqueta>
-                        Lo propuso {personas.get(f.propuesto_por ?? "") ?? "alguien que rinde"}. Corrige el nombre si hace falta, o desactívalo si ya existe con otro.
+                        Lo propuso {personas.get(f.propuesto_por ?? "") ?? "alguien que rinde"}. Corrige el nombre si hace falta, o desactívalo si ya existe con
+                        otro.
                         <button type="button" className={`${botonSecundario} px-2.5 py-1 text-xs`} onClick={() => cambiar(f.id, { confirmado: true })}>
                           Confirmar
                         </button>
@@ -185,10 +208,20 @@ function Contenido() {
                   {conceptos && (
                     <>
                       <td className="px-2 py-1.5">
-                        <Texto key={`${f.id}-c-${f.categoria}-${intento}`} valor={f.categoria ?? ""} etiqueta="Categoría" onGuardar={(v) => v && cambiar(f.id, { categoria: mayus(v) })} />
+                        <Texto
+                          key={`${f.id}-c-${f.categoria}-${intento}`}
+                          valor={f.categoria ?? ""}
+                          etiqueta="Categoría"
+                          onGuardar={(v) => v && cambiar(f.id, { categoria: mayus(v) })}
+                        />
                       </td>
                       <td className="px-2 py-1.5">
-                        <Texto key={`${f.id}-s-${f.subcategoria}-${intento}`} valor={f.subcategoria ?? ""} etiqueta="Subcategoría" onGuardar={(v) => v && cambiar(f.id, { subcategoria: mayus(v) })} />
+                        <Texto
+                          key={`${f.id}-s-${f.subcategoria}-${intento}`}
+                          valor={f.subcategoria ?? ""}
+                          etiqueta="Subcategoría"
+                          onGuardar={(v) => v && cambiar(f.id, { subcategoria: mayus(v) })}
+                        />
                       </td>
                     </>
                   )}
@@ -241,7 +274,12 @@ function Agregar({
       >
         <label className="block text-sm font-medium text-ink-2">
           Pega la lista, uno por línea (por ejemplo, copiada de Excel)
-          <textarea className={`mt-1 min-h-32 font-mono text-[13px] uppercase ${campo}`} value={lista} onChange={(e) => setLista(e.target.value)} placeholder={"PAQ 10 CHINA CIVIL\nPAQ 11 CHINA CIVIL\nTALLERES EPT PUNO"} />
+          <textarea
+            className={`mt-1 min-h-32 font-mono text-[13px] uppercase ${campo}`}
+            value={lista}
+            onChange={(e) => setLista(e.target.value)}
+            placeholder={"PAQ 10 CHINA CIVIL\nPAQ 11 CHINA CIVIL\nTALLERES EPT PUNO"}
+          />
         </label>
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" className={botonPrincipal} disabled={!nombres.length}>
