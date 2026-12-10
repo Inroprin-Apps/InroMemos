@@ -78,6 +78,11 @@ select pruebas.ok(exists (select 1 from personas where correo = 'beto@inroprin.c
   'el correo se guarda en minúsculas');
 select pruebas.falla($$insert into auth.users (email) values ('intruso@gmail.com')$$,
   'una cuenta de otro dominio no entra');
+select pruebas.falla($$insert into auth.users (email) values ('x@inroprin.com.pe')$$,
+  'un dominio que solo se parece tampoco entra');
+insert into auth.users (email) values ('Pepa@INROPLAS.com');
+select pruebas.ok(exists (select 1 from personas where correo = 'pepa@inroplas.com'),
+  'una cuenta @inroplas.com también entra');
 
 update personas set es_administracion = true where correo = 'carla@inroprin.com';
 
@@ -245,6 +250,24 @@ reset role; select pruebas.como('carla@inroprin.com');
 insert into cajas (numero, empresa_id, area_id, administrador_id, monto_fondo)
 values ('03', :empresa, :contabilidad, :'dario', 2000)
 returning id as caja \gset
+
+insert into cajas (numero, empresa_id, area_id, administrador_id)
+values ('04', :empresa, :contabilidad, :'dario')
+returning id as caja_sin_fondo \gset
+select pruebas.ok((select monto_fondo is null from cajas where id = :caja_sin_fondo),
+  'administración crea una caja con el fondo por definir');
+
+reset role; select pruebas.como('dario@inroprin.com');
+select pruebas.falla(format($$
+  insert into rendiciones (tipo, caja_id, empresa_id, responsable_id, monto)
+  values ('caja', %s, %s, %L, 1)$$, :caja_sin_fondo, :empresa, :'dario'),
+  'sin fondo definido la caja no abre reposiciones');
+update cajas set monto_fondo = 1 where id = :caja_sin_fondo;
+select pruebas.ok((select monto_fondo is null from cajas where id = :caja_sin_fondo),
+  'el administrador de la caja no fija su propio fondo');
+
+reset role; select pruebas.como('carla@inroprin.com');
+update cajas set activa = false where id = :caja_sin_fondo;
 
 reset role; select pruebas.como('ana@inroprin.com');
 

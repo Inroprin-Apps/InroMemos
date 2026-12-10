@@ -37,7 +37,7 @@ export async function leerCajas(): Promise<Caja[]> {
   return exigir(await supabase().from("cajas").select("*").order("numero")) as Caja[];
 }
 
-export async function crearCaja(caja: Pick<Caja, "numero" | "empresa_id" | "area_id" | "administrador_id"> & { monto_fondo: number }): Promise<Caja> {
+export async function crearCaja(caja: Pick<Caja, "numero" | "empresa_id" | "area_id" | "administrador_id"> & { monto_fondo: number | null }): Promise<Caja> {
   return exigir(await supabase().from("cajas").insert(caja).select("*").single()) as Caja;
 }
 

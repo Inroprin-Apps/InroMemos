@@ -45,7 +45,7 @@ export function Ingreso({ aviso }: { aviso: string | null }) {
         <button type="button" onClick={ir} disabled={yendo} className={`mt-6 w-full py-3 ${botonPrincipal}`}>
           {yendo ? "Abriendo Google…" : "Entrar con Google"}
         </button>
-        <p className="mt-3 text-center text-sm text-ink-3">Solo cuentas @inroprin.com</p>
+        <p className="mt-3 text-center text-sm text-ink-3">Solo cuentas @inroprin.com o @inroplas.com</p>
       </section>
     </main>
   );

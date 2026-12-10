@@ -133,7 +133,8 @@ function Contenido() {
                       <td className="px-2 py-2">
                         <Texto
                           key={`${c.id}-${c.monto_fondo}-${intento}`}
-                          valor={aNumero(c.monto_fondo).toFixed(2)}
+                          valor={c.monto_fondo === null ? "" : aNumero(c.monto_fondo).toFixed(2)}
+                          placeholder="Por definir"
                           etiqueta="Fondo"
                           inputMode="decimal"
                           className={`${celda} text-right tabular-nums`}
@@ -173,8 +174,8 @@ function NuevaCaja({ personas, onCancelar, onCreada }: { personas: { id: string;
 
   const crear = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!numero.trim() || !administrador || !area || !(aNumero(fondo) > 0) || !empresa) {
-      return setError("Completa número, administrador, área, fondo y empresa.");
+    if (!numero.trim() || !administrador || !area || (fondo.trim() !== "" && !(aNumero(fondo) > 0)) || !empresa) {
+      return setError("Completa número, administrador, área y empresa. El fondo, si lo pones, debe ser mayor a cero.");
     }
     setGuardando(true);
     setError(null);
@@ -184,7 +185,7 @@ function NuevaCaja({ personas, onCancelar, onCreada }: { personas: { id: string;
         administrador_id: administrador,
         area_id: Number(area),
         empresa_id: Number(empresa),
-        monto_fondo: aNumero(fondo),
+        monto_fondo: fondo.trim() === "" ? null : aNumero(fondo),
       });
       await onCreada();
     } catch (err) {
@@ -228,7 +229,7 @@ function NuevaCaja({ personas, onCancelar, onCreada }: { personas: { id: string;
         </label>
         <label className={rotulo}>
           Fondo
-          <input className={`mt-1 ${campo}`} inputMode="decimal" value={fondo} onChange={(e) => setFondo(e.target.value)} placeholder="1500.00" />
+          <input className={`mt-1 ${campo}`} inputMode="decimal" value={fondo} onChange={(e) => setFondo(e.target.value)} placeholder="Por definir" />
         </label>
         <label className={rotulo}>
           Empresa
@@ -243,7 +244,10 @@ function NuevaCaja({ personas, onCancelar, onCreada }: { personas: { id: string;
         </label>
       </div>
       {fondo && aNumero(fondo) > 0 && <p className="text-sm text-ink-3">Fondo de {soles(aNumero(fondo))}.</p>}
-      <p className="text-[13px] text-ink-3">Si el administrador no aparece, primero tiene que entrar una vez a INROMEMOS con su cuenta @inroprin.com.</p>
+      <p className="text-[13px] text-ink-3">
+        Si el administrador no aparece, primero tiene que entrar una vez a INROMEMOS con su cuenta @inroprin.com o @inroplas.com. El fondo puede quedar por
+        definir y fijarse después.
+      </p>
       {error && <Aviso>{error}</Aviso>}
       <div className="flex gap-2">
         <button type="submit" className={botonPrincipal} disabled={guardando}>

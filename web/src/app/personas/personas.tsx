@@ -14,7 +14,7 @@ export function Personas() {
     <PaginaAdmin
       activo="personas"
       titulo="Cuentas de acceso"
-      descripcion="Quien entra con su cuenta @inroprin.com aparece acá. Su área se usa en los memos; administración ve y revisa todo; Trabajadores (RRHH) gestiona la base de personal."
+      descripcion="Quien entra con su cuenta @inroprin.com o @inroplas.com aparece acá. Su área se usa en los memos; administración ve y revisa todo; Trabajadores (RRHH) gestiona la base de personal."
     >
       {(persona) => <Contenido yo={persona} />}
     </PaginaAdmin>
