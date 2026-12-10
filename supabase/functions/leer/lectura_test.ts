@@ -204,3 +204,31 @@ Deno.test("una planilla trae sus líneas, limpias, y llenan el detalle vacío", 
   assertEquals(completar(vacia, l).detalle, l.detalle);
   assertEquals(completar({ ...vacia, detalle: [{ monto: 1 }] }, l).detalle, undefined);
 });
+
+Deno.test("la serie manda el tipo: F es factura y B, boleta (solo entre factura, boleta y ticket)", () => {
+  const c: Catalogo = {
+    tipos: [...cat.tipos, { id: "TICKET", nombre: "TICKET" }],
+    conceptos: [...cat.conceptos, { id: 34, nombre: "PEAJE", categoria: "OPERACIONES", subcategoria: "TRANSPORTE" }],
+  };
+  const leer = (tipo: string, serie: string) => normalizar([{ tipo, serie, numero: "1", total: 6.3 }], c)[0];
+  assertEquals(leer("TICKET", "F009").tipo_comprobante_id, "FACTURA");
+  assertEquals(leer("BOLETA", "F152").tipo_comprobante_id, "FACTURA");
+  assertEquals(leer("FACTURA", "B001").tipo_comprobante_id, "BOLETA");
+  assertEquals(leer("OTRO", "F001").tipo_comprobante_id, "FACTURA");
+  // Una nota de crédito con serie F sigue siendo nota de crédito; un ticket sin serie electrónica, ticket.
+  assertEquals(leer("NOTA_CREDITO", "FC01").tipo_comprobante_id, "NOTA_CREDITO");
+  assertEquals(leer("TICKET", "0001").tipo_comprobante_id, "TICKET");
+});
+
+Deno.test("un peaje sin concepto queda como PEAJE; uno con concepto no se toca", () => {
+  const c: Catalogo = {
+    tipos: cat.tipos,
+    conceptos: [...cat.conceptos, { id: 34, nombre: "PEAJE", categoria: "OPERACIONES", subcategoria: "TRANSPORTE" }],
+  };
+  const [a, b, d] = normalizar([
+    { numero: "1", total: 6.3, concepto: "", descripcion: "peaje Lima Expresa - estadio vía 104" },
+    { numero: "2", total: 10.5, concepto: "", proveedor: "Estación de Peaje Paraíso" },
+    { numero: "3", total: 50, concepto: "MOVILIDAD DE PERSONAL", descripcion: "taxi al peaje" },
+  ], c);
+  assertEquals([a.concepto_id, b.concepto_id, d.concepto_id], [34, 34, 11]);
+});

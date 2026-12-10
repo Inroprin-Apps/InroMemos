@@ -199,7 +199,7 @@ export function normalizar(crudo: unknown, cat: Catalogo): Leido[] {
   return lista
     .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
     .map((x) => {
-      const tipo = tipos.has(cadena(x.tipo)) ? cadena(x.tipo) : null;
+      let tipo = tipos.has(cadena(x.tipo)) ? cadena(x.tipo) : null;
       const ruc = cadena(x.ruc).replace(/\D/g, "");
       let total = importe(x.total);
       // Una nota de crédito resta: en la base va en negativo.
@@ -213,6 +213,7 @@ export function normalizar(crudo: unknown, cat: Catalogo): Leido[] {
       // O quedó entero en el número, con la serie vacía.
       const enNumero = !serie && numero.toUpperCase().match(/^([A-Z][A-Z0-9]{3})-(\d+)$/);
       if (enNumero) [, serie, numero] = enNumero;
+      tipo = tipoPorSerie(tipo, serie, tipos);
       return {
         pagina: Number.isInteger(pagina) && pagina > 0 ? pagina : 1,
         fecha: fecha(x.fecha),
@@ -224,7 +225,8 @@ export function normalizar(crudo: unknown, cat: Catalogo): Leido[] {
         proveedor: cadena(x.proveedor).toUpperCase(),
         total,
         moneda: cadena(x.moneda) === "USD" ? "USD" : "PEN",
-        concepto_id: conceptos.get(sinTildes(cadena(x.concepto))) ?? null,
+        concepto_id: conceptos.get(sinTildes(cadena(x.concepto))) ??
+          conceptoPorPalabra(`${cadena(x.descripcion)} ${cadena(x.proveedor)}`, conceptos),
         descripcion: cadena(x.descripcion).toUpperCase(),
         persona: cadena(x.persona).toUpperCase(),
         detalle: lineas(x.detalle),
@@ -232,6 +234,30 @@ export function normalizar(crudo: unknown, cat: Catalogo): Leido[] {
     })
     // Una entrada sin nada que la identifique no es un comprobante.
     .filter((l) => l.total != null || l.numero || l.ruc || l.proveedor);
+}
+
+/**
+ * En SUNAT, una serie electrónica que empieza con F es de factura y con B, de
+ * boleta. La IA a veces llama «ticket» o «boleta» a un ticket de peaje con
+ * serie F: manda la serie. Solo entre estos tres tipos (una nota de crédito
+ * también usa serie F o B).
+ */
+export function tipoPorSerie(tipo: string | null, serie: string, tipos: Set<string>): string | null {
+  if (tipo && !["FACTURA", "BOLETA", "TICKET"].includes(tipo)) return tipo;
+  if (/^F[A-Z0-9]{3}$/.test(serie) && tipos.has("FACTURA")) return "FACTURA";
+  if (/^B[A-Z0-9]{3}$/.test(serie) && tipos.has("BOLETA")) return "BOLETA";
+  return tipo;
+}
+
+/** Conceptos que se deducen sin dudas de una palabra (si la IA dejó el concepto vacío). */
+const POR_PALABRA: [RegExp, string][] = [[/\bPEAJES?\b/, "PEAJE"]];
+
+function conceptoPorPalabra(texto: string, conceptos: Map<string, number>): number | null {
+  const t = sinTildes(texto);
+  for (const [palabra, nombre] of POR_PALABRA) {
+    if (palabra.test(t) && conceptos.has(nombre)) return conceptos.get(nombre)!;
+  }
+  return null;
 }
 
 /** Las líneas de una planilla, limpias; las que no dicen nada se descartan. */

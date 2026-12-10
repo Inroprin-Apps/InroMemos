@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCatalogos } from "@/lib/catalogos";
-import { estadoFila, tipoCorto } from "@/lib/comprobante";
+import { avisosDeLaHoja, estadoFila, tipoCorto } from "@/lib/comprobante";
 import { aNumero } from "@/lib/cuentas";
 import { decidirRendicion } from "@/lib/datos";
 import { publicarEnDrive } from "@/lib/drive";
@@ -37,7 +37,8 @@ function Revisar({ id, inicial, persona }: { id: string; inicial: string | null;
 
   const filas = h.datos?.comprobantes ?? [];
   const archivoDe = (c: Comprobante) => h.datos?.archivos.find((a) => a.id === c.archivo_id);
-  const conEstado = filas.map((c) => ({ c, e: estadoFila(c, archivoDe(c), h.repetidos.has(c.id), h.datos?.rendicion.entrega) }));
+  const avisos = avisosDeLaHoja(filas);
+  const conEstado = filas.map((c) => ({ c, e: estadoFila(c, archivoDe(c), h.repetidos.has(c.id), h.datos?.rendicion.entrega, avisos) }));
   const indice = Math.max(
     0,
     conEstado.findIndex(({ c }) => c.id === elegido) >= 0 ? conEstado.findIndex(({ c }) => c.id === elegido) : conEstado.findIndex(({ e }) => e.porRevisar),
