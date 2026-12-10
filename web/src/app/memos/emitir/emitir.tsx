@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { crearBorrador, useContextoMemos, type TipoMemo } from "@/lib/memos";
+import { useEffect, useState } from "react";
+import { crearBorrador, leerMiIrp, nombreArea, ordenAreas, useContextoMemos, type TipoMemo } from "@/lib/memos";
 import type { Persona } from "@/lib/sesion";
 import { IconoBuscar } from "../../iconos";
 import { ConSesion } from "../../marco";
@@ -33,13 +33,24 @@ function Contenido({ persona }: { persona: Persona }) {
   const [buscar, setBuscar] = useState("");
   const [creando, setCreando] = useState(false);
   const [falla, setFalla] = useState<string | null>(null);
+  const [miIrp, setMiIrp] = useState<number | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    leerMiIrp(persona.correo).then((irp) => vivo && setMiIrp(irp));
+    return () => {
+      vivo = false;
+    };
+  }, [persona.correo]);
 
   if (error) return <Aviso>{error}</Aviso>;
   if (!contexto) return <p className="text-ink-3">Abriendo…</p>;
 
   const { catalogos, permisos } = contexto;
-  const mias = catalogos.unidades.filter((u) => u.activo && (persona.es_administracion || permisos.emite.includes(u.id)));
-  const elegida = unidad ?? (mias.length === 1 ? mias[0].id : null);
+  const mias = catalogos.unidades.filter((u) => u.activo && (persona.es_administracion || permisos.emite.includes(u.id))).sort(ordenAreas);
+  // Sugerida: la única que tiene, o la de su IRP según la base de trabajadores.
+  const sugerida = mias.length === 1 ? mias[0].id : (mias.find((x) => miIrp !== null && x.irp === miIrp)?.id ?? null);
+  const elegida = unidad ?? sugerida;
   const u = mias.find((x) => x.id === elegida) ?? null;
 
   if (mias.length === 0) {
@@ -90,10 +101,13 @@ function Contenido({ persona }: { persona: Persona }) {
               {mias.length > 1 && <option value="">Elige el área</option>}
               {mias.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.empresa?.nombre} · {x.nombre}
+                  {x.empresa?.nombre} · {nombreArea(x)}
                 </option>
               ))}
             </select>
+            {unidad === null && sugerida !== null && mias.length > 1 && (
+              <span className="mt-1 block text-[12px] text-ink-3">Sugerida por tu IRP. Puedes cambiarla.</span>
+            )}
           </label>
         </div>
         {u && (

@@ -89,6 +89,15 @@ reset role;
 select pruebas.ok((select jefe_dni is null from irps where codigo = 5), 'sin el rol de personal no se cambia quién lo tiene a cargo');
 select pruebas.como('carla@inroprin.com');
 update irps set jefe_dni = '22222222' where codigo = 5;
+select pruebas.ok((select jefe_correo = 'maria.rojas@inroprin.com' from unidades where irp = 5),
+  'el área emisora del IRP toma como jefe al jefe del IRP');
+update irps set jefe_dni = '33333333' where codigo = 5;
+select pruebas.ok((select jefe_correo = 'dario@inroprin.com' from unidades where irp = 5),
+  'y lo sigue cuando el IRP cambia de jefe');
+update unidades set jefe_correo = 'jefa@inroprin.com' where irp = 5;
+update irps set jefe_dni = '22222222' where codigo = 5;
+select pruebas.ok((select jefe_correo = 'jefa@inroprin.com' from unidades where irp = 5),
+  'pero no pisa un jefe puesto a mano');
 update trabajadores set irp = 5, subarea = 'Contabilidad' where dni = '22222222';
 select pruebas.ok((select i.jefe_dni = t.dni from irps i join trabajadores t on t.irp = i.codigo where i.codigo = 5),
   'administración pone el IRP y quién lo tiene a cargo');
