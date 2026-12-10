@@ -96,6 +96,9 @@ describe("estado de una fila", () => {
   it("lo que bloquea va primero", () => {
     expect(estadoFila({ ...completa, descartado: true }).clave).toBe("descartado");
     expect(estadoFila(completa, { estado_lectura: "procesando", error: null }).clave).toBe("leyendo");
+    // Un PDF largo muestra por qué página va; uno corto, no.
+    expect(estadoFila(completa, { estado_lectura: "pendiente", error: null, paginas: 20, paginas_leidas: 6 }).detalle).toBe("Página 7 de 20");
+    expect(estadoFila(completa, { estado_lectura: "procesando", error: null, paginas: 2, paginas_leidas: 0 }).detalle).toBe("");
     expect(estadoFila(completa, { estado_lectura: "fallido", error: "x" })).toMatchObject({ clave: "fallido", porRevisar: true });
     expect(estadoFila({ ...completa, observacion: "Falta la boleta" })).toMatchObject({ clave: "observado", detalle: "Falta la boleta" });
     expect(estadoFila({ ...completa, proyecto_id: null })).toMatchObject({ texto: "Falta proyecto", porRevisar: true });

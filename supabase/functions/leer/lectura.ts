@@ -70,6 +70,10 @@ Reglas:
   inventa un gasto que no existe.
 - Si no hay ningún comprobante de pago (una foto cualquiera, una hoja en
   blanco), devuelve una lista vacía.
+- Una HOJA DE RESUMEN o LIQUIDACIÓN (una tabla que lista muchos gastos, con
+  «monto asignado», «total rendido», «saldo») NO es un comprobante: no
+  devuelvas sus filas. Cada gasto ya viene con su propio comprobante escaneado
+  en las otras páginas, y contarlo también desde la tabla lo duplicaría.
 - "tipo" es uno de estos códigos:
 ${tipos}
   Una boleta electrónica es BOLETA; una factura electrónica, FACTURA; un
@@ -236,5 +240,5 @@ export { textoDeGemini } from "../_ia/ia.ts";
 export function rutasDePaginas(rutaPdf: string, cuantas: number | null): string[] {
   if (!cuantas || cuantas < 1 || !/\.pdf$/i.test(rutaPdf)) return [];
   const base = rutaPdf.replace(/\.pdf$/i, "");
-  return Array.from({ length: Math.min(cuantas, 8) }, (_, i) => `${base}.p${i + 1}.jpg`);
+  return Array.from({ length: Math.min(cuantas, 40) }, (_, i) => `${base}.p${i + 1}.jpg`);
 }

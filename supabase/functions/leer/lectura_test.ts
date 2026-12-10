@@ -159,5 +159,5 @@ Deno.test("las páginas de un PDF van junto a él", () => {
   assertEquals(rutasDePaginas("r1/abc.pdf", 2), ["r1/abc.p1.jpg", "r1/abc.p2.jpg"]);
   assertEquals(rutasDePaginas("r1/abc.pdf", null), []);
   assertEquals(rutasDePaginas("r1/abc.jpg", 2), []);
-  assertEquals(rutasDePaginas("r1/abc.pdf", 20).length, 8);
+  assertEquals(rutasDePaginas("r1/abc.pdf", 60).length, 40);
 });

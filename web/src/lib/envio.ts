@@ -49,7 +49,7 @@ async function una(p: Pendiente): Promise<"listo" | "sin-senal"> {
     await quitar(p.clave);
     avisar(p.rendicionId);
     // La lectura sigue sola en el servidor; se espera solo para avisar al terminar.
-    leer(archivoId)
+    leer(archivoId, () => avisar(p.rendicionId))
       .catch(() => {})
       .finally(() => avisar(p.rendicionId));
     return "listo";

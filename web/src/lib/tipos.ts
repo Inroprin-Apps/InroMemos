@@ -96,4 +96,7 @@ export type Archivo = {
   tipo_mime: string;
   estado_lectura: "pendiente" | "procesando" | "leido" | "fallido";
   error: string | null;
+  /** Un PDF trae sus páginas en imagen: cuántas, y hasta cuál ya se leyó. */
+  paginas?: number | null;
+  paginas_leidas?: number;
 };

@@ -102,13 +102,16 @@ export type EstadoFila = {
 /** En qué está una fila, en el orden en que importa: lo que bloquea primero. */
 export function estadoFila(
   c: FilaParaRevisar & { observacion?: string; via?: string | null },
-  archivo?: { estado_lectura: string; error: string | null },
+  archivo?: { estado_lectura: string; error: string | null; paginas?: number | null; paginas_leidas?: number },
   repetido?: boolean,
   viaje?: Viaje | null,
 ): EstadoFila {
   if (c.descartado) return { clave: "descartado", texto: "Descartado", detalle: "", porRevisar: false };
   if (archivo && (archivo.estado_lectura === "pendiente" || archivo.estado_lectura === "procesando")) {
-    return { clave: "leyendo", texto: "Leyendo…", detalle: "", porRevisar: false };
+    // Un PDF largo se lee por tandas: se muestra por dónde va.
+    const n = archivo.paginas ?? 0;
+    const detalle = n > 3 ? `Página ${Math.min((archivo.paginas_leidas ?? 0) + 1, n)} de ${n}` : "";
+    return { clave: "leyendo", texto: "Leyendo…", detalle, porRevisar: false };
   }
   if (archivo?.estado_lectura === "fallido") {
     return { clave: "fallido", texto: "No se leyó", detalle: archivo.error ?? "", porRevisar: true };

@@ -136,6 +136,12 @@ insert into archivos (rendicion_id, client_id, ruta, huella, tipo_mime, tamano, 
 values (:'memo_ana', gen_random_uuid(), :'memo_ana' || '/p.pdf', repeat('d', 64), 'application/pdf', 9000, 3)
 returning id as pdf_ana \gset
 select pruebas.ok((select paginas = 3 from archivos where id = :'pdf_ana'), 'un PDF anota cuántas páginas subió en imagen');
+select pruebas.falla(format($$
+  insert into archivos (rendicion_id, client_id, ruta, huella, tipo_mime, tamano, paginas)
+  values (%L, gen_random_uuid(), %L, %L, 'application/pdf', 1000, 41)$$,
+  :'memo_ana', :'memo_ana' || '/g.pdf', repeat('f', 64)),
+  'hasta 40 páginas en imagen');
+select pruebas.ok((select paginas_leidas = 0 from archivos where id = :'pdf_ana'), 'un PDF empieza sin páginas leídas');
 reset role; select pruebas.como_sistema();
 update archivos set estado_lectura = 'leido' where id = :'pdf_ana';
 reset role; select pruebas.como('ana@inroprin.com');
