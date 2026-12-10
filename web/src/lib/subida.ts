@@ -139,26 +139,80 @@ export async function borrarArchivo(archivoId: string): Promise<void> {
 }
 
 /**
+ * La IA de la oficina lee de a una: si le llegan veinte fotos juntas, las
+ * últimas se quedan esperando hasta que vence su plazo. Por eso este
+ * navegador pide como mucho dos lecturas a la vez y el resto espera su turno
+ * acá (y se ve «Leyendo…»).
+ */
+const LECTURAS_A_LA_VEZ = 2;
+let ocupadas = 0;
+const turnos: (() => void)[] = [];
+const enCurso = new Map<string, Promise<void>>();
+
+async function tomarTurno(): Promise<void> {
+  if (ocupadas < LECTURAS_A_LA_VEZ) {
+    ocupadas++;
+    return;
+  }
+  // El turno lo pasa directo quien termina: nadie se cuela entre medio.
+  await new Promise<void>((ok) => turnos.push(ok));
+}
+
+function soltarTurno(): void {
+  const siguiente = turnos.shift();
+  if (siguiente) siguiente();
+  else ocupadas--;
+}
+
+/** Un error de lectura que pasa solo (IA saturada o lenta): vale reintentar. */
+export const esPasajero = (mensaje: string | null | undefined) => /saturada|tardó demasiado|timed out|no alcanzó el tiempo/i.test(mensaje ?? "");
+
+/**
  * Pide la lectura y espera a que termine (unos segundos por archivo). Un PDF
  * largo se lee por tandas: mientras el servidor diga «sigue», se le vuelve a
- * pedir, y «alAvanzar» avisa para mostrar el progreso.
+ * pedir, y «alAvanzar» avisa para mostrar el progreso. Si la IA está saturada,
+ * reintenta sola un par de veces. El mismo archivo no se pide dos veces.
  */
-export async function leer(archivoId: string, alAvanzar?: () => void): Promise<void> {
+export function leer(archivoId: string, alAvanzar?: () => void): Promise<void> {
+  const ya = enCurso.get(archivoId);
+  if (ya) return ya;
+  const pedido = leerEnTurno(archivoId, alAvanzar).finally(() => enCurso.delete(archivoId));
+  enCurso.set(archivoId, pedido);
+  return pedido;
+}
+
+async function leerEnTurno(archivoId: string, alAvanzar?: () => void): Promise<void> {
+  let reintentos = 0;
   for (let vuelta = 0; vuelta < 30; vuelta++) {
-    const { data, error } = await supabase().functions.invoke("leer", { body: { archivo_id: archivoId } });
-    if (error) return falloDeLectura(error);
+    await tomarTurno();
+    let respuesta;
+    try {
+      respuesta = await supabase().functions.invoke("leer", { body: { archivo_id: archivoId } });
+    } finally {
+      soltarTurno();
+    }
+    const { data, error } = respuesta;
+    if (error) {
+      const mensaje = await mensajeDeLectura(error);
+      if (esPasajero(mensaje) && reintentos < 2) {
+        reintentos++;
+        await new Promise((ok) => setTimeout(ok, 15_000 * reintentos));
+        continue;
+      }
+      throw new Error(mensaje);
+    }
     if (!(data as { sigue?: boolean } | null)?.sigue) return;
     alAvanzar?.();
   }
 }
 
-async function falloDeLectura(error: unknown): Promise<never> {
+async function mensajeDeLectura(error: unknown): Promise<string> {
   const respuesta = (error as { context?: unknown }).context;
   if (respuesta instanceof Response) {
     const cuerpo = await respuesta.json().catch(() => null);
-    throw new Error(cuerpo?.error ?? `La lectura falló (${respuesta.status}).`);
+    return cuerpo?.error ?? `La lectura falló (${respuesta.status}).`;
   }
-  throw new Error("Sin conexión con el servidor de lectura. Reintenta cuando tengas internet.");
+  return "Sin conexión con el servidor de lectura. Reintenta cuando tengas internet.";
 }
 
 /** Enlaces de una hora para ver las imágenes guardadas, en el mismo orden. */

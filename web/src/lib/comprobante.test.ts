@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estadoFila, faltan, fueraDelViaje, herencia, numeroCompleto, partirNumero, tipoCorto } from "./comprobante";
+import { estadoFila, faltan, fueraDelViaje, herencia, numeroCompleto, partirNumero, sumaQueNoCuadra, tipoCorto } from "./comprobante";
 
 describe("número de comprobante", () => {
   it("separa serie y número, conservando lo que se tecleó", () => {
@@ -104,6 +104,8 @@ describe("estado de una fila", () => {
     expect(estadoFila({ ...completa, proyecto_id: null })).toMatchObject({ texto: "Falta proyecto", porRevisar: true });
     expect(estadoFila({ ...completa, proyecto_id: null, fecha: null }).texto).toBe("Faltan 2 datos");
     expect(estadoFila(completa, undefined, true).clave).toBe("repetido");
+    const planilla = { ...completa, detalle: [{ fecha: null, motivo: "", destino: "", monto: 4 }] };
+    expect(estadoFila(planilla)).toMatchObject({ clave: "suma", detalle: "Las líneas suman 4.00", porRevisar: true });
     expect(estadoFila(completa)).toEqual({ clave: "listo", texto: "Listo", detalle: "Leído por IA", porRevisar: false });
   });
   it("nombres cortos de tipo", () => {
@@ -135,5 +137,16 @@ describe("entrega de viáticos: el viaje y su proyecto", () => {
     expect(herencia([], "memo", yo, 7).proyecto_id).toBe(7);
     expect(herencia([{ proyecto_id: 2, area_id: 3, solicitante: "Ana", descartado: false }], "memo", yo, 7).proyecto_id).toBe(2);
     expect(herencia([], "memo", yo).proyecto_id).toBeNull();
+  });
+});
+
+describe("líneas de una planilla", () => {
+  const linea = (monto: number | null) => ({ fecha: null, motivo: "", destino: "", monto });
+  it("avisa solo si las líneas no suman el total", () => {
+    expect(sumaQueNoCuadra({ total: 34, detalle: [linea(10), linea(14), linea(10)] })).toBeNull();
+    expect(sumaQueNoCuadra({ total: "34.00", detalle: [linea(10), linea(10), linea(10)] })).toBe(30);
+    expect(sumaQueNoCuadra({ total: 34, detalle: [] })).toBeNull();
+    expect(sumaQueNoCuadra({ total: 34, detalle: [linea(null)] })).toBeNull();
+    expect(sumaQueNoCuadra({ total: null, detalle: [linea(5)] })).toBeNull();
   });
 });

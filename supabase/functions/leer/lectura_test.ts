@@ -66,6 +66,7 @@ Deno.test("normaliza una factura bien leída", () => {
     concepto_id: 10,
     descripcion: "ALMUERZO",
     persona: "",
+    detalle: [],
   });
 });
 
@@ -182,4 +183,24 @@ Deno.test("no se repite un comprobante ya leído del mismo archivo", () => {
   ], cat);
   const quedan = nuevos(leidos, [{ ruc: "20523621212", serie: "F009", numero: "539005" }]);
   assertEquals(quedan.map((l) => l.numero), ["103", ""]);
+});
+
+Deno.test("una planilla trae sus líneas, limpias, y llenan el detalle vacío", () => {
+  const [l] = normalizar([{
+    tipo: "PLANILLA_MOVILIDAD",
+    numero: "003371",
+    total: 34,
+    detalle: [
+      { fecha: "2026-09-15", motivo: "ingreso sobretiempo", destino: "Ancón - Puente Piedra", monto: "10.00" },
+      { fecha: "15/09/26", motivo: "salida", destino: "Puente Piedra - Ancón", monto: 14 },
+      { fecha: "", motivo: "", destino: "", monto: null },
+      "basura",
+    ],
+  }], cat);
+  assertEquals(l.detalle, [
+    { fecha: "2026-09-15", motivo: "INGRESO SOBRETIEMPO", destino: "ANCÓN - PUENTE PIEDRA", monto: 10 },
+    { fecha: null, motivo: "SALIDA", destino: "PUENTE PIEDRA - ANCÓN", monto: 14 },
+  ]);
+  assertEquals(completar(vacia, l).detalle, l.detalle);
+  assertEquals(completar({ ...vacia, detalle: [{ monto: 1 }] }, l).detalle, undefined);
 });
