@@ -232,7 +232,7 @@ reset role; select pruebas.como('rita@inroprin.com');
 select pruebas.ok((select count(*) = 0 from valoraciones), 'cada quien ve solo sus valoraciones');
 
 reset role; select pruebas.como('jefa@inroprin.com');
-select pruebas.ok((select kpis_memos('2020-01-01', '2100-12-31') ->> 'alcance' = 'Finanzas'), 'la jefa de Finanzas ve los KPIs de su área');
+select pruebas.ok((select kpis_memos('2020-01-01', '2100-12-31') ->> 'alcance' = 'Finanzas y gestión corporativa'), 'la jefa de Finanzas ve los KPIs de su área');
 select pruebas.ok((select jsonb_array_length(k -> 'periodo') >= 1
                           and exists (select 1 from jsonb_array_elements(k -> 'periodo') x where x ->> 'pagado_en' is not null)
                      from kpis_pagos('2020-01-01', '2100-12-31') k),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { recargarContexto, useContextoMemos } from "@/lib/memos";
+import { ordenAreas, recargarContexto, useContextoMemos } from "@/lib/memos";
 import { guardarSemilla, guardarUnidad, leerConfiguracion, leerPermisosTipo, type Correlativo, type PermisoTipo, type UsuarioMemo } from "@/lib/memos-admin";
 import type { Persona } from "@/lib/sesion";
 import { PaginaAdmin } from "../../administracion";
@@ -55,7 +55,7 @@ function Contenido({ persona }: { persona: Persona }) {
   if (error) return <Aviso>{error}</Aviso>;
   if (!contexto || !config) return <p className="text-ink-3">Abriendo…</p>;
 
-  const unidades = contexto.catalogos.unidades;
+  const unidades = [...contexto.catalogos.unidades].sort(ordenAreas);
   const anio = anioLima();
 
   return (
@@ -69,7 +69,10 @@ function Contenido({ persona }: { persona: Persona }) {
 
       <Funciones contexto={contexto} hacer={hacer} />
 
-      <Tarjeta titulo="Áreas emisoras" nota={`Cada una con su serie: empresa + área + año. Semilla = último número ya emitido en ${anio}.`}>
+      <Tarjeta
+        titulo="Áreas emisoras"
+        nota={`Una por IRP, cada una con su serie: empresa + área + año. El jefe se toma del IRP si no pones otro. Semilla = último número ya emitido en ${anio}.`}
+      >
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-[13.5px]">
             <thead>

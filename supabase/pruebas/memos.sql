@@ -45,7 +45,10 @@ select id as concepto from conceptos order by id limit 1 \gset
 select pruebas.ok((select count(*) from tipos_memo where codigo <> 'RR-EVI') = 53, 'los 53 tipos de memo de la hoja de configuración');
 select pruebas.ok((select nombre = 'Entrega de viáticos (a rendir)' from tipos_memo where codigo = 'RR-EVI'), 'más la entrega de viáticos, separada del reembolso');
 select pruebas.ok((select codigo = 'INR' from empresas where id = :inroprin), 'INROPRIN tiene su código corto');
-select pruebas.ok((select count(*) from unidades where empresa_id = :inroprin) = 9, 'las 9 áreas emisoras de INROPRIN');
+select pruebas.ok((select count(*) from irps i where i.activo and not exists (
+  select 1 from unidades u where u.irp = i.codigo and u.activo)) = 0, 'cada IRP tiene su área emisora');
+select pruebas.ok((select irp = 4 from unidades where id = :finanzas), 'Finanzas es el área del IRP 04 y conserva su serie');
+select pruebas.ok((select not activo from unidades where id = :rrhh), 'un área que no es IRP queda inactiva, no se borra');
 
 reset role; select pruebas.como('emi@inroprin.com');
 update unidades set jefe_correo = 'emi@inroprin.com' where id = :finanzas;
@@ -56,7 +59,7 @@ select pruebas.falla($$insert into usuarios_memo (correo, ver_kpis) values ('emi
 
 reset role; select pruebas.como('carla@inroprin.com');
 update unidades set jefe_correo = 'jefa@inroprin.com' where id = :finanzas;
-update unidades set requiere_aprobacion = false where id = :rrhh;
+update unidades set requiere_aprobacion = false, activo = true where id = :rrhh;
 insert into usuarios_memo (correo) values ('jefa@inroprin.com'), ('emi@inroprin.com'), ('rita@inroprin.com');
 insert into usuarios_memo (correo, interarea_todas) values ('ines@inroprin.com', true);
 insert into miembros_unidad values ('emi@inroprin.com', :finanzas), ('rita@inroprin.com', :rrhh);

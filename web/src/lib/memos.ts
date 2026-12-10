@@ -28,8 +28,26 @@ export type Unidad = {
   jefe_correo: string | null;
   suplente_correo: string | null;
   activo: boolean;
+  /** El IRP al que pertenece el área (la estructura oficial), si es uno. */
+  irp: number | null;
   empresa: { nombre: string; codigo: string | null } | null;
 };
+
+/** «IRP 04 · Finanzas y gestión corporativa», o solo el nombre si no es un IRP. */
+export function nombreArea(u: Pick<Unidad, "irp" | "nombre">): string {
+  return u.irp === null ? u.nombre : `IRP ${String(u.irp).padStart(2, "0")} · ${u.nombre}`;
+}
+
+/** Primero las áreas activas, en el orden de los IRP; las demás al final. */
+export function ordenAreas(a: Unidad, b: Unidad): number {
+  return Number(b.activo) - Number(a.activo) || (a.irp ?? 999) - (b.irp ?? 999) || a.empresa_id - b.empresa_id || a.nombre.localeCompare(b.nombre);
+}
+
+/** El IRP de quien entra, según la base de trabajadores (cada quien puede leer su propia ficha). */
+export async function leerMiIrp(correo: string): Promise<number | null> {
+  const r = await supabase().from("trabajadores").select("irp").eq("correo", correo).maybeSingle();
+  return r.error ? null : ((r.data?.irp as number | null | undefined) ?? null);
+}
 
 export type TipoMemo = {
   codigo: string;

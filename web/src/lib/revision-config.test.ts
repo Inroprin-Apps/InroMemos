@@ -10,6 +10,7 @@ const area = (id: number, nombre: string, x: Partial<Unidad> = {}): Unidad => ({
   nombre,
   requiere_aprobacion: true,
   jefe_correo: "jefa@x.com",
+  irp: null,
   suplente_correo: "supl@x.com",
   activo: true,
   empresa: { nombre: "INROPRIN", codigo: "INR" },

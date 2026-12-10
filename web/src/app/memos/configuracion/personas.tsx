@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { type Contexto, type Unidad } from "@/lib/memos";
+import { nombreArea, type Contexto, type Unidad } from "@/lib/memos";
 import { agregarUsuario, guardarUsuario, ponerEnUnidad, sacarDeUnidad, type PermisoTipo, type UsuarioMemo } from "@/lib/memos-admin";
 import { revisarConfiguracion } from "@/lib/revision-config";
 import { Interruptor } from "../../administracion";
@@ -26,11 +26,12 @@ export function FilaUnidad({
   const [semilla, setSemilla] = useState(String(ultimo));
   const correo = (s: string) => s.trim().toLowerCase() || null;
   return (
-    <tr className="border-b border-line align-middle last:border-0">
+    <tr className={`border-b border-line align-middle last:border-0 ${u.activo ? "" : "opacity-60"}`}>
       <td className="py-2.5 pr-3">
-        <b className="font-semibold text-ink">{u.nombre}</b>
+        <b className="font-semibold text-ink">{nombreArea(u)}</b>
         <span className="block text-[11.5px] text-ink-3">
           {u.empresa?.nombre} · serie {u.codigo}
+          {u.activo ? "" : " · inactiva"}
         </span>
       </td>
       <td className="py-2.5 pr-3">
@@ -44,7 +45,7 @@ export function FilaUnidad({
           className={`w-52 text-[13px] ${campoSuelto}`}
           type="email"
           value={jefe}
-          placeholder="jefe@inroprin.com"
+          placeholder="Jefe del IRP"
           onChange={(e) => setJefe(e.target.value)}
           onBlur={() => correo(jefe) !== u.jefe_correo && onUnidad({ jefe_correo: correo(jefe) })}
         />
