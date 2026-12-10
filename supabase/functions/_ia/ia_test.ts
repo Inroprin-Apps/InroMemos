@@ -141,7 +141,8 @@ Deno.test("una foto se manda tal cual, sin rótulo de página", () => {
 Deno.test("la respuesta de la Mac en sus variantes", () => {
   assertEquals(respuestaDeMac({ content: '{"r":[{"a":1}]}' }), [{ a: 1 }]);
   assertEquals(respuestaDeMac({ content: '[{"a":1}]' }), [{ a: 1 }]);
-  assertEquals(respuestaDeMac({ content: '{"comprobantes":[{"a":1}]}' }), [{ a: 1 }]);
+  assertEquals(respuestaDeMac({ content: '{"comprobantes":[{"a":1}]}' }, "stop", true), [{ a: 1 }]);
+  assertEquals(respuestaDeMac({ content: '{"lineas":[{"a":1}]}' }), { lineas: [{ a: 1 }] });
   assertEquals(respuestaDeMac({ content: "", reasoning_content: '<think>x</think>{"r":2}' }), 2);
   assertEquals(respuestaDeMac({ content: '{"a":1}' }), { a: 1 });
 });

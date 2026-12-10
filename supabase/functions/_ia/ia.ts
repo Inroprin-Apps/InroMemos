@@ -78,8 +78,10 @@ async function preguntarMac(base: string, token: string, p: Pedido, plazo: numbe
   if (!r.ok) throw new Error(`la Mac respondió ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const j = await r.json();
   const eleccion = j?.choices?.[0];
-  return { datos: respuestaDeMac(eleccion?.message, eleccion?.finish_reason), modelo };
+  return { datos: respuestaDeMac(eleccion?.message, eleccion?.finish_reason, esLista(p.esquema)), modelo };
 }
+
+const esLista = (esquema: unknown) => String((esquema as { type?: unknown })?.type ?? "").toUpperCase() === "ARRAY";
 
 /**
  * Lo útil de la respuesta de la Mac. Acepta las variantes de los servidores
@@ -87,7 +89,7 @@ async function preguntarMac(base: string, token: string, p: Pedido, plazo: numbe
  * el texto en «reasoning_content» cuando el modelo deja vacío «content».
  * Si no hay nada usable, el error dice qué llegó, para poder corregirlo.
  */
-export function respuestaDeMac(mensaje: unknown, fin?: unknown): unknown {
+export function respuestaDeMac(mensaje: unknown, fin?: unknown, esperaLista = false): unknown {
   const m = (mensaje ?? {}) as { content?: unknown; reasoning_content?: unknown };
   const textos = [m.content, m.reasoning_content].map((x) => String(x ?? "")).filter((x) => x.trim());
   for (const texto of textos) {
@@ -95,9 +97,9 @@ export function respuestaDeMac(mensaje: unknown, fin?: unknown): unknown {
     if (Array.isArray(datos)) return datos;
     if (datos && typeof datos === "object") {
       if ("r" in datos) return (datos as { r: unknown }).r;
-      // {"comprobantes": [...]}: una sola clave con la lista adentro.
+      // {"comprobantes": [...]}: si se pidió una lista, la de una sola clave.
       const valores = Object.values(datos);
-      if (valores.length === 1 && Array.isArray(valores[0])) return valores[0];
+      if (esperaLista && valores.length === 1 && Array.isArray(valores[0])) return valores[0];
       // Un solo objeto sin envolver: un comprobante, o la respuesta de un memo.
       return datos;
     }
