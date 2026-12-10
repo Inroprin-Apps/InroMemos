@@ -2,7 +2,7 @@
 // JS, CSS, íconos), nunca datos: esos los guarda la propia app y las fotos
 // esperan en su cola (src/lib/cola.ts).
 const CACHE = "inromemos-v2";
-// La carpeta donde está este archivo: /InroMemos/web/ en GitHub Pages, / en Vercel.
+// La carpeta donde está este archivo: / en Vercel (o la que fije NEXT_PUBLIC_BASE_PATH).
 const BASE = new URL("./", self.location).pathname;
 const escapar = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const RECURSOS = new RegExp(`["'](${escapar(BASE)}(?:_next\\/static\\/[^"'\\\\]+|[\\w.-]+\\.(?:svg|png|webmanifest)))["']`, "g");

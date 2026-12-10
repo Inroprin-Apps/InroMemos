@@ -1,12 +1,12 @@
 # INROMEMOS · app web
 
-Next.js publicado como sitio estático en GitHub Pages, bajo `/InroMemos/web/`.
+Next.js publicado como sitio estático en Vercel: <https://inromemos.vercel.app>.
 Supabase hace de servidor: login con Google, base de datos con permisos por
 fila e imágenes. Ver `CONTEXTO.md` en la raíz del repo.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000/InroMemos/web/
+npm run dev      # http://localhost:3000/
 npm run build    # exporta a out/
 npm run lint
 npm run format   # ordena el formato (Prettier)
