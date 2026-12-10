@@ -25,7 +25,12 @@ export type Leido = {
   descripcion: string;
   /** Quien firma una planilla de movilidad o una DJ. */
   persona: string;
+  /** Las líneas de una planilla de movilidad o una DJ (vacía en los demás). */
+  detalle: Linea[];
 };
+
+/** Un viaje o gasto escrito en una planilla. */
+export type Linea = { fecha: string | null; motivo: string; destino: string; monto: number | null };
 
 /** Lo que guarda la base de una fila, en lo que a la lectura le importa. */
 export type Fila = {
@@ -40,6 +45,7 @@ export type Fila = {
   concepto_id: number | null;
   descripcion: string;
   solicitante: string;
+  detalle?: unknown[];
 };
 
 const sinTildes = (t: string) =>
@@ -104,6 +110,10 @@ ${tipos}
 ${conceptos}
 - "descripcion" dice en pocas palabras qué se compró y para qué, si se ve:
   «almuerzo para dos», «taxi al aeropuerto», «2 kg de pernos». Mayúsculas.
+  En una planilla, resume sus viajes: «3 VIAJES ANCÓN – PUENTE PIEDRA (SOBRETIEMPO)».
+- "detalle" solo en una PLANILLA DE MOVILIDAD o una DJ: una entrada por cada
+  línea escrita de la tabla, con su "fecha" (AAAA-MM-DD), "motivo", "destino"
+  (o desplazamiento) y "monto". En los demás comprobantes, lista vacía.
 
 Si un dato no aparece o no se lee con certeza, déjalo vacío. NO lo inventes:
 un campo vacío se corrige en dos segundos; uno inventado que parece correcto
@@ -130,6 +140,14 @@ export function esquema(cat: Catalogo) {
         concepto: texto,
         descripcion: texto,
         persona: texto,
+        detalle: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: { fecha: texto, motivo: texto, destino: texto, monto: { type: "NUMBER", nullable: true } },
+            required: ["fecha", "motivo", "destino", "monto"],
+          },
+        },
       },
       required: [
         "pagina",
@@ -144,6 +162,7 @@ export function esquema(cat: Catalogo) {
         "concepto",
         "descripcion",
         "persona",
+        "detalle",
       ],
     },
   };
@@ -208,10 +227,26 @@ export function normalizar(crudo: unknown, cat: Catalogo): Leido[] {
         concepto_id: conceptos.get(sinTildes(cadena(x.concepto))) ?? null,
         descripcion: cadena(x.descripcion).toUpperCase(),
         persona: cadena(x.persona).toUpperCase(),
+        detalle: lineas(x.detalle),
       } satisfies Leido;
     })
     // Una entrada sin nada que la identifique no es un comprobante.
     .filter((l) => l.total != null || l.numero || l.ruc || l.proveedor);
+}
+
+/** Las líneas de una planilla, limpias; las que no dicen nada se descartan. */
+function lineas(v: unknown): Linea[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
+    .map((x) => ({
+      fecha: fecha(x.fecha),
+      motivo: cadena(x.motivo).toUpperCase(),
+      destino: cadena(x.destino).toUpperCase(),
+      monto: importe(x.monto),
+    }))
+    .filter((l) => l.monto != null || l.motivo || l.destino)
+    .slice(0, 60);
 }
 
 /** Serie y número sin ceros a la izquierda: F009-0539005 y F009-539005 son el mismo. */
@@ -255,6 +290,7 @@ export function completar(fila: Fila, l: Leido): Partial<Fila> {
   if (vacio(fila.concepto_id) && l.concepto_id != null) c.concepto_id = l.concepto_id;
   if (vacio(fila.descripcion) && l.descripcion) c.descripcion = l.descripcion;
   if (vacio(fila.solicitante) && l.persona) c.solicitante = l.persona;
+  if (!fila.detalle?.length && l.detalle.length) c.detalle = l.detalle;
   return c;
 }
 

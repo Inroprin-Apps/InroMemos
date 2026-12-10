@@ -16,6 +16,8 @@ export function partirNumero(texto: string): { serie: string; numero: string } {
   return { serie: "", numero: t.toUpperCase() };
 }
 
+import type { LineaPlanilla } from "./tipos";
+
 export const numeroCompleto = (c: { serie: string; numero: string }) => [c.serie, c.numero].filter(Boolean).join("-");
 
 export type FilaParaRevisar = {
@@ -89,10 +91,21 @@ export function fueraDelViaje(fecha: string | null, viaje?: Viaje | null): boole
   return Boolean((viaje.viaje_desde && fecha < viaje.viaje_desde) || (viaje.viaje_hasta && fecha > viaje.viaje_hasta));
 }
 
+/**
+ * Lo que suman las líneas de una planilla, si no cuadra con su total (null si
+ * cuadra o si no hay líneas con monto): delata un monto mal leído.
+ */
+export function sumaQueNoCuadra(c: { total: number | string | null; detalle?: LineaPlanilla[] }): number | null {
+  const montos = (c.detalle ?? []).map((l) => l.monto).filter((m): m is number => m != null);
+  if (!montos.length || c.total == null || c.total === "") return null;
+  const suma = Math.round(montos.reduce((a, b) => a + b, 0) * 100) / 100;
+  return Math.abs(suma - Number(c.total)) > 0.009 ? suma : null;
+}
+
 const dia = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 export type EstadoFila = {
-  clave: "descartado" | "leyendo" | "fallido" | "observado" | "falta" | "repetido" | "fuera" | "listo";
+  clave: "descartado" | "leyendo" | "fallido" | "observado" | "falta" | "suma" | "repetido" | "fuera" | "listo";
   texto: string;
   detalle: string;
   /** Pide la atención de quien rinde antes de enviar. */
@@ -101,7 +114,7 @@ export type EstadoFila = {
 
 /** En qué está una fila, en el orden en que importa: lo que bloquea primero. */
 export function estadoFila(
-  c: FilaParaRevisar & { observacion?: string; via?: string | null },
+  c: FilaParaRevisar & { observacion?: string; via?: string | null; detalle?: LineaPlanilla[] },
   archivo?: { estado_lectura: string; error: string | null; paginas?: number | null; paginas_leidas?: number },
   repetido?: boolean,
   viaje?: Viaje | null,
@@ -120,6 +133,10 @@ export function estadoFila(
   const f = faltan(c);
   if (f.length) {
     return { clave: "falta", texto: f.length === 1 ? `Falta ${f[0]}` : `Faltan ${f.length} datos`, detalle: f.join(", "), porRevisar: true };
+  }
+  const suma = sumaQueNoCuadra(c);
+  if (suma != null) {
+    return { clave: "suma", texto: "Revisar suma", detalle: `Las líneas suman ${suma.toFixed(2)}`, porRevisar: true };
   }
   if (repetido) return { clave: "repetido", texto: "Repetido", detalle: "Ya está en otra rendición", porRevisar: true };
   // Avisa, no bloquea: un taxi al aeropuerto la víspera es un gasto del viaje.

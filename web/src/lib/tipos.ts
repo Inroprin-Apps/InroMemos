@@ -28,7 +28,11 @@ export type Comprobante = {
   descartado: boolean;
   observacion: string;
   creado_en: string;
+  /** Las líneas de una planilla de movilidad o una DJ, como las leyó la IA (no van en la hoja final). */
+  detalle?: LineaPlanilla[];
 };
+
+export type LineaPlanilla = { fecha: string | null; motivo: string; destino: string; monto: number | null };
 
 export type Rendicion = {
   id: string;

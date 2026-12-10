@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
       const { data: filas } = await db
         .from("comprobantes")
         .select(
-          "id, via, pagina, proyecto_id, area_id, fecha, tipo_comprobante_id, serie, numero, ruc, proveedor, total, moneda, concepto_id, descripcion, solicitante, creado_por",
+          "id, via, pagina, proyecto_id, area_id, fecha, tipo_comprobante_id, serie, numero, ruc, proveedor, total, moneda, concepto_id, descripcion, solicitante, detalle, creado_por",
         )
         .eq("archivo_id", archivo.id)
         .order("pagina")
@@ -226,7 +226,10 @@ Deno.serve(async (req) => {
     }
     return responder(200, { ok: true, comprobantes: leidos });
   } catch (e) {
-    const mensaje = progreso + ((e as Error).message || "Error desconocido.");
+    const bruto = (e as Error).message || "Error desconocido.";
+    // La IA no contestó a tiempo: se dice en palabras (la app reintenta sola).
+    const texto = /timed out|aborted/i.test(bruto) ? "La lectura tardó demasiado: se reintenta en un momento." : bruto;
+    const mensaje = progreso + texto;
     if (e instanceof Rechazo) return responder(e.status, { error: mensaje });
     console.error("leer", archivoId, e);
     if (archivoId) {

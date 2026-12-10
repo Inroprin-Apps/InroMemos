@@ -159,6 +159,9 @@ select pruebas.ok((
   select observacion = '' and creado_por = :'ana' from comprobantes where id = :'comp_ana'),
   'la persona no se escribe observaciones de administración');
 
+select pruebas.ok((select detalle = '[]' from comprobantes where id = :'comp_ana'), 'un comprobante nace sin líneas de detalle');
+select pruebas.falla(format($$update comprobantes set detalle = '{"x": 1}' where id = %L$$, :'comp_ana'),
+  'el detalle es una lista de líneas');
 select pruebas.falla(format($$update comprobantes set via = 'ia' where id = %L$$, :'comp_ana'),
   'cómo se leyó lo anota solo el procesador');
 select pruebas.falla(format($$update archivos set estado_lectura = 'leido' where id = %L$$, :'archivo_ana'),

@@ -1,6 +1,6 @@
 "use client";
 
-import { numeroCompleto, partirNumero, tipoCorto, type EstadoFila } from "@/lib/comprobante";
+import { numeroCompleto, partirNumero, sumaQueNoCuadra, tipoCorto, type EstadoFila } from "@/lib/comprobante";
 import { aNumero } from "@/lib/cuentas";
 import { type CambiosComprobante } from "@/lib/datos";
 import type { Catalogos, Comprobante } from "@/lib/tipos";
@@ -218,6 +218,8 @@ export function Formulario({
         </p>
       )}
 
+      {!!c.detalle?.length && <LineasPlanilla c={c} />}
+
       {e.clave === "fuera" && (
         <p className="rounded-control bg-warning-soft px-3 py-2 text-[13px] text-warning-strong">
           La fecha cae fuera del viaje. {e.detalle}. Si el gasto es del viaje (por ejemplo, el taxi de la víspera), déjalo así.
@@ -268,5 +270,32 @@ function MarcaIA({ leidos, campo }: { leidos: Set<string>; campo: string }) {
     <span title="Lo llenó la lectura automática" className="ml-1.5 rounded bg-primary-soft px-1.5 py-px text-[10px] font-bold text-primary-strong">
       IA
     </span>
+  );
+}
+
+/** Las líneas de una planilla, como las leyó la IA, y si suman su total. */
+function LineasPlanilla({ c }: { c: Comprobante }) {
+  const lineas = c.detalle ?? [];
+  const suma = lineas.reduce((a, l) => a + (l.monto ?? 0), 0);
+  const noCuadra = sumaQueNoCuadra(c) != null;
+  return (
+    <div className="rounded-control border border-line px-3 py-2 text-[13px]">
+      <p className="font-semibold text-ink">Líneas de la planilla</p>
+      <table className="mt-1 w-full">
+        <tbody>
+          {lineas.map((l, i) => (
+            <tr key={i} className="align-top text-ink-2">
+              <td className="whitespace-nowrap pr-2 tabular-nums">{l.fecha ? `${l.fecha.slice(8, 10)}/${l.fecha.slice(5, 7)}` : "—"}</td>
+              <td className="pr-2">{[l.motivo, l.destino].filter(Boolean).join(" · ")}</td>
+              <td className="whitespace-nowrap text-right tabular-nums">{l.monto == null ? "—" : l.monto.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={`mt-1 text-right font-semibold ${noCuadra ? "text-warning-strong" : "text-success-strong"}`}>
+        Suman {suma.toFixed(2)}
+        {noCuadra ? ` · el total dice ${aNumero(c.total ?? 0).toFixed(2)}: revisa la imagen` : " · cuadra con el total"}
+      </p>
+    </div>
   );
 }

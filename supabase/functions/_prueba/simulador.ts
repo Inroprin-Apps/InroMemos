@@ -442,6 +442,7 @@ export function comprobanteVacio(): Fila {
     solicitante: "",
     concepto_id: null,
     descripcion: "",
+    detalle: [],
     total: null,
     moneda: "PEN",
     via: null,

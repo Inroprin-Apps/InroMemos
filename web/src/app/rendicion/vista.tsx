@@ -23,7 +23,7 @@ import { recargarRendiciones, tituloRendicion } from "@/lib/rendiciones";
 import type { Persona } from "@/lib/sesion";
 import { leerVersiones, publicarEnDrive, type Version } from "@/lib/drive";
 import { alSubir } from "@/lib/envio";
-import { borrarArchivo, leer } from "@/lib/subida";
+import { borrarArchivo, esPasajero, leer } from "@/lib/subida";
 import { EDITABLE, type Archivo } from "@/lib/tipos";
 import { IconoBajar, IconoNube, IconoReloj } from "../iconos";
 import { ConSesion } from "../marco";
@@ -132,12 +132,14 @@ export function useRendicion(id: string, persona: Persona) {
   );
 
   // Lo que quedó subido pero sin leer (se cerró la pestaña, se cortó la señal
-  // o se capturó en otro equipo) se lee al abrir la rendición.
+  // o se capturó en otro equipo) se lee al abrir la rendición; y lo que falló
+  // porque la IA estaba saturada, se reintenta una vez.
   const editable = !!datos && datos.rendicion.responsable_id === persona.id && EDITABLE.includes(datos.rendicion.estado);
   useEffect(() => {
     if (!datos || !editable) return;
     for (const a of datos.archivos) {
-      if (a.estado_lectura === "pendiente" && !pedidos.current.has(a.id)) pedirLectura(a.id).catch(() => {});
+      const toca = a.estado_lectura === "pendiente" || (a.estado_lectura === "fallido" && esPasajero(a.error));
+      if (toca && !pedidos.current.has(a.id)) pedirLectura(a.id).catch(() => {});
     }
   }, [datos, editable, pedirLectura]);
 
