@@ -23,7 +23,8 @@ import { descargarExcel, filasDeHoja } from "@/lib/hoja-excel";
 import { recargarRendiciones, tituloRendicion } from "@/lib/rendiciones";
 import type { Persona } from "@/lib/sesion";
 import { leerVersiones, publicarEnDrive, type Version } from "@/lib/drive";
-import { alSubir } from "@/lib/envio";
+import { alSubir, procesarCola } from "@/lib/envio";
+import { esPorCrear, porCrear, reintentarPorCrear } from "@/lib/por-crear";
 import { borrarArchivo, esPasajero, leer } from "@/lib/subida";
 import { EDITABLE, type Archivo } from "@/lib/tipos";
 import { IconoBajar, IconoNube, IconoReloj } from "../iconos";
@@ -98,7 +99,8 @@ export function useRendicion(id: string, persona: Persona) {
       } catch {
         copia = null;
       }
-      if (/^Sin conexión/.test(mensaje) && (copia || datosActuales.current)) {
+      // Una abierta sin señal todavía no está en el servidor: se ve su borrador.
+      if ((/^Sin conexión/.test(mensaje) || esPorCrear(id)) && (copia || datosActuales.current)) {
         setDatos((d) => d ?? copia);
         setSinSenal(true);
       } else {
@@ -331,7 +333,7 @@ function HojaRendicion({ id, persona }: { id: string; persona: Persona }) {
           <BotonesSubida onArchivos={recibir} telefono />
         </div>
       )}
-      {sinSenal && <Aviso tono="aviso">Sin conexión: ves lo último guardado en este equipo. Puedes tomar fotos igual.</Aviso>}
+      <AvisoPorCrear id={r.id} sinSenal={sinSenal} />
       <EnCola rendicionId={r.id} errores={errores} />
 
       {r.estado === "observada" && r.observacion && (
@@ -387,4 +389,33 @@ function HojaRendicion({ id, persona }: { id: string; persona: Persona }) {
       {verHistorial && <Historial rendicionId={r.id} persona={persona} filas={comprobantes} catalogos={catalogos} onCerrar={cerrarHistorial} />}
     </div>
   );
+}
+
+/** Sin señal: lo que se ve es lo guardado, o una rendición que todavía no llega al servidor. */
+function AvisoPorCrear({ id, sinSenal }: { id: string; sinSenal: boolean }) {
+  const [, rehacer] = useState(0);
+  const espera = porCrear().find((p) => p.datos.id === id);
+  if (espera?.error) {
+    return (
+      <Aviso tono="aviso">
+        <b>No se pudo crear esta rendición:</b> {espera.error} Sus fotos siguen guardadas en este teléfono.{" "}
+        <button
+          type="button"
+          className="font-semibold underline"
+          onClick={() => {
+            reintentarPorCrear(id);
+            rehacer((n) => n + 1);
+            void procesarCola();
+          }}
+        >
+          Intentar de nuevo
+        </button>
+      </Aviso>
+    );
+  }
+  if (espera) {
+    return <Aviso tono="aviso">Creada sin señal, en este teléfono. Se guarda en el servidor apenas vuelva la señal, y después suben sus fotos.</Aviso>;
+  }
+  if (sinSenal) return <Aviso tono="aviso">Sin conexión: ves lo último guardado en este equipo. Puedes tomar fotos igual.</Aviso>;
+  return null;
 }

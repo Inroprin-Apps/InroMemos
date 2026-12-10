@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { leerRendiciones, leerVersionRendiciones, type RendicionConResumen } from "./datos";
+import { conPorCrear } from "./por-crear";
 
 /**
  * Las rendiciones visibles, compartidas entre la barra lateral, el inicio y la
@@ -51,11 +52,12 @@ export function recargarRendiciones(): Promise<void> {
         } catch {
           // lleno o bloqueado: se sigue sin copia
         }
-        avisar({ rendiciones, error: null });
+        avisar({ rendiciones: conPorCrear(rendiciones), error: null });
       },
       (e: Error) => {
-        const copia = actual.rendiciones ?? guardada();
-        if (copia && /^Sin conexión/.test(e.message)) avisar({ rendiciones: copia, error: null, sinSenal: true });
+        // Lo guardado, más lo abierto sin señal en este teléfono (por-crear.ts).
+        const copia = guardada() ?? actual.rendiciones ?? [];
+        if (/^Sin conexión/.test(e.message)) avisar({ rendiciones: conPorCrear(copia), error: null, sinSenal: true });
         else avisar({ ...actual, error: e.message });
       },
     )

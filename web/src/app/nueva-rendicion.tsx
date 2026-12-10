@@ -4,12 +4,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCatalogos } from "@/lib/catalogos";
 import { aNumero, soles } from "@/lib/cuentas";
-import { crearMemo, crearReposicion, leerMisCajas } from "@/lib/datos";
+import { conCopia } from "@/lib/copia-local";
+import { datosMemo, datosReposicion, insertarRendicion, leerMisCajas } from "@/lib/datos";
 import { periodoViaje } from "@/lib/memo-reglas";
 import { guardarMiDni, memosParaRendir, miDni, type MemoParaRendir } from "@/lib/memos";
+import { borradorDe, guardarPorCrear, type DatosNueva } from "@/lib/por-crear";
 import { EN_CURSO, recargarRendiciones, useRendiciones } from "@/lib/rendiciones";
 import type { Persona } from "@/lib/sesion";
-import type { Caja } from "@/lib/tipos";
+import { esSinConexion } from "@/lib/subida";
+import type { Caja, Entrega } from "@/lib/tipos";
 import { IconoCerrar } from "./iconos";
 import { Aviso, botonPrincipal, botonSecundario, campo } from "./piezas";
 
@@ -26,7 +29,7 @@ export function NuevaRendicion({ persona, onCerrar }: { persona: Persona; onCerr
 
   useEffect(() => {
     let vigente = true;
-    leerMisCajas(persona.id).then(
+    conCopia(`cajas.${persona.id}`, () => leerMisCajas(persona.id)).then(
       (c) => vigente && setCajas(c),
       () => {},
     );
@@ -39,10 +42,18 @@ export function NuevaRendicion({ persona, onCerrar }: { persona: Persona; onCerr
     };
   }, [persona.id, onCerrar]);
 
-  const abrir = async (id: string) => {
+  // Sin señal igual se abre: queda en el teléfono y se crea al volver la
+  // señal (por-crear.ts); las fotos que se tomen esperan en la cola.
+  const crear = async (d: DatosNueva, extra: Omit<Parameters<typeof borradorDe>[1], "responsable"> = {}) => {
+    try {
+      await insertarRendicion(d);
+    } catch (e) {
+      if (!esSinConexion(e)) throw e;
+      guardarPorCrear({ datos: d, borrador: borradorDe(d, { ...extra, responsable: { nombre: persona.nombre, correo: persona.correo } }), error: null });
+    }
     await recargarRendiciones();
     onCerrar();
-    router.push(`/rendicion/?id=${id}`);
+    router.push(`/rendicion/?id=${d.id}`);
   };
 
   // Una caja con su ciclo en curso no ofrece abrir otro: la base no lo permitiría.
@@ -78,7 +89,7 @@ export function NuevaRendicion({ persona, onCerrar }: { persona: Persona; onCerr
                 onClick={async () => {
                   setError(null);
                   try {
-                    await abrir(await crearReposicion(c, persona.id));
+                    await crear(datosReposicion(c, persona.id), { caja: { numero: c.numero } });
                   } catch (e) {
                     setError((e as Error).message);
                   }
@@ -94,7 +105,7 @@ export function NuevaRendicion({ persona, onCerrar }: { persona: Persona; onCerr
           </div>
         )}
 
-        <FormularioMemo persona={persona} empresas={(catalogos?.empresas ?? []).filter((e) => e.activo)} onCreado={abrir} conCajas={cajas.length > 0} />
+        <FormularioMemo persona={persona} empresas={(catalogos?.empresas ?? []).filter((e) => e.activo)} onCrear={crear} conCajas={cajas.length > 0} />
         {error && (
           <div className="mt-3">
             <Aviso>{error}</Aviso>
@@ -108,12 +119,12 @@ export function NuevaRendicion({ persona, onCerrar }: { persona: Persona; onCerr
 function FormularioMemo({
   persona,
   empresas,
-  onCreado,
+  onCrear,
   conCajas,
 }: {
   persona: Persona;
   empresas: { id: number; nombre: string }[];
-  onCreado: (id: string) => Promise<void>;
+  onCrear: (d: DatosNueva, extra?: { entrega?: Entrega | null; beneficiario?: string | null }) => Promise<void>;
   conCajas: boolean;
 }) {
   const [numero, setNumero] = useState("");
@@ -133,15 +144,15 @@ function FormularioMemo({
   const [paraRendir, setParaRendir] = useState<MemoParaRendir[]>([]);
   useEffect(() => {
     miDni().then(setDni, () => setDni(null));
-    memosParaRendir().then(setParaRendir, () => setParaRendir([]));
-  }, []);
+    conCopia(`memos-para-rendir.${persona.id}`, memosParaRendir).then(setParaRendir, () => setParaRendir([]));
+  }, [persona.id]);
 
   const rendirMemo = async (m: MemoParaRendir) => {
     setGuardando(true);
     setError(null);
     try {
-      await onCreado(
-        await crearMemo({
+      await onCrear(
+        datosMemo({
           numero_memo: m.numero_visible,
           monto: Number(m.monto),
           fecha_solicitud: fecha,
@@ -149,6 +160,10 @@ function FormularioMemo({
           responsable_id: persona.id,
           linea_entrega_id: m.linea_id,
         }),
+        {
+          entrega: { viaje_desde: m.viaje_desde, viaje_hasta: m.viaje_hasta, proyecto_id: null },
+          beneficiario: m.a_nombre_de_otro ? m.beneficiario || m.beneficiario_doc : null,
+        },
       );
     } catch (err) {
       setError((err as Error).message);
@@ -165,8 +180,8 @@ function FormularioMemo({
     setGuardando(true);
     setError(null);
     try {
-      await onCreado(
-        await crearMemo({
+      await onCrear(
+        datosMemo({
           numero_memo: numero.trim(),
           monto: importe,
           fecha_solicitud: fecha,

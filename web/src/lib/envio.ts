@@ -2,6 +2,9 @@
 
 import { guardar, pendientesActuales, quitar, refrescar, type Pendiente } from "./cola";
 import type { Herencia } from "./comprobante";
+import { insertarRendicion } from "./datos";
+import { crearLasPorCrear, esPorCrear } from "./por-crear";
+import { recargarRendiciones } from "./rendiciones";
 import { YA_SUBIDO, esSinConexion, leer, preparar, subirPreparado } from "./subida";
 
 /**
@@ -74,7 +77,14 @@ export function procesarCola(): Promise<void> {
   trabajando = (async () => {
     await refrescar();
     if (!navigator.onLine) return;
-    const cola = pendientesActuales().filter((p) => !p.bloqueado);
+    // Primero las rendiciones abiertas sin señal: sus fotos las necesitan.
+    const creadas = await crearLasPorCrear(insertarRendicion, esSinConexion);
+    if (creadas.length) {
+      await recargarRendiciones();
+      creadas.forEach(avisar);
+    }
+    // Las de una rendición que la base no aceptó esperan a que se resuelva.
+    const cola = pendientesActuales().filter((p) => !p.bloqueado && !esPorCrear(p.rendicionId));
     let sinSenal = false;
     const trabajador = async () => {
       for (let p = cola.shift(); p && !sinSenal; p = cola.shift()) {

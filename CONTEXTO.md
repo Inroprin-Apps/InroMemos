@@ -68,7 +68,7 @@ Teléfono / PC — web/ (Next.js estático en Vercel, https://inromemos.vercel.a
 | Datos | Supabase (Postgres + RLS) | Trazabilidad real: historial de cada cambio, quién y cuándo |
 | Publicación | Vercel, exportación estática | Sin servidor propio que mantener; Supabase hace de backend. Vista previa de cada cambio antes de unirlo (antes GitHub Pages, hoy solo redirige) |
 | Lectura | Función de Supabase con Gemini, al subir | Inmediata; la clave no sale del servidor; el teléfono no carga con la lectura. Antes se pensó en un programa en la PC: se descartó porque obligaba a esperar |
-| Sin señal | Cola en IndexedDB + service worker | Se captura en obra o en viaje; se sube y lee al volver la señal. En iPhone solo con la app abierta |
+| Sin señal | Cola en IndexedDB + service worker; rendiciones por crear (`lib/por-crear.ts`) | Se captura en obra o en viaje, e incluso se abre la rendición sin señal (el id lo elige el teléfono); al volver la señal se crea primero la rendición y después suben y se leen sus fotos. La app pide al navegador guardado persistente (`navigator.storage.persist`) para que no borre las fotos por falta de espacio. En iPhone solo sube con la app abierta |
 | Visibilidad | Cada persona ve lo suyo; administración ve todo | Pedido explícito |
 | Borrar | No existe: se **descarta** (queda en el historial) | Trazabilidad |
 | Editar | Solo en `abierta` u `observada`; enviada se bloquea | Lo hacen cumplir los triggers, no la pantalla |

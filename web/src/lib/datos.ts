@@ -1,6 +1,7 @@
 "use client";
 
-import { exigir } from "./errores-de-base";
+import { FallaDeBase, exigir } from "./errores-de-base";
+import { type DatosNueva, yaCreada } from "./por-crear";
 import { supabase } from "./supabase";
 import type { Archivo, Caja, Catalogos, Comprobante, Rendicion } from "./tipos";
 import { pedirValoracion } from "./valoracion";
@@ -83,7 +84,8 @@ export async function leerMisCajas(uid: string): Promise<Caja[]> {
   return exigir(r);
 }
 
-export async function crearMemo(datos: {
+/** Un memo de viáticos por abrir; el id se elige acá para poder abrirlo también sin señal (por-crear.ts). */
+export function datosMemo(datos: {
   numero_memo: string;
   monto: number;
   fecha_solicitud: string;
@@ -91,29 +93,20 @@ export async function crearMemo(datos: {
   responsable_id: string;
   /** La persona del memo de entrega de viáticos de la plataforma: la base toma de ahí número, monto y a nombre de quién. */
   linea_entrega_id?: string;
-}): Promise<string> {
-  const r = await supabase()
-    .from("rendiciones")
-    .insert({ tipo: "memo", ...datos })
-    .select("id")
-    .single();
-  return exigir(r).id;
+}): DatosNueva {
+  return { id: crypto.randomUUID(), tipo: "memo", ...datos };
 }
 
 /** El correlativo, el fondo y el responsable los pone la base desde la caja. */
-export async function crearReposicion(caja: Caja, uid: string): Promise<string> {
-  const r = await supabase()
-    .from("rendiciones")
-    .insert({
-      tipo: "caja",
-      caja_id: caja.id,
-      empresa_id: caja.empresa_id,
-      responsable_id: uid,
-      monto: caja.monto_fondo,
-    })
-    .select("id")
-    .single();
-  return exigir(r).id;
+export function datosReposicion(caja: Caja, uid: string): DatosNueva {
+  return { id: crypto.randomUUID(), tipo: "caja", caja_id: caja.id, empresa_id: caja.empresa_id, responsable_id: uid, monto: caja.monto_fondo ?? 0 };
+}
+
+/** Crea la rendición. Si ya existía con ese id (la respuesta de un intento anterior se perdió), ya está. */
+export async function insertarRendicion(d: DatosNueva): Promise<void> {
+  const r = await supabase().from("rendiciones").insert(d);
+  if (yaCreada(r.error)) return;
+  if (r.error) throw new FallaDeBase(r.error);
 }
 
 export type DatosRendicion = {
