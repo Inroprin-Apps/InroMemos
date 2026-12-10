@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estadoFila, faltan, fueraDelViaje, herencia, numeroCompleto, partirNumero, sumaQueNoCuadra, tipoCorto } from "./comprobante";
+import { avisosDeLaHoja, estadoFila, faltan, fueraDelViaje, herencia, numeroCompleto, partirNumero, sumaQueNoCuadra, tipoCorto } from "./comprobante";
 
 describe("número de comprobante", () => {
   it("separa serie y número, conservando lo que se tecleó", () => {
@@ -148,5 +148,41 @@ describe("líneas de una planilla", () => {
     expect(sumaQueNoCuadra({ total: 34, detalle: [] })).toBeNull();
     expect(sumaQueNoCuadra({ total: 34, detalle: [linea(null)] })).toBeNull();
     expect(sumaQueNoCuadra({ total: null, detalle: [linea(5)] })).toBeNull();
+  });
+});
+
+describe("avisosDeLaHoja", () => {
+  const fila = (id: string, fecha: string | null, numero = id, extra: object = {}) => ({
+    id,
+    fecha,
+    numero,
+    ruc: "20505377142",
+    serie: "F153",
+    descartado: false,
+    ...extra,
+  });
+
+  it("marca el mismo comprobante dos veces en la rendición (sin mirar ceros), salvo si uno está descartado", () => {
+    const a = avisosDeLaHoja([fila("a", null, "2391489"), fila("b", null, "02391489"), fila("c", null, "999")]);
+    expect([...a.repetidas].sort()).toEqual(["a", "b"]);
+    expect(avisosDeLaHoja([fila("a", null, "1"), fila("b", null, "1", { descartado: true })]).repetidas.size).toBe(0);
+    // Sin RUC (una planilla) no se compara.
+    expect(avisosDeLaHoja([fila("a", null, "1", { ruc: "" }), fila("b", null, "1", { ruc: "" })]).repetidas.size).toBe(0);
+  });
+
+  it("marca la fecha muy lejos de las demás (el año mal leído)", () => {
+    const a = avisosDeLaHoja([fila("a", "2026-09-15"), fila("b", "2026-09-26"), fila("c", "2026-10-01"), fila("d", "2024-05-26")]);
+    expect([...a.fechasLejos.keys()]).toEqual(["d"]);
+    expect(a.fechasLejos.get("d")).toBe("Las demás son de septiembre 2026");
+    // Con menos de tres fechas no hay con qué comparar.
+    expect(avisosDeLaHoja([fila("a", "2026-09-15"), fila("d", "2024-05-26")]).fechasLejos.size).toBe(0);
+  });
+
+  it("estadoFila los muestra después de lo que bloquea", () => {
+    const base = { id: "d", fecha: "2024-05-26", tipo_comprobante_id: "FACTURA", numero: "1", total: 5, proyecto_id: 1, concepto_id: 1, descartado: false };
+    const hoja = { repetidas: new Set(["x"]), fechasLejos: new Map([["d", "Las demás son de septiembre 2026"]]) };
+    expect(estadoFila(base, undefined, false, null, hoja)).toMatchObject({ clave: "fecha", texto: "Revisar fecha", porRevisar: true });
+    expect(estadoFila({ ...base, id: "x" }, undefined, false, null, hoja)).toMatchObject({ clave: "repetido", detalle: "Está dos veces en esta rendición" });
+    expect(estadoFila({ ...base, proyecto_id: null }, undefined, false, null, hoja).clave).toBe("falta");
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { estadoFila, numeroCompleto, type Viaje } from "@/lib/comprobante";
+import { avisosDeLaHoja, estadoFila, numeroCompleto, type Viaje } from "@/lib/comprobante";
 import { aNumero, soles } from "@/lib/cuentas";
 import type { CambiosComprobante } from "@/lib/datos";
 import type { Archivo, Catalogos, Comprobante } from "@/lib/tipos";
@@ -51,7 +51,8 @@ export function Hoja({
 
   const porId = useMemo(() => new Map(archivos.map((a) => [a.id, a])), [archivos]);
   const archivoDe = (c: Comprobante) => (c.archivo_id ? porId.get(c.archivo_id) : undefined);
-  const conEstado = filas.map((c) => ({ c, e: estadoFila(c, archivoDe(c), repetidos.has(c.id), viaje) }));
+  const avisos = useMemo(() => avisosDeLaHoja(filas), [filas]);
+  const conEstado = filas.map((c) => ({ c, e: estadoFila(c, archivoDe(c), repetidos.has(c.id), viaje, avisos) }));
   // Los conceptos, agrupados por categoría: se arman una vez, no por fila.
   const conceptos = useMemo(() => opcionesDeConceptos(catalogos.conceptos), [catalogos.conceptos]);
   const cuenta = {

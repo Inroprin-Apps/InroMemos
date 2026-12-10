@@ -72,6 +72,7 @@ export const TONOS_FILA: Record<EstadoFila["clave"], string> = {
   falta: "text-warning-strong",
   suma: "text-warning-strong",
   repetido: "text-warning-strong",
+  fecha: "text-warning-strong",
   fuera: "text-warning-strong",
   fallido: "text-danger-strong",
   observado: "text-danger-strong",

@@ -105,19 +105,61 @@ export function sumaQueNoCuadra(c: { total: number | string | null; detalle?: Li
 const dia = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 export type EstadoFila = {
-  clave: "descartado" | "leyendo" | "fallido" | "observado" | "falta" | "suma" | "repetido" | "fuera" | "listo";
+  clave: "descartado" | "leyendo" | "fallido" | "observado" | "falta" | "suma" | "repetido" | "fecha" | "fuera" | "listo";
   texto: string;
   detalle: string;
   /** Pide la atención de quien rinde antes de enviar. */
   porRevisar: boolean;
 };
 
+/** Lo que solo se ve mirando toda la rendición junta, no una fila sola. */
+export type AvisosDeLaHoja = {
+  /** Filas cuyo comprobante (RUC, serie y número) está más de una vez en la rendición. */
+  repetidas: Set<string>;
+  /** Filas con una fecha muy lejos de las demás, con qué decir. */
+  fechasLejos: Map<string, string>;
+};
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/** Pasado esto de la fecha del medio, una fecha probablemente se leyó mal (el año, casi siempre). */
+const DIAS_LEJOS = 90;
+
+export function avisosDeLaHoja(
+  filas: { id: string; ruc?: string; serie?: string; numero: string; fecha: string | null; descartado: boolean }[],
+): AvisosDeLaHoja {
+  const vivas = filas.filter((f) => !f.descartado);
+  const sinCeros = (t: string) =>
+    t
+      .trim()
+      .toUpperCase()
+      .replace(/^0+(?=.)/, "");
+  const porClave = new Map<string, string[]>();
+  for (const f of vivas) {
+    if (!f.ruc || !f.numero) continue;
+    const k = `${f.ruc}|${sinCeros(f.serie ?? "")}|${sinCeros(f.numero)}`;
+    porClave.set(k, [...(porClave.get(k) ?? []), f.id]);
+  }
+  const repetidas = new Set([...porClave.values()].filter((ids) => ids.length > 1).flat());
+
+  const fechasLejos = new Map<string, string>();
+  const conFecha = vivas.filter((f) => f.fecha).sort((a, b) => a.fecha!.localeCompare(b.fecha!));
+  // Con pocas fechas no hay un «lo normal» contra qué comparar.
+  if (conFecha.length >= 3) {
+    const medio = conFecha[Math.floor(conFecha.length / 2)].fecha!;
+    const t = (iso: string) => Date.parse(`${iso}T12:00:00Z`);
+    const texto = `Las demás son de ${MESES[Number(medio.slice(5, 7)) - 1]} ${medio.slice(0, 4)}`;
+    for (const f of conFecha) if (Math.abs(t(f.fecha!) - t(medio)) > DIAS_LEJOS * 86_400_000) fechasLejos.set(f.id, texto);
+  }
+  return { repetidas, fechasLejos };
+}
+
 /** En qué está una fila, en el orden en que importa: lo que bloquea primero. */
 export function estadoFila(
-  c: FilaParaRevisar & { observacion?: string; via?: string | null; detalle?: LineaPlanilla[] },
+  c: FilaParaRevisar & { id?: string; observacion?: string; via?: string | null; detalle?: LineaPlanilla[] },
   archivo?: { estado_lectura: string; error: string | null; paginas?: number | null; paginas_leidas?: number },
   repetido?: boolean,
   viaje?: Viaje | null,
+  hoja?: AvisosDeLaHoja,
 ): EstadoFila {
   if (c.descartado) return { clave: "descartado", texto: "Descartado", detalle: "", porRevisar: false };
   if (archivo && (archivo.estado_lectura === "pendiente" || archivo.estado_lectura === "procesando")) {
@@ -139,6 +181,11 @@ export function estadoFila(
     return { clave: "suma", texto: "Revisar suma", detalle: `Las líneas suman ${suma.toFixed(2)}`, porRevisar: true };
   }
   if (repetido) return { clave: "repetido", texto: "Repetido", detalle: "Ya está en otra rendición", porRevisar: true };
+  if (c.id && hoja?.repetidas.has(c.id)) {
+    return { clave: "repetido", texto: "Repetido", detalle: "Está dos veces en esta rendición", porRevisar: true };
+  }
+  const lejos = c.id ? hoja?.fechasLejos.get(c.id) : undefined;
+  if (lejos) return { clave: "fecha", texto: "Revisar fecha", detalle: lejos, porRevisar: true };
   // Avisa, no bloquea: un taxi al aeropuerto la víspera es un gasto del viaje.
   if (fueraDelViaje(c.fecha, viaje)) {
     const periodo = [viaje?.viaje_desde && `del ${dia(viaje.viaje_desde)}`, viaje?.viaje_hasta && `al ${dia(viaje.viaje_hasta)}`].filter(Boolean).join(" ");
