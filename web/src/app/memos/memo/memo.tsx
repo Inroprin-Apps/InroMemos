@@ -71,6 +71,18 @@ function Memo_({
   const [falla, setFalla] = useState<string | null>(null);
   const [revision, setRevision] = useState<Revision[] | null>(null);
   const [envio, setEnvio] = useState<ModoEnvio | null>(null);
+  const [pendientes, setPendientes] = useState<Record<string, string[]>>({});
+  const marcarPendiente = useCallback(
+    (id: string, faltas: string[]) =>
+      setPendientes((p) => {
+        if ((p[id] ?? []).join("|") === faltas.join("|")) return p;
+        const q = { ...p };
+        if (faltas.length) q[id] = faltas;
+        else delete q[id];
+        return q;
+      }),
+    [],
+  );
 
   const revisar = useCallback(() => {
     if (!editable) return;
@@ -171,6 +183,7 @@ function Memo_({
                 onCambiar={cambiarLinea}
                 onLineas={(ls) => setDatos({ ...datos, lineas: ls })}
                 onFalla={setFalla}
+                onPendiente={marcarPendiente}
               />
             )}
             <Sustentos memoId={memo.id} tipoCodigo={memo.tipo_codigo} contexto={contexto} editable onCambio={revisar} paso={conPago ? 4 : 3} />
@@ -181,7 +194,7 @@ function Memo_({
                   <AvisoCorte reglas={catalogos.parametros} />
                 </div>
               )}
-              <Enviar memo={memo} revision={revision} envio={envio} onHecho={onCambio} />
+              <Enviar memo={memo} revision={revision} envio={envio} pendientes={Object.values(pendientes).flat()} onHecho={onCambio} />
             </Tarjeta>
             <Bitacora eventos={eventos} />
           </div>

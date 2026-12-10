@@ -1,7 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { bancoCanonico, BANCOS, comprobante, revisarCci, rucValido, soloDigitos, tipoDocumento } from "@/lib/memo-reglas";
+import {
+  avisoComprobante,
+  bancoCanonico,
+  BANCOS,
+  comprobante,
+  EJEMPLO_COMPROBANTE,
+  revisarCci,
+  revisarNumeroCuenta,
+  rucValido,
+  soloDigitos,
+  tipoDocumento,
+} from "@/lib/memo-reglas";
 import { FORMAS_PAGO, fichaRuc, verificarCuenta, type CambiosLinea, type Contexto, type Contribuyente, type FormaPago, type Linea } from "@/lib/memos";
 import { campo, Etiqueta, type Tono } from "../../piezas";
 import { etiqueta } from "./comun";
@@ -28,6 +39,7 @@ export function LineaEditable({
   entrega,
   onCambiar,
   onQuitar,
+  onPendiente,
 }: {
   n: number;
   linea: Linea;
@@ -37,6 +49,8 @@ export function LineaEditable({
   entrega: boolean;
   onCambiar: (l: Linea, c: CambiosLinea) => void;
   onQuitar: (l: Linea) => void;
+  /** Lo escrito que no se pudo guardar (comprobante, cuenta o CCI mal escritos): bloquea el envío. */
+  onPendiente: (id: string, faltas: string[]) => void;
 }) {
   const [l, setL] = useState(linea);
   const [cuenta, setCuenta] = useState("");
@@ -73,6 +87,21 @@ export function LineaEditable({
   }, [linea.beneficiario_doc]);
   const doc = tipoDocumento(l.beneficiario_doc);
   const revCci = cci ? revisarCci(cci, l.banco) : null;
+  const revCuenta = cuenta.trim() ? revisarNumeroCuenta(cuenta) : null;
+  const compMal = Boolean(comp.trim()) && !comprobante(comp);
+
+  // Lo que quedó escrito pero no se guardó no puede pasar como «listo para
+  // enviar»: se avisa arriba del botón hasta que se corrija o se borre.
+  const faltas = [
+    compMal && `Línea ${n}: el comprobante «${comp.trim()}» no se entiende (${avisoComprobante(comp, l.tipo_comprobante)})`,
+    revCuenta && `Línea ${n}: ${revCuenta}`,
+    revCci && !revCci.valido && `Línea ${n}: ${revCci.aviso}`,
+  ].filter((f): f is string => Boolean(f));
+  const claveFaltas = faltas.join("|");
+  useEffect(() => {
+    onPendiente(linea.id, claveFaltas ? claveFaltas.split("|") : []);
+  }, [onPendiente, linea.id, claveFaltas]);
+  useEffect(() => () => onPendiente(linea.id, []), [onPendiente, linea.id]);
   const { catalogos } = contexto;
 
   return (
@@ -334,7 +363,7 @@ export function LineaEditable({
                   <input
                     className={campo}
                     value={comp}
-                    placeholder="F001-599"
+                    placeholder={EJEMPLO_COMPROBANTE[l.tipo_comprobante] ?? EJEMPLO_COMPROBANTE[""]}
                     onChange={(e) => setComp(e.target.value)}
                     onBlur={() => {
                       const c = comprobante(comp);
@@ -358,7 +387,7 @@ export function LineaEditable({
                   />
                 </label>
               </div>
-              {comp && !comprobante(comp) && <p className="mt-1 text-[12px] text-danger-strong">Escríbelo como serie-número: F001-599.</p>}
+              {compMal && <p className="mt-1 text-[12px] text-danger-strong">{avisoComprobante(comp, l.tipo_comprobante)}</p>}
             </>
           )}
 
@@ -392,7 +421,7 @@ export function LineaEditable({
                 placeholder={l.cuenta ? "Cambiar" : "Se guardan solo los últimos 4"}
                 onChange={(e) => setCuenta(e.target.value)}
                 onBlur={() => {
-                  if (!soloDigitos(cuenta)) return;
+                  if (!soloDigitos(cuenta) || revisarNumeroCuenta(cuenta)) return;
                   verificar({ cuenta, banco: l.banco });
                 }}
               />
@@ -414,6 +443,7 @@ export function LineaEditable({
               />
             </label>
           </div>
+          {revCuenta && <p className="mt-1 text-[12px] text-danger-strong">{revCuenta}</p>}
           {revCci && !revCci.valido && <p className="mt-1 text-[12px] text-danger-strong">{revCci.aviso}</p>}
           {revCci?.aviso && revCci.valido && <p className="mt-1 text-[12px] text-warning-strong">{revCci.aviso}</p>}
           {l.estado_cuenta !== "sin_verificar" && (

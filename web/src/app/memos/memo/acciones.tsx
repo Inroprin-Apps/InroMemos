@@ -21,12 +21,25 @@ import { Tarjeta } from "../piezas-memo";
 
 // Enviar el memo y lo que se hace después: aprobar, observar, dar el cargo, anular.
 
-export function Enviar({ memo, revision, envio, onHecho }: { memo: Memo; revision: Revision[] | null; envio: ModoEnvio | null; onHecho: () => void }) {
+export function Enviar({
+  memo,
+  revision,
+  envio,
+  pendientes = [],
+  onHecho,
+}: {
+  memo: Memo;
+  revision: Revision[] | null;
+  envio: ModoEnvio | null;
+  /** Lo escrito en el formulario que todavía no se pudo guardar. */
+  pendientes?: string[];
+  onHecho: () => void;
+}) {
   const [enviando, setEnviando] = useState(false);
   const [falla, setFalla] = useState<string | null>(null);
   const [descartar, setDescartar] = useState(false);
   const [motivo, setMotivo] = useState("");
-  const errores = (revision ?? []).filter((r) => r.nivel === "error");
+  const errores = [...pendientes.map((mensaje) => ({ nivel: "error", mensaje })), ...(revision ?? []).filter((r) => r.nivel === "error")];
   const avisos = (revision ?? []).filter((r) => r.nivel === "aviso");
 
   const enviar = async () => {

@@ -143,6 +143,12 @@ export function Destinatarios({ memo, persona, onCambiar }: { memo: Memo; person
   const [destinatario, setDestinatario] = useState(memo.destinatario_correo);
   const [copias, setCopias] = useState(memo.copias.join(", "));
   const [directorio, setDirectorio] = useState<{ correo: string; nombre: string }[]>([]);
+  const copiaRepetida =
+    Boolean(destinatario.trim()) &&
+    copias
+      .split(/[,;\s]+/)
+      .map((c) => c.trim().toLowerCase())
+      .includes(destinatario.trim().toLowerCase());
   useEffect(() => {
     leerDirectorio().then(setDirectorio, () => setDirectorio([]));
   }, []);
@@ -172,12 +178,16 @@ export function Destinatarios({ memo, persona, onCambiar }: { memo: Memo; person
               const lista = copias
                 .split(/[,;\s]+/)
                 .map((c) => c.trim().toLowerCase())
-                .filter(Boolean);
+                .filter((c) => c && c !== destinatario.trim().toLowerCase());
+              setCopias(lista.join(", "));
               if (lista.join(",") !== memo.copias.join(",")) onCambiar({ copias: lista });
             }}
           />
         </label>
       </div>
+      {copiaRepetida && (
+        <p className="mt-1 text-[12px] text-ink-3">El destinatario principal ya recibe el memo: no hace falta ponerlo en copia (se quita solo).</p>
+      )}
       <datalist id="directorio">
         {directorio
           .filter((d) => d.correo !== persona.correo)
