@@ -85,6 +85,11 @@ ${tipos}
   0001-003936. La serie es lo anterior al guion; el número, lo posterior sin
   los ceros de la izquierda. Una planilla de movilidad trae un número corrido
   sin guion: va entero en "numero" y la serie vacía.
+- En un TICKET DE PEAJE (Red Vial, Lima Expresa, Rutas de Lima…) el
+  comprobante es la FACTURA ELECTRÓNICA o «Tck Nro» que trae impresa (F552-02323949):
+  esa es la serie y el número. NO uses el número de vía, caja, cajero, terminal
+  ni lote. Una hoja escaneada puede traer varios tickets juntos: revisa la
+  hoja entera, esquina por esquina, y devuelve uno por cada ticket que veas.
 - "fecha" en formato AAAA-MM-DD; si hay emisión y vencimiento, la de emisión.
 - "ruc" son los once dígitos del EMISOR (empiezan en 10, 15, 17 o 20), no los
   del cliente.
@@ -186,6 +191,9 @@ export function normalizar(crudo: unknown, cat: Catalogo): Leido[] {
       // El código entero quedó en la serie (F332-02305650): manda lo impreso.
       const entero = serie.match(/^([A-Z0-9]{1,4})-(\d+)$/);
       if (entero) [, serie, numero] = entero;
+      // O quedó entero en el número, con la serie vacía.
+      const enNumero = !serie && numero.toUpperCase().match(/^([A-Z][A-Z0-9]{3})-(\d+)$/);
+      if (enNumero) [, serie, numero] = enNumero;
       return {
         pagina: Number.isInteger(pagina) && pagina > 0 ? pagina : 1,
         fecha: fecha(x.fecha),
