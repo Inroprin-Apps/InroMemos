@@ -77,10 +77,37 @@ async function preguntarMac(base: string, token: string, p: Pedido, plazo: numbe
   });
   if (!r.ok) throw new Error(`la Mac respondió ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const j = await r.json();
-  const texto = String(j?.choices?.[0]?.message?.content ?? "");
-  const datos = jsonDeTexto(texto) as { r?: unknown } | null;
-  if (!datos || typeof datos !== "object" || !("r" in datos)) throw new Error("la Mac no devolvió el JSON esperado");
-  return { datos: datos.r, modelo };
+  const eleccion = j?.choices?.[0];
+  return { datos: respuestaDeMac(eleccion?.message, eleccion?.finish_reason), modelo };
+}
+
+/**
+ * Lo útil de la respuesta de la Mac. Acepta las variantes de los servidores
+ * locales: el JSON envuelto en «r» (lo pedido), la respuesta sin envolver, o
+ * el texto en «reasoning_content» cuando el modelo deja vacío «content».
+ * Si no hay nada usable, el error dice qué llegó, para poder corregirlo.
+ */
+export function respuestaDeMac(mensaje: unknown, fin?: unknown): unknown {
+  const m = (mensaje ?? {}) as { content?: unknown; reasoning_content?: unknown };
+  const textos = [m.content, m.reasoning_content].map((x) => String(x ?? "")).filter((x) => x.trim());
+  for (const texto of textos) {
+    const datos = jsonDeTexto(texto);
+    if (Array.isArray(datos)) return datos;
+    if (datos && typeof datos === "object") {
+      if ("r" in datos) return (datos as { r: unknown }).r;
+      // {"comprobantes": [...]}: una sola clave con la lista adentro.
+      const valores = Object.values(datos);
+      if (valores.length === 1 && Array.isArray(valores[0])) return valores[0];
+      // Un solo objeto sin envolver: un comprobante, o la respuesta de un memo.
+      return datos;
+    }
+  }
+  const muestra = (textos[0] ?? "").replace(/\s+/g, " ").slice(0, 300);
+  throw new Error(
+    `la Mac no devolvió el JSON esperado (fin: ${String(fin ?? "?")}; ${
+      muestra ? `empieza: «${muestra}»` : "respuesta vacía"
+    })`,
+  );
 }
 
 /**
@@ -162,13 +189,16 @@ async function preguntarGemini(clave: string, p: Pedido, plazo: number): Promise
       signal: AbortSignal.timeout(plazo),
     });
     if (r.ok) return { datos: textoDeGemini(await r.json()), modelo };
-    if ((r.status === 429 || r.status >= 500) && intento < 2) {
-      await new Promise((ok) => setTimeout(ok, 4000));
+    // Gemini saturado (429/503) suele pasar en segundos: se reintenta con más espera.
+    if ((r.status === 429 || r.status >= 500) && intento < 3) {
+      await new Promise((ok) => setTimeout(ok, intento * 5000));
       continue;
     }
     const detalle = (await r.text()).slice(0, 300);
     if (r.status === 400 && /API key/i.test(detalle)) throw new Error("La clave de lectura del servidor no es válida.");
-    if (r.status === 429) throw new Error("La lectura está saturada en este momento. Reintenta en un minuto.");
+    if (r.status === 429 || r.status === 503) {
+      throw new Error("La lectura está saturada en este momento. Reintenta en un minuto.");
+    }
     throw new Error(`La IA respondió ${r.status}: ${detalle}`);
   }
 }

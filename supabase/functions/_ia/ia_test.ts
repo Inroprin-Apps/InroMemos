@@ -1,5 +1,5 @@
-import { assertEquals } from "jsr:@std/assert@1";
-import { aJsonSchema, jsonDeTexto, partesParaMac, preguntarIA } from "./ia.ts";
+import { assertEquals, assertThrows } from "jsr:@std/assert@1";
+import { aJsonSchema, jsonDeTexto, partesParaMac, preguntarIA, respuestaDeMac } from "./ia.ts";
 
 Deno.test("esquema estilo Gemini → JSON Schema", () => {
   assertEquals(
@@ -136,4 +136,21 @@ Deno.test("una foto se manda tal cual, sin rótulo de página", () => {
   const partes = partesParaMac({ archivo: jpg() }) as { type: string }[];
   assertEquals(partes.map((p) => p.type), ["image_url"]);
   assertEquals(partesParaMac({}), []);
+});
+
+Deno.test("la respuesta de la Mac en sus variantes", () => {
+  assertEquals(respuestaDeMac({ content: '{"r":[{"a":1}]}' }), [{ a: 1 }]);
+  assertEquals(respuestaDeMac({ content: '[{"a":1}]' }), [{ a: 1 }]);
+  assertEquals(respuestaDeMac({ content: '{"comprobantes":[{"a":1}]}' }), [{ a: 1 }]);
+  assertEquals(respuestaDeMac({ content: "", reasoning_content: '<think>x</think>{"r":2}' }), 2);
+  assertEquals(respuestaDeMac({ content: '{"a":1}' }), { a: 1 });
+});
+
+Deno.test("si la Mac no manda JSON, el error dice qué llegó", () => {
+  assertThrows(
+    () => respuestaDeMac({ content: "Lo siento, no puedo" }, "stop"),
+    Error,
+    "empieza: «Lo siento, no puedo»",
+  );
+  assertThrows(() => respuestaDeMac({ content: "" }, "length"), Error, "fin: length; respuesta vacía");
 });

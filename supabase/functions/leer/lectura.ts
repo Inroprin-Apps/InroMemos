@@ -163,7 +163,8 @@ const sinCeros = (t: string) => t.replace(/^0+(?=.)/, "");
 
 /** De la respuesta cruda de la IA a filas que la base acepta sin rechazar. */
 export function normalizar(crudo: unknown, cat: Catalogo): Leido[] {
-  const lista = Array.isArray(crudo) ? crudo : [];
+  // Un solo comprobante puede llegar sin la lista alrededor.
+  const lista = Array.isArray(crudo) ? crudo : crudo && typeof crudo === "object" ? [crudo] : [];
   const tipos = new Set(cat.tipos.map((t) => t.id));
   const conceptos = new Map(cat.conceptos.map((c) => [sinTildes(c.nombre), c.id]));
 
