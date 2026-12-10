@@ -197,11 +197,8 @@ Deno.serve(async (req) => {
       await guardar(normalizar(datos, cat), modelo);
     }
 
-    const { count: leidos } = await db
-      .from("comprobantes")
-      .select("id", { count: "exact", head: true })
-      .eq("archivo_id", archivo.id)
-      .eq("via", "ia");
+    const { data: conIa } = await db.from("comprobantes").select("id").eq("archivo_id", archivo.id).eq("via", "ia");
+    const leidos = conIa?.length ?? 0;
     await db
       .from("archivos")
       .update({
@@ -215,7 +212,7 @@ Deno.serve(async (req) => {
     if (rutasPaginas.length) {
       await db.storage.from("comprobantes").remove(rutasPaginas).catch((e) => console.error("borrar páginas", e));
     }
-    return responder(200, { ok: true, comprobantes: leidos ?? 0 });
+    return responder(200, { ok: true, comprobantes: leidos });
   } catch (e) {
     const mensaje = progreso + ((e as Error).message || "Error desconocido.");
     if (e instanceof Rechazo) return responder(e.status, { error: mensaje });
