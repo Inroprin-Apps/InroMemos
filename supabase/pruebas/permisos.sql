@@ -132,6 +132,19 @@ select pruebas.falla(format($$
   :'memo_ana', :'memo_ana' || '/b.jpg', repeat('a', 64)),
   'la misma foto dos veces en la misma rendición no entra');
 
+insert into archivos (rendicion_id, client_id, ruta, huella, tipo_mime, tamano, paginas)
+values (:'memo_ana', gen_random_uuid(), :'memo_ana' || '/p.pdf', repeat('d', 64), 'application/pdf', 9000, 3)
+returning id as pdf_ana \gset
+select pruebas.ok((select paginas = 3 from archivos where id = :'pdf_ana'), 'un PDF anota cuántas páginas subió en imagen');
+reset role; select pruebas.como_sistema();
+update archivos set estado_lectura = 'leido' where id = :'pdf_ana';
+reset role; select pruebas.como('ana@inroprin.com');
+select pruebas.falla(format($$
+  insert into archivos (rendicion_id, client_id, ruta, huella, tipo_mime, tamano, paginas)
+  values (%L, gen_random_uuid(), %L, %L, 'image/jpeg', 1000, 2)$$,
+  :'memo_ana', :'memo_ana' || '/f.jpg', repeat('e', 64)),
+  'una foto no tiene páginas');
+
 insert into comprobantes (rendicion_id, archivo_id, client_id, total, observacion)
 values (:'memo_ana', :'archivo_ana', gen_random_uuid(), 25.50, 'aprobado')
 returning id as comp_ana \gset

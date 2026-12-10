@@ -62,6 +62,8 @@ Reglas:
 - Un objeto por comprobante. Es común escanear dos o tres boletas juntas en la
   misma hoja, y un PDF puede traer un comprobante por página: en "pagina" va la
   página del PDF donde está (1 si es una imagen).
+  Si un mismo comprobante ocupa dos páginas (una factura larga), es UN solo
+  objeto con la página donde empieza.
 - El criterio para separar es el NÚMERO DE COMPROBANTE. Los productos de una
   boleta NO son comprobantes: una boleta con cuatro platos es UN objeto cuyo
   total es el de la boleta. En la duda, devuelve menos objetos: uno de más
@@ -225,3 +227,13 @@ export function completar(fila: Fila, l: Leido): Partial<Fila> {
 }
 
 export { textoDeGemini } from "../_ia/ia.ts";
+
+/**
+ * Dónde guarda el navegador las páginas de un PDF en imagen: junto al PDF,
+ * «<rendición>/<id>.p1.jpg», «….p2.jpg»… La web usa la misma regla.
+ */
+export function rutasDePaginas(rutaPdf: string, cuantas: number | null): string[] {
+  if (!cuantas || cuantas < 1 || !/\.pdf$/i.test(rutaPdf)) return [];
+  const base = rutaPdf.replace(/\.pdf$/i, "");
+  return Array.from({ length: Math.min(cuantas, 8) }, (_, i) => `${base}.p${i + 1}.jpg`);
+}
