@@ -166,6 +166,11 @@ Deno.test("las páginas de un PDF van junto a él", () => {
 Deno.test("el código entero en la serie se separa en serie y número", () => {
   const [l] = normalizar([{ serie: "F332-02305650", numero: "74815980", ruc: "20505377142", total: 10.5 }], cat);
   assertEquals([l.serie, l.numero], ["F332", "2305650"]);
+  const [m] = normalizar([{ serie: "", numero: "f353-01095562", ruc: "20505377142", total: 10.5 }], cat);
+  assertEquals([m.serie, m.numero], ["F353", "1095562"]);
+  // Una planilla sin serie conserva su número tal cual.
+  const [n] = normalizar([{ serie: "", numero: "003371", total: 34 }], cat);
+  assertEquals([n.serie, n.numero], ["", "003371"]);
 });
 
 Deno.test("no se repite un comprobante ya leído del mismo archivo", () => {
