@@ -1,5 +1,14 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert@1.0.14";
-import { armarPrompt, type Catalogo, completar, esquema, type Fila, normalizar, textoDeGemini } from "./lectura.ts";
+import {
+  armarPrompt,
+  type Catalogo,
+  completar,
+  esquema,
+  type Fila,
+  normalizar,
+  rutasDePaginas,
+  textoDeGemini,
+} from "./lectura.ts";
 
 const cat: Catalogo = {
   tipos: [
@@ -144,4 +153,11 @@ Deno.test("lee el JSON de la respuesta de Gemini o explica por qué no", () => {
   assertEquals(textoDeGemini({ candidates: [{ content: { parts: [{ text: '[{"a":1}]' }] } }] }), [{ a: 1 }]);
   assertThrows(() => textoDeGemini({ candidates: [{ finishReason: "SAFETY" }] }), Error, "SAFETY");
   assertThrows(() => textoDeGemini({ candidates: [{ content: { parts: [{ text: "hola" }] } }] }), Error, "JSON");
+});
+
+Deno.test("las páginas de un PDF van junto a él", () => {
+  assertEquals(rutasDePaginas("r1/abc.pdf", 2), ["r1/abc.p1.jpg", "r1/abc.p2.jpg"]);
+  assertEquals(rutasDePaginas("r1/abc.pdf", null), []);
+  assertEquals(rutasDePaginas("r1/abc.jpg", 2), []);
+  assertEquals(rutasDePaginas("r1/abc.pdf", 20).length, 8);
 });

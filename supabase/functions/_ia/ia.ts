@@ -6,8 +6,10 @@
 // 2. Respaldo: Gemini. Secretos: GEMINI_API_KEY y, opcional, GEMINI_MODELO.
 //
 // Si la Mac no está configurada, no responde, tarda o devuelve algo que no es
-// JSON, se pregunta a Gemini. Los PDF van directo a Gemini: la API de la Mac
-// solo recibe imágenes.
+// JSON, se pregunta a Gemini. La API de la Mac solo recibe imágenes: un PDF
+// le llega como las imágenes de sus páginas (las arma el navegador al subirlo,
+// en «paginas»); sin ellas, el PDF va directo a Gemini. Gemini siempre recibe
+// el archivo original.
 
 import { encodeBase64 } from "jsr:@std/encoding@1.0.10/base64";
 
@@ -17,6 +19,8 @@ export type Pedido = {
   esquema: unknown;
   temperatura: number;
   archivo?: { mime: string; datos: ArrayBuffer };
+  /** Las páginas de un PDF como imágenes, en orden (la 1 primero). Solo para la Mac. */
+  paginas?: { mime: string; datos: ArrayBuffer }[];
 };
 export type Respuesta = { datos: unknown; modelo: string };
 
@@ -28,7 +32,8 @@ export async function preguntarIA(p: Pedido, plazos = { mac: 100_000, gemini: 90
   const url = Deno.env.get("MAC_IA_URL");
   const token = Deno.env.get("MAC_IA_TOKEN");
   const clave = Deno.env.get("GEMINI_API_KEY");
-  const macSirve = !!url && !!token && (!p.archivo || IMAGENES_MAC.includes(p.archivo.mime));
+  const conPaginas = !!p.paginas?.length && p.paginas.every((x) => IMAGENES_MAC.includes(x.mime));
+  const macSirve = !!url && !!token && (!p.archivo || IMAGENES_MAC.includes(p.archivo.mime) || conPaginas);
   let fallo: Error | null = null;
   if (macSirve) {
     try {
@@ -56,12 +61,7 @@ async function preguntarMac(base: string, token: string, p: Pedido, plazo: numbe
       JSON.stringify(schema)
     }`,
   }];
-  if (p.archivo) {
-    contenido.push({
-      type: "image_url",
-      image_url: { url: `data:${p.archivo.mime};base64,${encodeBase64(p.archivo.datos)}` },
-    });
-  }
+  for (const parte of partesParaMac(p)) contenido.push(parte);
   const r = await fetch(`${base.replace(/\/+$/, "")}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -72,7 +72,8 @@ async function preguntarMac(base: string, token: string, p: Pedido, plazo: numbe
       max_tokens: 8192,
       response_format: { type: "json_schema", json_schema: { name: "respuesta", strict: true, schema } },
     }),
-    signal: AbortSignal.timeout(plazo),
+    // Cada página más le toma su tiempo a la Mac.
+    signal: AbortSignal.timeout(Math.min(plazo + 15_000 * Math.max(0, (p.paginas?.length ?? 1) - 1), 160_000)),
   });
   if (!r.ok) throw new Error(`la Mac respondió ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const j = await r.json();
@@ -80,6 +81,24 @@ async function preguntarMac(base: string, token: string, p: Pedido, plazo: numbe
   const datos = jsonDeTexto(texto) as { r?: unknown } | null;
   if (!datos || typeof datos !== "object" || !("r" in datos)) throw new Error("la Mac no devolvió el JSON esperado");
   return { datos: datos.r, modelo };
+}
+
+/**
+ * Lo que ve la Mac: la imagen subida, o las páginas del PDF cada una con su
+ * número delante (así sabe qué poner en «pagina»).
+ */
+export function partesParaMac(p: Pick<Pedido, "archivo" | "paginas">): unknown[] {
+  const imagen = (x: { mime: string; datos: ArrayBuffer }) => ({
+    type: "image_url",
+    image_url: { url: `data:${x.mime};base64,${encodeBase64(x.datos)}` },
+  });
+  if (p.paginas?.length && (!p.archivo || !IMAGENES_MAC.includes(p.archivo.mime))) {
+    return p.paginas.flatMap((x, i) => [
+      { type: "text", text: `Página ${i + 1} de ${p.paginas!.length} del PDF:` },
+      imagen(x),
+    ]);
+  }
+  return p.archivo ? [imagen(p.archivo)] : [];
 }
 
 /** Saca el JSON de una respuesta que puede traer razonamiento (<think>) o ```json. */

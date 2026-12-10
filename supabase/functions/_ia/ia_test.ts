@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { aJsonSchema, jsonDeTexto, preguntarIA } from "./ia.ts";
+import { aJsonSchema, jsonDeTexto, partesParaMac, preguntarIA } from "./ia.ts";
 
 Deno.test("esquema estilo Gemini → JSON Schema", () => {
   assertEquals(
@@ -81,3 +81,59 @@ Deno.test(
     },
   ),
 );
+
+const jpg = () => ({ mime: "image/jpeg", datos: new Uint8Array([1, 2, 3]).buffer });
+const pdf = { mime: "application/pdf", datos: new ArrayBuffer(4) };
+
+Deno.test("un PDF con sus páginas en imagen lo lee la Mac, cada página con su número", async () => {
+  const original = globalThis.fetch;
+  let cuerpo: { messages: { content: { type: string; text?: string }[] }[] } | null = null;
+  globalThis.fetch = ((u: string | URL | Request, init?: RequestInit) => {
+    if (String(u).includes("mac.test")) {
+      cuerpo = JSON.parse(String(init?.body));
+      return Promise.resolve(
+        new Response(JSON.stringify({ choices: [{ message: { content: '{"r":{"x":"mac"}}' } }] })),
+      );
+    }
+    throw new Error("no debía llamar a Gemini");
+  }) as typeof fetch;
+  Deno.env.set("MAC_IA_URL", "https://mac.test/v1");
+  Deno.env.set("MAC_IA_TOKEN", "x");
+  try {
+    const r = await preguntarIA({ ...pedido, archivo: pdf, paginas: [jpg(), jpg()] });
+    assertEquals(r.datos, { x: "mac" });
+    const partes = cuerpo!.messages[0].content;
+    assertEquals(partes.map((p) => p.type), ["text", "text", "image_url", "text", "image_url"]);
+    assertEquals(partes[1].text, "Página 1 de 2 del PDF:");
+    assertEquals(partes[3].text, "Página 2 de 2 del PDF:");
+  } finally {
+    globalThis.fetch = original;
+    for (const k of ["MAC_IA_URL", "MAC_IA_TOKEN"]) Deno.env.delete(k);
+  }
+});
+
+Deno.test("si la Mac falla con las páginas, Gemini recibe el PDF original", async () => {
+  const original = globalThis.fetch;
+  let mime = "";
+  globalThis.fetch = ((u: string | URL | Request, init?: RequestInit) => {
+    if (String(u).includes("mac.test")) return Promise.resolve(new Response("caída", { status: 503 }));
+    mime = JSON.parse(String(init?.body)).contents[0].parts[1].inline_data.mime_type;
+    return Promise.resolve(gemini('{"x":"gemini"}'));
+  }) as typeof fetch;
+  Deno.env.set("MAC_IA_URL", "https://mac.test/v1");
+  Deno.env.set("MAC_IA_TOKEN", "x");
+  Deno.env.set("GEMINI_API_KEY", "g");
+  try {
+    assertEquals((await preguntarIA({ ...pedido, archivo: pdf, paginas: [jpg()] })).datos, { x: "gemini" });
+    assertEquals(mime, "application/pdf");
+  } finally {
+    globalThis.fetch = original;
+    for (const k of ["MAC_IA_URL", "MAC_IA_TOKEN", "GEMINI_API_KEY"]) Deno.env.delete(k);
+  }
+});
+
+Deno.test("una foto se manda tal cual, sin rótulo de página", () => {
+  const partes = partesParaMac({ archivo: jpg() }) as { type: string }[];
+  assertEquals(partes.map((p) => p.type), ["image_url"]);
+  assertEquals(partesParaMac({}), []);
+});

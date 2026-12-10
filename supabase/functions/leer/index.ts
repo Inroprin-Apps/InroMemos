@@ -10,7 +10,7 @@
 // _ia/ia.ts. SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los pone Supabase.
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
-import { armarPrompt, type Catalogo, completar, esquema, type Fila, normalizar } from "./lectura.ts";
+import { armarPrompt, type Catalogo, completar, esquema, type Fila, normalizar, rutasDePaginas } from "./lectura.ts";
 import { preguntarIA } from "../_ia/ia.ts";
 
 /** Pasado esto, una lectura «procesando» se da por muerta y se puede retomar. */
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
     archivoId = String((await req.json()).archivo_id ?? "");
     const { data: archivo } = await db
       .from("archivos")
-      .select("id, rendicion_id, ruta, tipo_mime, estado_lectura, procesando_desde, intentos")
+      .select("id, rendicion_id, ruta, tipo_mime, paginas, estado_lectura, procesando_desde, intentos")
       .eq("id", archivoId)
       .maybeSingle();
     if (!archivo) throw new Rechazo(404, "No existe ese archivo.");
@@ -87,11 +87,21 @@ Deno.serve(async (req) => {
     if (descarga.error || !descarga.data) throw new Error("No se encontró la imagen guardada.");
     const cat: Catalogo = { tipos: tipos ?? [], conceptos: conceptos ?? [] };
 
+    // Un PDF trae sus páginas en imagen (las armó el navegador al subirlo):
+    // con ellas lo puede leer la IA de la oficina. Si falta alguna, no se usan
+    // y el PDF va entero a Gemini.
+    const rutasPaginas = archivo.tipo_mime === "application/pdf" ? rutasDePaginas(archivo.ruta!, archivo.paginas) : [];
+    const bajadas = await Promise.all(rutasPaginas.map((r) => db.storage.from("comprobantes").download(r)));
+    const paginas = bajadas.every((b) => b.data && !b.error)
+      ? await Promise.all(bajadas.map(async (b) => ({ mime: "image/jpeg", datos: await b.data!.arrayBuffer() })))
+      : [];
+
     const { datos: crudo, modelo } = await preguntarIA({
       prompt: armarPrompt(cat, rendicion!.tipo),
       esquema: esquema(cat),
       temperatura: 0,
       archivo: { mime: archivo.tipo_mime, datos: await descarga.data.arrayBuffer() },
+      paginas,
     });
     const leidos = normalizar(crudo, cat);
 
@@ -144,6 +154,10 @@ Deno.serve(async (req) => {
         error: leidos.length ? null : "No se reconoció ningún comprobante en la imagen.",
       })
       .eq("id", archivo.id);
+    // Las páginas en imagen solo servían para leer: el original es el PDF.
+    if (rutasPaginas.length) {
+      await db.storage.from("comprobantes").remove(rutasPaginas).catch((e) => console.error("borrar páginas", e));
+    }
     return responder(200, { ok: true, comprobantes: leidos.length });
   } catch (e) {
     const mensaje = (e as Error).message || "Error desconocido.";

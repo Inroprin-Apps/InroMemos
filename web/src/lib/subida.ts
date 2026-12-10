@@ -2,6 +2,7 @@
 
 import type { Herencia } from "./comprobante";
 import { FallaDeBase } from "./errores-de-base";
+import { paginasDePdf, rutasDePaginas } from "./paginas-pdf";
 import { supabase } from "./supabase";
 
 /**
@@ -83,10 +84,11 @@ export async function subirPreparado(rendicionId: string, { blob, mime, ext }: P
   const ruta = `${rendicionId}/${clientId}.${ext}`;
   const { error: errorSubida } = await db.storage.from("comprobantes").upload(ruta, blob, { contentType: mime });
   if (errorSubida) throw new Error(mensajeDeStorage(errorSubida));
+  const paginas = mime === "application/pdf" ? await subirPaginas(blob, ruta) : null;
 
   const archivo = await db
     .from("archivos")
-    .insert({ rendicion_id: rendicionId, client_id: clientId, ruta, huella: firma, tipo_mime: mime, tamano: blob.size })
+    .insert({ rendicion_id: rendicionId, client_id: clientId, ruta, huella: firma, tipo_mime: mime, tamano: blob.size, paginas })
     .select("id")
     .single();
   if (archivo.error) throw new FallaDeBase(archivo.error);
@@ -94,6 +96,19 @@ export async function subirPreparado(rendicionId: string, { blob, mime, ext }: P
   const fila = await db.from("comprobantes").insert({ rendicion_id: rendicionId, archivo_id: archivo.data.id, client_id: crypto.randomUUID(), ...base });
   if (fila.error) throw new FallaDeBase(fila.error);
   return archivo.data.id;
+}
+
+/**
+ * Las páginas del PDF en imagen, junto a él, para que lo lea la IA de la
+ * oficina. Devuelve cuántas subió, o null si no se pudo (entonces el PDF se
+ * lee entero con Gemini: nunca impide la subida).
+ */
+async function subirPaginas(pdf: Blob, ruta: string): Promise<number | null> {
+  const imagenes = await paginasDePdf(pdf);
+  if (!imagenes?.length) return null;
+  const rutas = rutasDePaginas(ruta, imagenes.length);
+  const subidas = await Promise.all(imagenes.map((img, i) => supabase().storage.from("comprobantes").upload(rutas[i], img, { contentType: "image/jpeg" })));
+  return subidas.every((x) => !x.error) ? imagenes.length : null;
 }
 
 /** El error es la falta de señal (vale reintentar), no un problema del archivo. */
