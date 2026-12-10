@@ -26,6 +26,7 @@ export function Hoja({
   onGuardar,
   onGuardarVarios,
   onReleer,
+  onBorrar,
 }: {
   rendicionId: string;
   filas: Comprobante[];
@@ -41,6 +42,7 @@ export function Hoja({
   onGuardar: (id: string, cambios: CambiosComprobante) => void;
   onGuardarVarios: (ids: string[], cambios: CambiosComprobante) => Promise<void>;
   onReleer: (archivoId: string) => void;
+  onBorrar: (archivoId: string) => void;
 }) {
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [busqueda, setBusqueda] = useState("");
@@ -200,6 +202,7 @@ export function Hoja({
                     onElegir={() => alternar(c.id)}
                     onGuardar={onGuardar}
                     onReleer={onReleer}
+                    onBorrar={onBorrar}
                   />
                 ))}
               </tbody>
@@ -236,6 +239,7 @@ export function Hoja({
                 intento={intento}
                 onGuardar={onGuardar}
                 onReleer={onReleer}
+                onBorrar={onBorrar}
               />
             ))}
           </ul>
