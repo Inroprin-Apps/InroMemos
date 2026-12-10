@@ -42,6 +42,7 @@ un puente temporal: es *el* sistema.
   retiró la anterior. `/inroscan/` redirige a `/InroMemos/web/`.
 - **28-oct-2026:** el repositorio pasó a `Inroprin-Apps/InroScan` (antes `tsdonoso-beep/inroscan`, donde queda el historial previo).
 - **9-nov-2026:** la app pasó a llamarse **INROMEMOS**: repositorio `Inroprin-Apps/InroMemos`, publicada en <https://inroprin-apps.github.io/InroMemos/web/>.
+- **10-dic-2026:** la dirección oficial pasa a ser **<https://inromemos.vercel.app>**; GitHub Pages queda solo como redirección. Se retira `procesador/` (Python, sin uso desde que la lectura la hace la función `leer`).
 - **7-nov-2026:** entra la **Plataforma de Memorandums** (diseñada por Finanzas
   en Apps Script, nunca desplegada) construida sobre la misma base; la app toma
   el sistema visual de **INROCONTA** y lee de él padrón, SSCO y SIRE. Ver
@@ -52,7 +53,7 @@ un puente temporal: es *el* sistema.
 ## 2. Cómo está armado
 
 ```
-Teléfono / PC — web/ (Next.js estático en GitHub Pages, /InroMemos/web/)
+Teléfono / PC — web/ (Next.js estático en Vercel, https://inromemos.vercel.app)
   ├─ cola en IndexedDB: lo capturado espera ahí si no hay señal
   ├─ service worker: la app abre sin señal; copia local de lo último visto
   └─ Supabase
@@ -65,7 +66,7 @@ Teléfono / PC — web/ (Next.js estático en GitHub Pages, /InroMemos/web/)
 | Tema | Decisión | Por qué |
 |---|---|---|
 | Datos | Supabase (Postgres + RLS) | Trazabilidad real: historial de cada cambio, quién y cuándo |
-| Publicación | GitHub Pages, exportación estática | Sin servidor propio que mantener; Supabase hace de backend |
+| Publicación | Vercel, exportación estática | Sin servidor propio que mantener; Supabase hace de backend. Vista previa de cada cambio antes de unirlo (antes GitHub Pages, hoy solo redirige) |
 | Lectura | Función de Supabase con Gemini, al subir | Inmediata; la clave no sale del servidor; el teléfono no carga con la lectura. Antes se pensó en un programa en la PC: se descartó porque obligaba a esperar |
 | Sin señal | Cola en IndexedDB + service worker | Se captura en obra o en viaje; se sube y lee al volver la señal. En iPhone solo con la app abierta |
 | Visibilidad | Cada persona ve lo suyo; administración ve todo | Pedido explícito |
@@ -104,8 +105,7 @@ subida y cola sin señal (`subida.ts`, `cola.ts`, `envio.ts`), Excel
 verificaciones contra un Postgres que imita a Supabase) y la función `leer`
 (con sus pruebas en Deno).
 
-**`procesador/`**: reglas de lectura en Python (portadas de la primera app);
-base para la generación de la hoja en Drive si se hace desde una PC.
+**`sitio/`**: lo único que sigue en GitHub Pages, una redirección a Vercel.
 
 ---
 

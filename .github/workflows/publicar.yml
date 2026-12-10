@@ -1,12 +1,13 @@
 name: Publicar
 
-# Publica INROMEMOS en GitHub Pages bajo /InroMemos/web/. La raíz solo
-# redirige ahí: la app anterior se retiró el 26-oct-2026.
-# Requiere que en Settings › Pages la fuente sea «GitHub Actions», y que el
-# entorno github-pages permita desplegar desde estas ramas.
+# INROMEMOS se publica en Vercel (https://inromemos.vercel.app), que arma cada
+# push a main por su cuenta. GitHub Pages queda solo con la redirección de
+# sitio/: lleva las direcciones viejas (/InroMemos/web/…) a la misma página en
+# Vercel y retira el trabajador de la app vieja en los teléfonos.
 on:
   push:
     branches: [main]
+    paths: [sitio/**, .github/workflows/publicar.yml]
   workflow_dispatch:
 
 permissions:
@@ -19,42 +20,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  ci:
-    # Las pruebas no necesitan los permisos de Pages.
-    permissions:
-      contents: read
-    uses: ./.github/workflows/ci.yml
-
-  armar:
-    needs: ci
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci && npm run build
-        working-directory: web
-      # Solo lo que se sirve: ni migraciones, ni el procesador, ni documentos.
-      - name: Armar el sitio
-        run: |
-          mkdir _sitio
-          cp sitio/index.html sitio/404.html _sitio/
-          cp -r web/out _sitio/web
-          touch _sitio/.nojekyll
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _sitio
-
   publicar:
-    needs: armar
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - run: touch sitio/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
       - id: despliegue
         uses: actions/deploy-pages@v4

@@ -4,10 +4,9 @@
  */
 
 /**
- * «F001-6384» → serie F001, número 6384. Igual que partir_numero() del
- * procesador, salvo que acá los ceros a la izquierda se conservan: es lo que la
- * persona tecleó, y para encontrar repetidos ya normaliza la base (columna
- * comprobantes.clave). Las planillas vienen sin guion (010010): sin serie.
+ * «F001-6384» → serie F001, número 6384. Los ceros a la izquierda se
+ * conservan: es lo que la persona tecleó, y para encontrar repetidos ya
+ * normaliza la base (columna comprobantes.clave). Las planillas vienen sin guion (010010): sin serie.
  */
 export function partirNumero(texto: string): { serie: string; numero: string } {
   const t = texto.trim();

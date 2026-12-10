@@ -4,7 +4,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * Dirección del proyecto y clave publicable. Las dos son públicas por diseño:
  * viajan en el navegador de todos modos, y lo que protege los datos son los
  * permisos por fila de la base (supabase/migrations). La clave que no debe
- * salir nunca de la PC del procesador es la service_role, y esa no está acá.
+ * salir nunca del servidor (las funciones de Supabase) es la service_role, y esa no está acá.
  */
 export const SUPABASE_URL = "https://vqabgnynidehfqueupki.supabase.co";
 export const SUPABASE_CLAVE_PUBLICA = "sb_publishable_bWYu2n_e7XAOYv2OxK5JpA_6Jpw2-p_";
