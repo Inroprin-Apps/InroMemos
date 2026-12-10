@@ -77,8 +77,12 @@ export async function subirPreparado(rendicionId: string, { blob, mime, ext }: P
 
   // Antes de subir: la misma foto dos veces es un error de captura, y subirla
   // igual dejaría una copia huérfana en el almacenamiento.
-  const ya = await db.from("archivos").select("id").eq("rendicion_id", rendicionId).eq("huella", firma).maybeSingle();
-  if (ya.data) throw new Error(YA_SUBIDO);
+  const ya = await db.from("archivos").select("id, comprobantes(descartado)").eq("rendicion_id", rendicionId).eq("huella", firma).maybeSingle();
+  if (ya.data) {
+    // Si lo de ese archivo está todo descartado, se explica cómo volver a subirlo.
+    const filas = (ya.data.comprobantes ?? []) as { descartado: boolean }[];
+    throw new Error(filas.length && filas.every((f) => f.descartado) ? YA_DESCARTADO : YA_SUBIDO);
+  }
 
   const clientId = crypto.randomUUID();
   const ruta = `${rendicionId}/${clientId}.${ext}`;
@@ -115,6 +119,24 @@ async function subirPaginas(pdf: Blob, ruta: string): Promise<number | null> {
 export const esSinConexion = (e: unknown) => (typeof navigator !== "undefined" && !navigator.onLine) || /^Sin conexión/.test((e as Error)?.message ?? "");
 
 export const YA_SUBIDO = "Ese archivo ya está subido en esta rendición.";
+export const YA_DESCARTADO = "Ese archivo ya está en esta rendición, descartado: toca «Borrar» en su fila y vuelve a subirlo.";
+
+/**
+ * Borra del todo un archivo cuyos comprobantes ya se descartaron (la base lo
+ * exige y lo anota en el historial), y después sus imágenes guardadas.
+ */
+export async function borrarArchivo(archivoId: string): Promise<void> {
+  const db = supabase();
+  const { data, error } = await db.rpc("borrar_archivo", { p_archivo: archivoId });
+  if (error) throw new FallaDeBase(error);
+  const rutas = ((data as (string | null)[] | null) ?? []).filter((r): r is string => !!r);
+  // Si el almacenamiento no responde queda una copia sin uso: no impide nada.
+  if (rutas.length)
+    await db.storage
+      .from("comprobantes")
+      .remove(rutas)
+      .catch(() => {});
+}
 
 /**
  * Pide la lectura y espera a que termine (unos segundos por archivo). Un PDF

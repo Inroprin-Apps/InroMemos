@@ -439,6 +439,44 @@ select pruebas.falla($$insert into storage.objects (bucket_id, name) values ('co
 reset role; select pruebas.como('beto@inroprin.com');
 select pruebas.ok((select count(*) from storage.objects) = 0, 'Beto no ve las imágenes de Ana');
 
+\echo '\n· Borrar un archivo subido por error'
+
+reset role; select pruebas.como('ana@inroprin.com');
+insert into storage.objects (bucket_id, name)
+values ('comprobantes', :'memo700' || '/11111111-1111-4111-8111-111111111111.pdf'),
+       ('comprobantes', :'memo700' || '/11111111-1111-4111-8111-111111111111.p1.jpg');
+insert into archivos (rendicion_id, client_id, ruta, huella, tipo_mime, tamano, paginas)
+values (:'memo700', '11111111-1111-4111-8111-111111111111',
+        :'memo700' || '/11111111-1111-4111-8111-111111111111.pdf', repeat('9', 64), 'application/pdf', 5000, 2)
+returning id as borrable \gset
+insert into comprobantes (rendicion_id, archivo_id, client_id) values (:'memo700', :'borrable', gen_random_uuid());
+
+with b as (delete from storage.objects where name like '%-111111111111.p%' returning 1)
+select pruebas.ok((select count(*) from b) = 0, 'la imagen de un archivo vivo no se borra del almacenamiento');
+select pruebas.falla(format('select borrar_archivo(%L)', :'borrable'), 'no se borra sin descartar antes sus comprobantes');
+update comprobantes set descartado = true where archivo_id = :'borrable';
+
+reset role; select pruebas.como('beto@inroprin.com');
+select pruebas.falla(format('select borrar_archivo(%L)', :'borrable'), 'Beto no borra archivos de Ana');
+
+reset role; select pruebas.como('ana@inroprin.com');
+select pruebas.ok((select borrar_archivo(:'borrable')) = array[
+    :'memo700' || '/11111111-1111-4111-8111-111111111111.pdf',
+    :'memo700' || '/11111111-1111-4111-8111-111111111111.p1.jpg',
+    :'memo700' || '/11111111-1111-4111-8111-111111111111.p2.jpg'],
+  'borra el archivo y dice qué quitar del almacenamiento');
+select pruebas.ok((select count(*) from archivos where id = :'borrable') = 0
+    and (select count(*) from comprobantes where archivo_id = :'borrable') = 0,
+  'se van el archivo y sus comprobantes descartados');
+select pruebas.ok((select jsonb_array_length(cambios -> 'comprobantes') = 1 and actor = :'ana'
+    from historial where fila = :'borrable' and accion = 'borrar'),
+  'el historial guarda quién lo borró y qué tenía');
+with b as (delete from storage.objects where name like '%/11111111-1111-4111-8111-111111111111.%' returning 1)
+select pruebas.ok((select count(*) from b) = 2, 'ahora sí se borran sus imágenes del almacenamiento');
+insert into archivos (rendicion_id, client_id, ruta, huella, tipo_mime, tamano)
+values (:'memo700', gen_random_uuid(), :'memo700' || '/otra.pdf', repeat('9', 64), 'application/pdf', 5000);
+select pruebas.ok(true, 'el mismo archivo se puede volver a subir');
+
 \echo '\n· Persona desactivada'
 
 reset role; select pruebas.como('carla@inroprin.com');

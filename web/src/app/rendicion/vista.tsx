@@ -23,7 +23,7 @@ import { recargarRendiciones, tituloRendicion } from "@/lib/rendiciones";
 import type { Persona } from "@/lib/sesion";
 import { leerVersiones, publicarEnDrive, type Version } from "@/lib/drive";
 import { alSubir } from "@/lib/envio";
-import { leer } from "@/lib/subida";
+import { borrarArchivo, leer } from "@/lib/subida";
 import { EDITABLE, type Archivo } from "@/lib/tipos";
 import { IconoBajar, IconoNube, IconoReloj } from "../iconos";
 import { ConSesion } from "../marco";
@@ -197,6 +197,11 @@ export function useRendicion(id: string, persona: Persona) {
         setDatos((d) => d && { ...d, archivos: d.archivos.map((a) => (a.id === archivoId ? { ...a, estado_lectura: "procesando" } : a)) });
         await pedirLectura(archivoId);
       }),
+    borrar: (archivoId: string) =>
+      ejecutar(async () => {
+        await borrarArchivo(archivoId);
+        await cargar();
+      }),
   };
 
   return { datos, repetidos, error, sinSenal, versiones, intento, editable, cargar, acciones, datosActuales, pedidos, conRendicion, ejecutar };
@@ -344,6 +349,7 @@ function HojaRendicion({ id, persona }: { id: string; persona: Persona }) {
         onGuardar={acciones.guardarFila}
         onGuardarVarios={acciones.guardarVarios}
         onReleer={acciones.releer}
+        onBorrar={acciones.borrar}
         herramientas={
           editable && (
             <div className="hidden items-center gap-2 md:flex">

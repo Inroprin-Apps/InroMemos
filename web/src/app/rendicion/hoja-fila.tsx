@@ -21,6 +21,7 @@ type PropsFila = {
   intento: number;
   onGuardar: (id: string, cambios: CambiosComprobante) => void;
   onReleer: (archivoId: string) => void;
+  onBorrar: (archivoId: string) => void;
 };
 
 /** Los campos de una fila, compartidos entre la tabla y la tarjeta del teléfono. */
@@ -154,7 +155,7 @@ function campos({ c, e, catalogos, conceptos, editable, intento, onGuardar }: Pr
   };
 }
 
-function Estado({ c, e, archivo, editable, onGuardar, onReleer }: PropsFila) {
+function Estado({ c, e, archivo, editable, onGuardar, onReleer, onBorrar }: PropsFila) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className={`text-[13px] font-bold ${TONOS[e.clave]}`} role={e.clave === "leyendo" ? "status" : undefined}>
@@ -175,6 +176,18 @@ function Estado({ c, e, archivo, editable, onGuardar, onReleer }: PropsFila) {
           {e.clave !== "leyendo" && (
             <button type="button" className="text-ink-2 underline" onClick={() => onGuardar(c.id, { descartado: !c.descartado })}>
               {c.descartado ? "Recuperar" : "Descartar"}
+            </button>
+          )}
+          {c.descartado && archivo && !archivo.drive_id && (
+            <button
+              type="button"
+              className="text-danger-strong underline"
+              onClick={() =>
+                window.confirm("¿Borrar este archivo del todo? Se quitan la imagen y sus comprobantes descartados (queda anotado en el historial).") &&
+                onBorrar(archivo.id)
+              }
+            >
+              Borrar
             </button>
           )}
         </span>

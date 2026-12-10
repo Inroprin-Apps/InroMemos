@@ -221,7 +221,7 @@ export type EntradaHistorial = {
   id: number;
   tabla: "rendiciones" | "comprobantes" | "archivos";
   fila: string;
-  accion: "crear" | "cambiar";
+  accion: "crear" | "cambiar" | "borrar";
   cambios: Record<string, unknown>;
   actor: string | null;
   en: string;

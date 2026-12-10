@@ -97,7 +97,10 @@ export function Historial({
   };
 
   const describir = (e: EntradaHistorial): { que: string; detalle: string[] } | null => {
-    if (e.tabla === "archivos") return e.accion === "crear" ? { que: "Subió una imagen", detalle: [] } : null;
+    if (e.tabla === "archivos") {
+      if (e.accion === "crear") return { que: "Subió una imagen", detalle: [] };
+      return e.accion === "borrar" ? { que: "Borró una imagen y sus comprobantes descartados", detalle: [] } : null;
+    }
     if (e.accion === "crear") {
       return e.tabla === "rendiciones"
         ? { que: "Creó la rendición", detalle: [] }
