@@ -116,10 +116,21 @@ export const esSinConexion = (e: unknown) => (typeof navigator !== "undefined" &
 
 export const YA_SUBIDO = "Ese archivo ya está subido en esta rendición.";
 
-/** Pide la lectura y espera a que termine (unos segundos por archivo). */
-export async function leer(archivoId: string): Promise<void> {
-  const { error } = await supabase().functions.invoke("leer", { body: { archivo_id: archivoId } });
-  if (!error) return;
+/**
+ * Pide la lectura y espera a que termine (unos segundos por archivo). Un PDF
+ * largo se lee por tandas: mientras el servidor diga «sigue», se le vuelve a
+ * pedir, y «alAvanzar» avisa para mostrar el progreso.
+ */
+export async function leer(archivoId: string, alAvanzar?: () => void): Promise<void> {
+  for (let vuelta = 0; vuelta < 30; vuelta++) {
+    const { data, error } = await supabase().functions.invoke("leer", { body: { archivo_id: archivoId } });
+    if (error) return falloDeLectura(error);
+    if (!(data as { sigue?: boolean } | null)?.sigue) return;
+    alAvanzar?.();
+  }
+}
+
+async function falloDeLectura(error: unknown): Promise<never> {
   const respuesta = (error as { context?: unknown }).context;
   if (respuesta instanceof Response) {
     const cuerpo = await respuesta.json().catch(() => null);

@@ -123,7 +123,7 @@ export function useRendicion(id: string, persona: Persona) {
     async (archivoId: string) => {
       pedidos.current.add(archivoId);
       try {
-        await leer(archivoId);
+        await leer(archivoId, () => void cargar());
       } finally {
         await cargar();
       }

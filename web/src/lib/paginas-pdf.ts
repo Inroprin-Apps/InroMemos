@@ -10,7 +10,7 @@
  */
 
 /** Más páginas que esto ya no es un comprobante: el PDF va entero a Gemini. */
-export const MAX_PAGINAS = 8;
+export const MAX_PAGINAS = 40;
 /** Lado mayor de cada página: el mismo que una foto subida. */
 const LADO = 2000;
 /** Lado menor mínimo: un ticket largo y angosto no debe quedar ilegible. */

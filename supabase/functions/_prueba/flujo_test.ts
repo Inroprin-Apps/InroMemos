@@ -211,7 +211,7 @@ Deno.test("leer: el flujo de lectura con la función real", async (t) => {
     const r = await llamar(leer, "t-ana", { archivo_id: "a3" });
     assertEquals(r.status, 502);
     assertEquals(archivo("a3").estado_lectura, "fallido");
-    assertMatch(String(archivo("a3").error), /503/);
+    assertMatch(String(archivo("a3").error), /saturada/);
     sim.gemini.responder = responder;
     assertEquals((await llamar(leer, "t-ana", { archivo_id: "a3" })).status, 200);
     assertEquals(archivo("a3").estado_lectura, "leido");

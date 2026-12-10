@@ -1,5 +1,5 @@
-import { assertEquals } from "jsr:@std/assert@1";
-import { aJsonSchema, jsonDeTexto, partesParaMac, preguntarIA } from "./ia.ts";
+import { assertEquals, assertThrows } from "jsr:@std/assert@1";
+import { aJsonSchema, jsonDeTexto, partesParaGemini, partesParaMac, preguntarIA, respuestaDeMac } from "./ia.ts";
 
 Deno.test("esquema estilo Gemini → JSON Schema", () => {
   assertEquals(
@@ -136,4 +136,55 @@ Deno.test("una foto se manda tal cual, sin rótulo de página", () => {
   const partes = partesParaMac({ archivo: jpg() }) as { type: string }[];
   assertEquals(partes.map((p) => p.type), ["image_url"]);
   assertEquals(partesParaMac({}), []);
+});
+
+Deno.test("la respuesta de la Mac en sus variantes", () => {
+  assertEquals(respuestaDeMac({ content: '{"r":[{"a":1}]}' }), [{ a: 1 }]);
+  assertEquals(respuestaDeMac({ content: '[{"a":1}]' }), [{ a: 1 }]);
+  assertEquals(respuestaDeMac({ content: '{"comprobantes":[{"a":1}]}' }, "stop", true), [{ a: 1 }]);
+  assertEquals(respuestaDeMac({ content: '{"lineas":[{"a":1}]}' }), { lineas: [{ a: 1 }] });
+  assertEquals(respuestaDeMac({ content: "", reasoning_content: '<think>x</think>{"r":2}' }), 2);
+  assertEquals(respuestaDeMac({ content: '{"a":1}' }), { a: 1 });
+});
+
+Deno.test("si la Mac no manda JSON, el error dice qué llegó", () => {
+  assertThrows(
+    () => respuestaDeMac({ content: "Lo siento, no puedo" }, "stop"),
+    Error,
+    "empieza: «Lo siento, no puedo»",
+  );
+  assertThrows(() => respuestaDeMac({ content: "" }, "length"), Error, "fin: length; respuesta vacía");
+});
+
+Deno.test("una tanda de un PDF largo lleva el número real de cada página", () => {
+  const partes = partesParaMac({ paginas: [jpg(), jpg()], desdePagina: 7, totalPaginas: 20 } as never) as {
+    text?: string;
+  }[];
+  assertEquals(partes[0].text, "Página 7 de 20 del PDF:");
+  assertEquals(partes[2].text, "Página 8 de 20 del PDF:");
+});
+
+Deno.test("sin el PDF original, Gemini recibe las páginas en imagen con su número", () => {
+  const partes = partesParaGemini({ ...pedido, paginas: [jpg()], desdePagina: 4, totalPaginas: 9 }) as {
+    text?: string;
+    inline_data?: { mime_type: string };
+  }[];
+  assertEquals(partes[1].text, "Página 4 de 9 del PDF:");
+  assertEquals(partes[2].inline_data?.mime_type, "image/jpeg");
+  const conPdf = partesParaGemini({ ...pedido, archivo: pdf, paginas: [jpg()] }) as {
+    inline_data?: { mime_type: string };
+  }[];
+  assertEquals(conPdf.length, 2);
+  assertEquals(conPdf[1].inline_data?.mime_type, "application/pdf");
+});
+
+Deno.test("sin tiempo, no se pregunta", async () => {
+  Deno.env.set("GEMINI_API_KEY", "g");
+  try {
+    let error = "";
+    await preguntarIA(pedido, { mac: 1000, gemini: 1000, hasta: Date.now() + 1000 }).catch((e) => error = e.message);
+    assertEquals(error.startsWith("No alcanzó el tiempo"), true);
+  } finally {
+    Deno.env.delete("GEMINI_API_KEY");
+  }
 });

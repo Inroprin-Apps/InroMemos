@@ -10,11 +10,26 @@
 // _ia/ia.ts. SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los pone Supabase.
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
-import { armarPrompt, type Catalogo, completar, esquema, type Fila, normalizar, rutasDePaginas } from "./lectura.ts";
+import {
+  armarPrompt,
+  type Catalogo,
+  completar,
+  esquema,
+  type Fila,
+  type Leido,
+  normalizar,
+  rutasDePaginas,
+} from "./lectura.ts";
 import { preguntarIA } from "../_ia/ia.ts";
 
 /** Pasado esto, una lectura «procesando» se da por muerta y se puede retomar. */
 const PLAZO_MS = 3 * 60_000;
+/** Un PDF largo se lee de a estas páginas por consulta (la Mac atiende mejor tandas cortas). */
+const TANDA = 3;
+/** Todo lo de una llamada termina antes de esto (Supabase corta una función larga). */
+const PRESUPUESTO_MS = 130_000;
+/** Pasado esto no se empieza otra tanda: la app vuelve a llamar y se sigue desde ahí. */
+const EMPEZAR_HASTA_MS = 45_000;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -39,6 +54,8 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return responder(405, { error: "Solo POST." });
 
   let archivoId: string | null = null;
+  let progreso = "";
+  const inicio = Date.now();
   try {
     // La función no confía en la puerta de enlace: verifica la sesión ella misma.
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -48,7 +65,7 @@ Deno.serve(async (req) => {
     archivoId = String((await req.json()).archivo_id ?? "");
     const { data: archivo } = await db
       .from("archivos")
-      .select("id, rendicion_id, ruta, tipo_mime, paginas, estado_lectura, procesando_desde, intentos")
+      .select("id, rendicion_id, ruta, tipo_mime, paginas, paginas_leidas, estado_lectura, procesando_desde, intentos")
       .eq("id", archivoId)
       .maybeSingle();
     if (!archivo) throw new Rechazo(404, "No existe ese archivo.");
@@ -79,88 +96,125 @@ Deno.serve(async (req) => {
       .select("id");
     if (!tomado?.length) return responder(202, { ok: true, enCurso: true });
 
-    const [{ data: tipos }, { data: conceptos }, descarga] = await Promise.all([
+    const [{ data: tipos }, { data: conceptos }] = await Promise.all([
       db.from("tipos_comprobante").select("id, nombre").eq("activo", true).order("orden"),
       db.from("conceptos").select("id, nombre, categoria, subcategoria").eq("activo", true).order("nombre"),
-      db.storage.from("comprobantes").download(archivo.ruta!),
     ]);
-    if (descarga.error || !descarga.data) throw new Error("No se encontró la imagen guardada.");
     const cat: Catalogo = { tipos: tipos ?? [], conceptos: conceptos ?? [] };
 
-    // Un PDF trae sus páginas en imagen (las armó el navegador al subirlo):
-    // con ellas lo puede leer la IA de la oficina. Si falta alguna, no se usan
-    // y el PDF va entero a Gemini.
-    const rutasPaginas = archivo.tipo_mime === "application/pdf" ? rutasDePaginas(archivo.ruta!, archivo.paginas) : [];
-    const bajadas = await Promise.all(rutasPaginas.map((r) => db.storage.from("comprobantes").download(r)));
-    const paginas = bajadas.every((b) => b.data && !b.error)
-      ? await Promise.all(bajadas.map(async (b) => ({ mime: "image/jpeg", datos: await b.data!.arrayBuffer() })))
-      : [];
+    const prompt = armarPrompt(cat, rendicion!.tipo);
+    const esq = esquema(cat);
+    const bajar = async (rutas: string[]) => {
+      const b = await Promise.all(rutas.map((r) => db.storage.from("comprobantes").download(r)));
+      if (!b.every((x) => x.data && !x.error)) return null;
+      return await Promise.all(b.map(async (x) => ({ mime: "image/jpeg", datos: await x.data!.arrayBuffer() })));
+    };
 
-    const { datos: crudo, modelo } = await preguntarIA({
-      prompt: armarPrompt(cat, rendicion!.tipo),
-      esquema: esquema(cat),
-      temperatura: 0,
-      archivo: { mime: archivo.tipo_mime, datos: await descarga.data.arrayBuffer() },
-      paginas,
-    });
-    const leidos = normalizar(crudo, cat);
-
-    const { data: filas } = await db
-      .from("comprobantes")
-      .select(
-        "id, pagina, proyecto_id, area_id, fecha, tipo_comprobante_id, serie, numero, ruc, proveedor, total, moneda, concepto_id, descripcion, solicitante, creado_por",
-      )
-      .eq("archivo_id", archivo.id)
-      .order("pagina")
-      .order("creado_en");
-    const existentes = filas ?? [];
-    const base = existentes[0];
-
-    for (const [i, l] of leidos.entries()) {
-      const confianza = { modelo, campos: Object.keys(completar(vacia, l)) };
-      const fila = existentes[i];
-      if (fila) {
-        const cambios = completar(fila as Fila, l);
-        const { error } = await db
-          .from("comprobantes")
-          .update({ ...cambios, pagina: l.pagina, via: "ia", confianza })
-          .eq("id", fila.id);
-        if (error) throw new Error(`No se pudo guardar lo leído: ${error.message}`);
-      } else {
-        // Un comprobante más en la misma imagen o PDF: hereda lo que la persona
-        // ya eligió para el primero (proyecto, área, solicitante).
-        const { error } = await db.from("comprobantes").insert({
-          rendicion_id: archivo.rendicion_id,
-          archivo_id: archivo.id,
-          pagina: l.pagina,
-          proyecto_id: base?.proyecto_id ?? null,
-          area_id: base?.area_id ?? null,
-          solicitante: base?.solicitante ?? "",
-          creado_por: base?.creado_por ?? quien.user.id,
-          ...completar({ ...vacia, solicitante: base?.solicitante ?? "" }, l),
-          via: "ia",
-          confianza,
-        });
-        if (error) throw new Error(`No se pudo guardar lo leído: ${error.message}`);
+    // Lo leído llena primero las filas que esperan (la que se creó al subir) y
+    // después agrega filas nuevas, que heredan lo que la persona ya eligió para
+    // la primera (proyecto, área, solicitante).
+    const guardar = async (leidos: Leido[], modelo: string) => {
+      const { data: filas } = await db
+        .from("comprobantes")
+        .select(
+          "id, via, pagina, proyecto_id, area_id, fecha, tipo_comprobante_id, serie, numero, ruc, proveedor, total, moneda, concepto_id, descripcion, solicitante, creado_por",
+        )
+        .eq("archivo_id", archivo.id)
+        .order("pagina")
+        .order("creado_en");
+      const base = filas?.[0];
+      const esperan = (filas ?? []).filter((f) => f.via !== "ia");
+      for (const [i, l] of leidos.entries()) {
+        const confianza = { modelo, campos: Object.keys(completar(vacia, l)) };
+        const fila = esperan[i];
+        if (fila) {
+          const cambios = completar(fila as Fila, l);
+          const { error } = await db
+            .from("comprobantes")
+            .update({ ...cambios, pagina: l.pagina, via: "ia", confianza })
+            .eq("id", fila.id);
+          if (error) throw new Error(`No se pudo guardar lo leído: ${error.message}`);
+        } else {
+          const { error } = await db.from("comprobantes").insert({
+            rendicion_id: archivo.rendicion_id,
+            archivo_id: archivo.id,
+            pagina: l.pagina,
+            proyecto_id: base?.proyecto_id ?? null,
+            area_id: base?.area_id ?? null,
+            solicitante: base?.solicitante ?? "",
+            creado_por: base?.creado_por ?? quien.user.id,
+            ...completar({ ...vacia, solicitante: base?.solicitante ?? "" }, l),
+            via: "ia",
+            confianza,
+          });
+          if (error) throw new Error(`No se pudo guardar lo leído: ${error.message}`);
+        }
       }
+    };
+
+    // Un PDF trae sus páginas en imagen (las armó el navegador al subirlo):
+    // con ellas lo puede leer la IA de la oficina. Uno corto va en una sola
+    // consulta; uno largo, por tandas, guardando hasta dónde llegó.
+    const rutasPaginas = archivo.tipo_mime === "application/pdf" ? rutasDePaginas(archivo.ruta!, archivo.paginas) : [];
+    const total = rutasPaginas.length;
+    const plazos = { mac: 100_000, gemini: 60_000, hasta: inicio + PRESUPUESTO_MS };
+
+    if (total > TANDA) {
+      let hechas = archivo.paginas_leidas ?? 0;
+      while (hechas < total) {
+        if (hechas > (archivo.paginas_leidas ?? 0) && Date.now() - inicio > EMPEZAR_HASTA_MS) break;
+        const rutas = rutasPaginas.slice(hechas, hechas + TANDA);
+        const paginas = await bajar(rutas);
+        if (!paginas) throw new Error("Faltan páginas del PDF en el almacenamiento. Vuelve a subirlo.");
+        progreso = `Se leyeron ${hechas} de ${total} páginas. `;
+        const { datos, modelo } = await preguntarIA(
+          { prompt, esquema: esq, temperatura: 0, paginas, desdePagina: hechas + 1, totalPaginas: total },
+          plazos,
+        );
+        await guardar(normalizar(datos, cat), modelo);
+        hechas += rutas.length;
+        await db.from("archivos").update({ paginas_leidas: hechas }).eq("id", archivo.id);
+      }
+      if (hechas < total) {
+        // Queda para la próxima llamada (la app la hace sola al recibir «sigue»).
+        await db.from("archivos").update({ estado_lectura: "pendiente", procesando_desde: null }).eq("id", archivo.id);
+        return responder(200, { ok: true, sigue: true, paginas_leidas: hechas, paginas: total });
+      }
+    } else {
+      // Si falta alguna página en imagen, no se usan y el PDF va entero a Gemini.
+      const [descarga, paginas] = await Promise.all([
+        db.storage.from("comprobantes").download(archivo.ruta!),
+        total ? bajar(rutasPaginas).then((x) => x ?? []) : [],
+      ]);
+      if (descarga.error || !descarga.data) throw new Error("No se encontró la imagen guardada.");
+      const { datos, modelo } = await preguntarIA({
+        prompt,
+        esquema: esq,
+        temperatura: 0,
+        archivo: { mime: archivo.tipo_mime, datos: await descarga.data.arrayBuffer() },
+        paginas,
+      }, plazos);
+      await guardar(normalizar(datos, cat), modelo);
     }
 
+    const { data: conIa } = await db.from("comprobantes").select("id").eq("archivo_id", archivo.id).eq("via", "ia");
+    const leidos = conIa?.length ?? 0;
     await db
       .from("archivos")
       .update({
         estado_lectura: "leido",
         leido_en: new Date().toISOString(),
         procesando_desde: null,
-        error: leidos.length ? null : "No se reconoció ningún comprobante en la imagen.",
+        error: leidos ? null : "No se reconoció ningún comprobante en la imagen.",
       })
       .eq("id", archivo.id);
     // Las páginas en imagen solo servían para leer: el original es el PDF.
     if (rutasPaginas.length) {
       await db.storage.from("comprobantes").remove(rutasPaginas).catch((e) => console.error("borrar páginas", e));
     }
-    return responder(200, { ok: true, comprobantes: leidos.length });
+    return responder(200, { ok: true, comprobantes: leidos });
   } catch (e) {
-    const mensaje = (e as Error).message || "Error desconocido.";
+    const mensaje = progreso + ((e as Error).message || "Error desconocido.");
     if (e instanceof Rechazo) return responder(e.status, { error: mensaje });
     console.error("leer", archivoId, e);
     if (archivoId) {
