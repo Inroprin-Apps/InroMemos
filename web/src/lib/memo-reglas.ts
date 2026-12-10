@@ -101,14 +101,38 @@ export function periodoViaje(desde: string | null, hasta: string | null): string
 
 /**
  * «F001-599», « f001 - 00000599 » → serie F001, número 00000599 (8 cifras),
- * y la clave sin ceros para encontrar repetidos (F001-599).
+ * y la clave sin ceros para encontrar repetidos (F001-599). Sirve para
+ * cualquier comprobante: factura (F001), boleta (B001), recibo por honorarios
+ * electrónico (E001) o en papel (0001). También sin guion si la serie empieza
+ * con letra («E00145» → E001-45) o con un espacio («E001 45»).
  */
 export function comprobante(texto: string): { serie: string; numero: string; texto: string; clave: string } | null {
-  const m = texto.trim().match(/^([A-Za-z0-9]{1,4})\s*[-–—]\s*(\d{1,10})$/);
+  const t = texto.trim();
+  const m =
+    t.match(/^([A-Za-z0-9]{1,4})\s*[-–—]\s*(\d{1,10})$/) ?? t.match(/^([A-Za-z0-9]{1,4})\s+(\d{1,10})$/) ?? t.match(/^([A-Za-z][A-Za-z0-9]{3})(\d{1,10})$/);
   if (!m) return null;
   const serie = m[1].toUpperCase();
   const numero = m[2].replace(/^0+(?=\d)/, "").padStart(8, "0");
   return { serie, numero, texto: `${serie}-${numero}`, clave: `${serie.replace(/^0+(?=.)/, "")}-${Number(m[2])}` };
+}
+
+/** Cómo se ve la serie y el número de cada tipo de comprobante (para el ejemplo del campo). */
+export const EJEMPLO_COMPROBANTE: Record<string, string> = { FT: "F001-599", BV: "B001-1234", RH: "E001-45", OTRO: "0001-1234", "": "F001-599" };
+
+/** Qué decirle a quien escribió un comprobante que no se entiende. */
+export function avisoComprobante(texto: string, tipo: string): string {
+  const ejemplo = EJEMPLO_COMPROBANTE[tipo] ?? EJEMPLO_COMPROBANTE[""];
+  if (/^\d+$/.test(texto.trim())) return `Falta la serie: va antes del número en el comprobante. Escríbelo como serie-número, por ejemplo ${ejemplo}.`;
+  return `Escríbelo como serie-número, por ejemplo ${ejemplo}.`;
+}
+
+/** Un número de cuenta bancaria: solo dígitos, de 8 a 20 (cada banco tiene su largo). */
+export function revisarNumeroCuenta(cuenta: string): string | null {
+  const d = soloDigitos(cuenta);
+  if (!d) return "Escribe el número de cuenta.";
+  if (/[A-Za-z]/.test(cuenta)) return "El número de cuenta lleva solo números.";
+  if (d.length < 8 || d.length > 20) return `El número de cuenta tiene ${d.length} dígitos: una cuenta tiene entre 8 y 20. Revísalo.`;
+  return null;
 }
 
 /**

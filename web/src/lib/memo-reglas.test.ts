@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   periodoViaje,
   bancoCanonico,
+  avisoComprobante,
   comprobante,
+  revisarNumeroCuenta,
   enmascarar,
   idTecnico,
   monto,
@@ -61,6 +63,15 @@ describe("comprobantes y montos", () => {
     expect(comprobante("F001-00000599")?.clave).toBe("F001-599");
     expect(comprobante("0001-003936")?.clave).toBe("1-3936");
     expect(comprobante("sin número")).toBeNull();
+    // Boleta, recibo por honorarios electrónico y en papel: cualquier serie vale.
+    expect(comprobante("B001-1234")?.texto).toBe("B001-00001234");
+    expect(comprobante("E001-45")?.clave).toBe("E001-45");
+    // Sin guion: con espacio, o pegado si la serie empieza con letra.
+    expect(comprobante("E001 45")?.clave).toBe("E001-45");
+    expect(comprobante("e00145")?.clave).toBe("E001-45");
+    expect(comprobante("F001599")?.clave).toBe("F001-599");
+    // Solo números: no se sabe dónde termina la serie.
+    expect(comprobante("431413413434")).toBeNull();
   });
   it("lee montos como los escribe la gente", () => {
     expect(monto("S/ 1,799.00")).toBe(1799);
@@ -171,5 +182,20 @@ describe("periodo del viaje", () => {
   it("con una sola fecha o ninguna", () => {
     expect(periodoViaje("2026-11-03", null)).toBe("desde el 03/11/2026");
     expect(periodoViaje(null, null)).toBe("");
+  });
+});
+
+describe("avisos de comprobante y cuenta", () => {
+  it("dice qué falta según lo escrito y el tipo", () => {
+    expect(avisoComprobante("431413413434", "RH")).toBe(
+      "Falta la serie: va antes del número en el comprobante. Escríbelo como serie-número, por ejemplo E001-45.",
+    );
+    expect(avisoComprobante("B-", "BV")).toBe("Escríbelo como serie-número, por ejemplo B001-1234.");
+  });
+
+  it("revisa el largo del número de cuenta", () => {
+    expect(revisarNumeroCuenta("191-12345678-0-21")).toBeNull();
+    expect(revisarNumeroCuenta("12")).toBe("El número de cuenta tiene 2 dígitos: una cuenta tiene entre 8 y 20. Revísalo.");
+    expect(revisarNumeroCuenta("12ab345678")).toBe("El número de cuenta lleva solo números.");
   });
 });

@@ -14,6 +14,7 @@ export function LineasEditables({
   onCambiar,
   onLineas,
   onFalla,
+  onPendiente,
 }: {
   memo: Memo;
   lineas: Linea[];
@@ -21,6 +22,7 @@ export function LineasEditables({
   onCambiar: (l: Linea, c: CambiosLinea) => void;
   onLineas: (ls: Linea[]) => void;
   onFalla: (f: string | null) => void;
+  onPendiente: (id: string, faltas: string[]) => void;
 }) {
   const [agregando, setAgregando] = useState(false);
   const tipo = contexto.catalogos.tipos.find((t) => t.codigo === memo.tipo_codigo);
@@ -78,6 +80,7 @@ export function LineasEditables({
             entrega={memo.tipo_codigo === ENTREGA_VIATICOS}
             onCambiar={onCambiar}
             onQuitar={quitar}
+            onPendiente={onPendiente}
           />
         ))}
       </div>

@@ -490,5 +490,23 @@ select pruebas.ok((select count(*) = 30 from errores_web e join personas p on p.
   'un error en bucle no llena la tabla: hasta 30 por persona y hora');
 reset role; select pruebas.como_anonimo();
 select pruebas.falla($$insert into errores_web (pantalla, origen, mensaje) values ('/', 'global', 'sin sesión')$$, 'sin sesión no se escribe');
+
+reset role;
+\echo '\n· Destinatario y copias'
+
+select pruebas.como('emi@inroprin.com');
+insert into memos (unidad_id, tipo_codigo, asunto, cuerpo, destinatario_correo, copias)
+values (:finanzas, 'RR-VIA', 'Prueba de destinatario', 'Texto', 'jefa@inroprin.com', '{JEFA@inroprin.com, ana@inroprin.com}')
+returning id as memo_dest \gset
+select pruebas.ok((select copias = '{ana@inroprin.com}' from memos where id = :'memo_dest'),
+  'quien va de destinatario no queda también en copia');
+select pruebas.ok(not exists (select 1 from revisar_memo(:'memo_dest') where mensaje ~ 'destinatario|No encontramos'),
+  'un destinatario de la casa pasa sin avisos');
+update memos set destinatario_correo = 'alguien@gmail.com' where id = :'memo_dest';
+select pruebas.ok(exists (select 1 from revisar_memo(:'memo_dest') where nivel = 'error' and mensaje ~ '@inroprin.com'),
+  'un destinatario de fuera no puede dar el cargo: error');
+update memos set destinatario_correo = 'nadie.existe@inroprin.com' where id = :'memo_dest';
+select pruebas.ok(exists (select 1 from revisar_memo(:'memo_dest') where nivel = 'aviso' and mensaje ~ 'No encontramos'),
+  'un correo que nadie tiene: aviso de que puede estar mal escrito');
 reset role;
 \echo '\nCiclo en orden\n'
