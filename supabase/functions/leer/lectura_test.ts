@@ -6,6 +6,7 @@ import {
   esquema,
   type Fila,
   normalizar,
+  nuevos,
   rutasDePaginas,
   textoDeGemini,
 } from "./lectura.ts";
@@ -160,4 +161,20 @@ Deno.test("las páginas de un PDF van junto a él", () => {
   assertEquals(rutasDePaginas("r1/abc.pdf", null), []);
   assertEquals(rutasDePaginas("r1/abc.jpg", 2), []);
   assertEquals(rutasDePaginas("r1/abc.pdf", 60).length, 40);
+});
+
+Deno.test("el código entero en la serie se separa en serie y número", () => {
+  const [l] = normalizar([{ serie: "F332-02305650", numero: "74815980", ruc: "20505377142", total: 10.5 }], cat);
+  assertEquals([l.serie, l.numero], ["F332", "2305650"]);
+});
+
+Deno.test("no se repite un comprobante ya leído del mismo archivo", () => {
+  const leidos = normalizar([
+    { serie: "F009", numero: "0539005", ruc: "20523621212", total: 6.3 },
+    { serie: "", numero: "103", ruc: "20523621212", total: 6.3 },
+    { serie: "", numero: "103", ruc: "20523621212", total: 6.3 },
+    { serie: "", numero: "", ruc: "", proveedor: "SIN NÚMERO", total: 5 },
+  ], cat);
+  const quedan = nuevos(leidos, [{ ruc: "20523621212", serie: "F009", numero: "539005" }]);
+  assertEquals(quedan.map((l) => l.numero), ["103", ""]);
 });
