@@ -162,6 +162,11 @@ select pruebas.ok((
 select pruebas.ok((select detalle = '[]' from comprobantes where id = :'comp_ana'), 'un comprobante nace sin líneas de detalle');
 select pruebas.falla(format($$update comprobantes set detalle = '{"x": 1}' where id = %L$$, :'comp_ana'),
   'el detalle es una lista de líneas');
+select pruebas.ok((select sunat is null from comprobantes where id = :'comp_ana'), 'un comprobante nace sin verificar en SUNAT');
+select pruebas.falla(format($$update comprobantes set sunat = '[1]' where id = %L$$, :'comp_ana'),
+  'lo de SUNAT es un objeto');
+select pruebas.falla(format($$update comprobantes set sunat = '{"estado": "ok"}' where id = %L$$, :'comp_ana'),
+  'lo que dice SUNAT lo anota solo el sistema');
 select pruebas.falla(format($$update comprobantes set via = 'ia' where id = %L$$, :'comp_ana'),
   'cómo se leyó lo anota solo el procesador');
 select pruebas.falla(format($$update archivos set estado_lectura = 'leido' where id = %L$$, :'archivo_ana'),

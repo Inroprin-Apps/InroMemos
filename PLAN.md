@@ -108,7 +108,7 @@ regla de que **el servidor decide; la pantalla solo muestra**.
 | 2 | Gmail API y Sheets API activadas; Drive reconectado con permiso de Gmail | ✅ Hecho |
 | 3 | Memo de prueba completo en el área **INROPRIN · Pruebas (INROMEMOS)** (`PRUEBAS`): emitir → aprobar → PDF en Drive → correos → cargo | ✅ Hecho (`001-2026-PRUEBAS`, quedó «Recibido») |
 | 4 | Secreto `CORREO_MODO = real` en Supabase | ✅ Hecho |
-| 5 | **INROCONTA** | ⏸️ **Pendiente: el lunes.** El Vercel de INROCONTA lo administra el practicante de Sistemas; hay que hacerlo con él |
+| 5 | **INROCONTA** | ⏸️ **Pendiente.** El Vercel de INROCONTA lo administra Sistemas. Ahora también activa la **validación con SUNAT** de las rendiciones (§5i): todo el código ya está listo, solo faltan los pasos de configuración |
 | 6 | Bases de cuentas (IDs de las 3 hojas) | Pendiente: confirmar los IDs antes de cargarlos |
 | 7 | Token de InroPay | Pendiente |
 
@@ -227,3 +227,53 @@ ahí `historial`, `memo_eventos` y `trabajadores_cambios` anotan
 `suplantado_por`. Una franja amarilla lo recuerda siempre; «Volver a mi cuenta»
 cierra y revoca la sesión prestada, y a las 2 horas se cierra sola. No se
 suplanta a otro superadmin ni a quien nunca entró.
+
+## 5i. Validación con SUNAT por INROCONTA (10-dic-2026) — LISTA, falta conectar
+
+**Para el asistente que abra este repositorio:** si la persona pide «hacer las
+conexiones» o pregunta por INROCONTA/SUNAT, este es el pendiente. Todo el código
+está hecho y desplegado; está **apagado** hasta que existan los secretos. No
+reescribir nada: guiar los pasos de abajo y comprobar.
+
+Qué hace, una vez conectado:
+
+- Al abrir una rendición (y cuando termina de leerse una foto), la app llama a
+  la función `verificar`, que le pregunta a INROCONTA
+  (`POST <INROCONTA_URL>/api/apps/inromemos/verificar`, hasta 100 por pedido)
+  qué dice SUNAT de cada comprobante con RUC, serie y número, y lo guarda en
+  `comprobantes.sunat` (`{estado, mensaje, total, notas, pdf, proveedor}`; solo
+  el sistema lo escribe: trigger `comprobante_sunat_del_sistema`).
+- El reloj `verificar-diario` (06:40 de Lima) repite todas las rendiciones
+  abiertas, enviadas u observadas: así se ve la **nota de crédito** que llega
+  días después.
+- La fila muestra «Tiene nota de crédito / de débito», «Dada de baja en SUNAT» u
+  «Otro monto en SUNAT» (para revisar, no bloquea), o «Validado en SUNAT». En
+  «Revisar con imagen», el bloque SUNAT trae las notas, la razón social oficial
+  con su estado y condición (aviso si no es ACTIVO / HABIDO) y el enlace al PDF
+  de SUNAT en el Drive de Contabilidad.
+- Boletas, tickets y RH casi nunca están en el registro de compras: quedan como
+  `no-aplica`; lo que aún no llegó al SIRE (días de atraso), como `no-esta`.
+  Ninguno de los dos avisa.
+
+Lado INROCONTA: PR «feat(apps): let INROMEMOS verify…» en
+`Inroprin-Apps/inroconta` (rama `claude/verificar-para-inromemos`), con la
+regla en `src/modules/apps/domain/verification.ts` (la misma de
+`VerificarComprobantes.gs`) y documentada en su `docs/app-web.md`.
+
+**Pasos para conectarlo** (son los del paso 5 de arriba, más publicar el PR):
+
+1. Unir el PR de INROCONTA a `main` y publicarlo desde la laptop que tiene la
+   CLI de Vercel enlazada: `vercel --prod` en la carpeta de INROCONTA.
+2. En esa carpeta: `pnpm apps:token inromemos`. Imprime el **token** y la línea
+   `inromemos=<sha256>`. Nunca pegarlos en un chat ni en el repositorio.
+3. Vercel de INROCONTA › Settings › Environment Variables: agregar
+   `,inromemos=<sha256>` al final de `APPS_DATOS_TOKENS` (sin borrar lo que
+   hay) y volver a desplegar.
+4. Supabase de INROMEMOS › Edge Functions › Secrets: `INROCONTA_TOKEN` = el
+   token y `INROCONTA_URL` = `https://inroconta.vercel.app` (sin barra final).
+5. Comprobar:
+   - Abrir una rendición con facturas: en «Revisar con imagen» aparece el bloque SUNAT.
+   - O en SQL: `select sunat from comprobantes where sunat is not null limit 5`.
+   - «Áreas y permisos de memos» › Datos de INROCONTA › **Traer ahora**: los contadores dejan de estar en 0.
+   - Si la función responde «INROCONTA no reconoce el token», falta el paso 3.
+   - Si responde «todavía no tiene la verificación publicada», falta el paso 1.

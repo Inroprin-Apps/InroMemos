@@ -15,6 +15,7 @@ import {
   leerRendicion,
   leerRepetidos,
   razonSocial,
+  verificarEnSunat,
   type CambiosComprobante,
   type DatosRendicion,
 } from "@/lib/datos";
@@ -142,6 +143,23 @@ export function useRendicion(id: string, persona: Persona) {
       if (toca && !pedidos.current.has(a.id)) pedirLectura(a.id).catch(() => {});
     }
   }, [datos, editable, pedirLectura]);
+
+  // Lo que ya tiene RUC, serie y número se pregunta a SUNAT (vía INROCONTA)
+  // cuando no queda nada leyéndose; una vez por cada grupo de filas nuevas.
+  const sinSunat = (datos?.comprobantes ?? [])
+    .filter((c) => !c.descartado && !c.sunat && /^\d{11}$/.test(c.ruc) && c.serie && c.numero)
+    .map((c) => c.id)
+    .join(",");
+  const sunatPedido = useRef("");
+  useEffect(() => {
+    if (!id || !sinSunat || datos?.archivos.some(leyendo) || sunatPedido.current === sinSunat) return;
+    sunatPedido.current = sinSunat;
+    verificarEnSunat(id)
+      .then((n) => {
+        if (n) void cargar();
+      })
+      .catch(() => {});
+  }, [id, sinSunat, datos, cargar]);
 
   // Mientras el servidor lee algo, se vuelve a mirar cada pocos segundos: la
   // lectura pudo pedirla otra pestaña u otro equipo.

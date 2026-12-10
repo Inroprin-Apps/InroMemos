@@ -30,9 +30,22 @@ export type Comprobante = {
   creado_en: string;
   /** Las líneas de una planilla de movilidad o una DJ, como las leyó la IA (no van en la hoja final). */
   detalle?: LineaPlanilla[];
+  /** Lo que dice SUNAT, según INROCONTA (función «verificar»); null = todavía no se preguntó. */
+  sunat?: Sunat | null;
 };
 
 export type LineaPlanilla = { fecha: string | null; motivo: string; destino: string; monto: number | null };
+
+export type Sunat = {
+  /** ok, nota (de crédito o débito), baja, monto, no-esta, no-aplica o revisar. */
+  estado: string;
+  mensaje: string;
+  total: number | null;
+  notas: { tipo: string; serie: string; numero: string; moneda: string | null; total: number | null }[];
+  /** El PDF que bajó INROCONTA de SUNAT, en el Drive de Contabilidad. */
+  pdf: string | null;
+  proveedor: { razon_social: string | null; estado: string | null; condicion: string | null } | null;
+};
 
 export type Rendicion = {
   id: string;

@@ -16,7 +16,7 @@ export function partirNumero(texto: string): { serie: string; numero: string } {
   return { serie: "", numero: t.toUpperCase() };
 }
 
-import type { LineaPlanilla } from "./tipos";
+import type { LineaPlanilla, Sunat } from "./tipos";
 
 export const numeroCompleto = (c: { serie: string; numero: string }) => [c.serie, c.numero].filter(Boolean).join("-");
 
@@ -105,12 +105,21 @@ export function sumaQueNoCuadra(c: { total: number | string | null; detalle?: Li
 const dia = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 export type EstadoFila = {
-  clave: "descartado" | "leyendo" | "fallido" | "observado" | "falta" | "suma" | "repetido" | "fecha" | "fuera" | "listo";
+  clave: "descartado" | "leyendo" | "fallido" | "observado" | "falta" | "suma" | "sunat" | "repetido" | "fecha" | "fuera" | "listo";
   texto: string;
   detalle: string;
   /** Pide la atención de quien rinde antes de enviar. */
   porRevisar: boolean;
 };
+
+/** Lo que SUNAT dice que hay que mirar (avisa, no bloquea); null si no hay nada. */
+export function avisoSunat(s: Sunat | null | undefined): string | null {
+  if (!s) return null;
+  if (s.estado === "nota") return s.notas.every((n) => n.tipo === "08") ? "Tiene nota de débito" : "Tiene nota de crédito";
+  if (s.estado === "baja") return "Dada de baja en SUNAT";
+  if (s.estado === "monto") return "Otro monto en SUNAT";
+  return null;
+}
 
 /** Lo que solo se ve mirando toda la rendición junta, no una fila sola. */
 export type AvisosDeLaHoja = {
@@ -155,7 +164,7 @@ export function avisosDeLaHoja(
 
 /** En qué está una fila, en el orden en que importa: lo que bloquea primero. */
 export function estadoFila(
-  c: FilaParaRevisar & { id?: string; observacion?: string; via?: string | null; detalle?: LineaPlanilla[] },
+  c: FilaParaRevisar & { id?: string; observacion?: string; via?: string | null; detalle?: LineaPlanilla[]; sunat?: Sunat | null },
   archivo?: { estado_lectura: string; error: string | null; paginas?: number | null; paginas_leidas?: number },
   repetido?: boolean,
   viaje?: Viaje | null,
@@ -180,6 +189,8 @@ export function estadoFila(
   if (suma != null) {
     return { clave: "suma", texto: "Revisar suma", detalle: `Las líneas suman ${suma.toFixed(2)}`, porRevisar: true };
   }
+  const sunat = avisoSunat(c.sunat);
+  if (sunat) return { clave: "sunat", texto: sunat, detalle: c.sunat!.mensaje, porRevisar: true };
   if (repetido) return { clave: "repetido", texto: "Repetido", detalle: "Ya está en otra rendición", porRevisar: true };
   if (c.id && hoja?.repetidas.has(c.id)) {
     return { clave: "repetido", texto: "Repetido", detalle: "Está dos veces en esta rendición", porRevisar: true };
@@ -191,5 +202,5 @@ export function estadoFila(
     const periodo = [viaje?.viaje_desde && `del ${dia(viaje.viaje_desde)}`, viaje?.viaje_hasta && `al ${dia(viaje.viaje_hasta)}`].filter(Boolean).join(" ");
     return { clave: "fuera", texto: "Fuera del viaje", detalle: `El viaje fue ${periodo}`, porRevisar: true };
   }
-  return { clave: "listo", texto: "Listo", detalle: c.via === "ia" ? "Leído por IA" : "", porRevisar: false };
+  return { clave: "listo", texto: "Listo", detalle: c.sunat?.estado === "ok" ? "Validado en SUNAT" : c.via === "ia" ? "Leído por IA" : "", porRevisar: false };
 }
