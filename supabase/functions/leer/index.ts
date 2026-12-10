@@ -18,14 +18,20 @@ import {
   type Fila,
   type Leido,
   normalizar,
+  nuevos,
   rutasDePaginas,
 } from "./lectura.ts";
 import { preguntarIA } from "../_ia/ia.ts";
 
 /** Pasado esto, una lectura «procesando» se da por muerta y se puede retomar. */
 const PLAZO_MS = 3 * 60_000;
-/** Un PDF largo se lee de a estas páginas por consulta (la Mac atiende mejor tandas cortas). */
-const TANDA = 3;
+/** Hasta estas páginas, el PDF va en una sola consulta (una factura puede ocupar dos). */
+const CORTO = 3;
+/**
+ * Una página escaneada no trae tantos comprobantes: si «trae» más, es una tabla
+ * de resumen de la caja, y sus filas ya vienen con su propio comprobante.
+ */
+const MAX_POR_PAGINA = 10;
 /** Todo lo de una llamada termina antes de esto (Supabase corta una función larga). */
 const PRESUPUESTO_MS = 130_000;
 /** Pasado esto no se empieza otra tanda: la app vuelve a llamar y se sigue desde ahí. */
@@ -124,6 +130,8 @@ Deno.serve(async (req) => {
         .order("creado_en");
       const base = filas?.[0];
       const esperan = (filas ?? []).filter((f) => f.via !== "ia");
+      // Lo ya leído de este archivo no se repite (la IA a veces devuelve dos veces el mismo).
+      leidos = nuevos(leidos, (filas ?? []).filter((f) => f.via === "ia"));
       for (const [i, l] of leidos.entries()) {
         const confianza = { modelo, campos: Object.keys(completar(vacia, l)) };
         const fila = esperan[i];
@@ -154,25 +162,29 @@ Deno.serve(async (req) => {
 
     // Un PDF trae sus páginas en imagen (las armó el navegador al subirlo):
     // con ellas lo puede leer la IA de la oficina. Uno corto va en una sola
-    // consulta; uno largo, por tandas, guardando hasta dónde llegó.
+    // consulta; uno largo, página por página (así la IA no se salta
+    // comprobantes en hojas llenas), guardando hasta dónde llegó.
     const rutasPaginas = archivo.tipo_mime === "application/pdf" ? rutasDePaginas(archivo.ruta!, archivo.paginas) : [];
     const total = rutasPaginas.length;
     const plazos = { mac: 100_000, gemini: 60_000, hasta: inicio + PRESUPUESTO_MS };
 
-    if (total > TANDA) {
+    if (total > CORTO) {
       let hechas = archivo.paginas_leidas ?? 0;
       while (hechas < total) {
         if (hechas > (archivo.paginas_leidas ?? 0) && Date.now() - inicio > EMPEZAR_HASTA_MS) break;
-        const rutas = rutasPaginas.slice(hechas, hechas + TANDA);
-        const paginas = await bajar(rutas);
-        if (!paginas) throw new Error("Faltan páginas del PDF en el almacenamiento. Vuelve a subirlo.");
+        const pagina = hechas + 1;
+        const imagen = await bajar([rutasPaginas[hechas]]);
+        if (!imagen) throw new Error("Faltan páginas del PDF en el almacenamiento. Vuelve a subirlo.");
         progreso = `Se leyeron ${hechas} de ${total} páginas. `;
         const { datos, modelo } = await preguntarIA(
-          { prompt, esquema: esq, temperatura: 0, paginas, desdePagina: hechas + 1, totalPaginas: total },
+          { prompt, esquema: esq, temperatura: 0, paginas: imagen, desdePagina: pagina, totalPaginas: total },
           plazos,
         );
-        await guardar(normalizar(datos, cat), modelo);
-        hechas += rutas.length;
+        // La página la sabe el servidor: no se confía en la que diga la IA.
+        const leidos = normalizar(datos, cat).map((l) => ({ ...l, pagina }));
+        if (leidos.length > MAX_POR_PAGINA) console.log("leer: página", pagina, "parece un resumen; se omite");
+        else await guardar(leidos, modelo);
+        hechas += 1;
         await db.from("archivos").update({ paginas_leidas: hechas }).eq("id", archivo.id);
       }
       if (hechas < total) {

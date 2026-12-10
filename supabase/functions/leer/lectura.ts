@@ -181,8 +181,11 @@ export function normalizar(crudo: unknown, cat: Catalogo): Leido[] {
       // Una nota de crédito resta: en la base va en negativo.
       if (tipo === "NOTA_CREDITO" && total != null && total > 0) total = -total;
       const pagina = Number(x.pagina);
-      const serie = cadena(x.serie).toUpperCase().replace(/\s+/g, "");
-      const numero = cadena(x.numero).replace(/\s+/g, "");
+      let serie = cadena(x.serie).toUpperCase().replace(/\s+/g, "");
+      let numero = cadena(x.numero).replace(/\s+/g, "");
+      // El código entero quedó en la serie (F332-02305650): manda lo impreso.
+      const entero = serie.match(/^([A-Z0-9]{1,4})-(\d+)$/);
+      if (entero) [, serie, numero] = entero;
       return {
         pagina: Number.isInteger(pagina) && pagina > 0 ? pagina : 1,
         fecha: fecha(x.fecha),
@@ -201,6 +204,22 @@ export function normalizar(crudo: unknown, cat: Catalogo): Leido[] {
     })
     // Una entrada sin nada que la identifique no es un comprobante.
     .filter((l) => l.total != null || l.numero || l.ruc || l.proveedor);
+}
+
+/** Serie y número sin ceros a la izquierda: F009-0539005 y F009-539005 son el mismo. */
+const claveDe = (x: { ruc: string; serie: string; numero: string }) =>
+  x.numero ? `${x.ruc}|${sinCeros(x.serie.toUpperCase())}|${sinCeros(x.numero)}` : "";
+
+/** Lo leído que no está ya entre «existentes» ni se repite en la misma respuesta. */
+export function nuevos(leidos: Leido[], existentes: { ruc: string; serie: string; numero: string }[]): Leido[] {
+  const vistas = new Set(existentes.map(claveDe).filter(Boolean));
+  return leidos.filter((l) => {
+    const k = claveDe(l);
+    if (!k) return true;
+    if (vistas.has(k)) return false;
+    vistas.add(k);
+    return true;
+  });
 }
 
 const vacio = (v: unknown) => v == null || v === "";
