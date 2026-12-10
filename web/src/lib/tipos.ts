@@ -64,7 +64,8 @@ export type Caja = {
   empresa_id: number;
   area_id: number;
   administrador_id: string;
-  monto_fondo: number | string;
+  /** null: fondo por definir (lo fija Administración). */
+  monto_fondo: number | string | null;
   activa: boolean;
 };
 

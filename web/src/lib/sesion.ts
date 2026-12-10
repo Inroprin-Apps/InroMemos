@@ -131,9 +131,9 @@ export function entrar() {
     provider: "google",
     options: {
       redirectTo: `${window.location.origin}${BASE_PATH}/`,
-      // hd es una sugerencia para la pantalla de Google, no un control: el
-      // que rechaza otras cuentas es el trigger de la base.
-      queryParams: { hd: "inroprin.com", prompt: "select_account" },
+      // Sin hd: hay dos dominios (@inroprin.com y @inroplas.com). El que
+      // rechaza otras cuentas es el trigger de la base.
+      queryParams: { prompt: "select_account" },
     },
   });
 }

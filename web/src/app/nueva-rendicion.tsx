@@ -74,7 +74,7 @@ export function NuevaRendicion({ persona, onCerrar }: { persona: Persona; onCerr
               <button
                 key={c.id}
                 type="button"
-                disabled={ocupadas.has(c.id)}
+                disabled={ocupadas.has(c.id) || c.monto_fondo === null}
                 onClick={async () => {
                   setError(null);
                   try {
@@ -86,7 +86,9 @@ export function NuevaRendicion({ persona, onCerrar }: { persona: Persona; onCerr
                 className={`flex w-full items-center justify-between gap-3 text-left ${botonSecundario}`}
               >
                 <span>Nueva reposición · Caja {c.numero}</span>
-                <span className="text-sm text-ink-2">{ocupadas.has(c.id) ? "Tiene una en curso" : `Fondo ${soles(c.monto_fondo)}`}</span>
+                <span className="text-sm text-ink-2">
+                  {ocupadas.has(c.id) ? "Tiene una en curso" : c.monto_fondo === null ? "Fondo por definir (Finanzas)" : `Fondo ${soles(c.monto_fondo)}`}
+                </span>
               </button>
             ))}
           </div>

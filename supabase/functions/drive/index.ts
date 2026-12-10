@@ -428,7 +428,7 @@ async function publicarMemo(memoId: string, uid: string | null, esAdmin: boolean
     const { data: emisor } = await db.from("personas").select("correo").eq("id", m.emisor_id).maybeSingle();
     const lectores = new Set(
       [emisor?.correo, m.destinatario_correo, ...(m.copias ?? []), m.unidad?.jefe_correo, m.unidad?.suplente_correo]
-        .filter((x): x is string => !!x && x.endsWith("@inroprin.com")),
+        .filter((x): x is string => !!x && /@inro(prin|plas)\.com$/.test(x)),
     );
     for (const correo of lectores) await drive.compartir(pdf.id, correo).catch((e) => console.error("compartir", e));
   }
