@@ -141,7 +141,10 @@ base para la generación de la hoja en Drive si se hace desde una PC.
 5. **Formato del memo:** revisar si cambia respecto de la caja chica.
 6. **Tipo de cambio** para los comprobantes en dólares, si se decide convertir.
 7. **Migrar los 204 memos históricos** del respaldo de foto-grama, si sirven.
-8. **Supabase gratis se pausa tras 7 días sin uso**, y tiene límites de 500 MB
+8. **Conectar INROCONTA** (validación con SUNAT de las rendiciones y la copia
+   de padrón, SSCO y SIRE): todo el código está listo y apagado; faltan los
+   pasos de configuración de [PLAN.md §5i](PLAN.md).
+9. **Supabase gratis se pausa tras 7 días sin uso**, y tiene límites de 500 MB
    de base y 1 GB de Storage. Con uso diario no pasa; el plan Pro lo evita.
 
 ---

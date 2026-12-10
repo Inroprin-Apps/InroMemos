@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { avisosDeLaHoja, estadoFila, faltan, fueraDelViaje, herencia, numeroCompleto, partirNumero, sumaQueNoCuadra, tipoCorto } from "./comprobante";
+import {
+  avisoSunat,
+  avisosDeLaHoja,
+  estadoFila,
+  faltan,
+  fueraDelViaje,
+  herencia,
+  numeroCompleto,
+  partirNumero,
+  sumaQueNoCuadra,
+  tipoCorto,
+} from "./comprobante";
 
 describe("número de comprobante", () => {
   it("separa serie y número, conservando lo que se tecleó", () => {
@@ -184,5 +195,38 @@ describe("avisosDeLaHoja", () => {
     expect(estadoFila(base, undefined, false, null, hoja)).toMatchObject({ clave: "fecha", texto: "Revisar fecha", porRevisar: true });
     expect(estadoFila({ ...base, id: "x" }, undefined, false, null, hoja)).toMatchObject({ clave: "repetido", detalle: "Está dos veces en esta rendición" });
     expect(estadoFila({ ...base, proyecto_id: null }, undefined, false, null, hoja).clave).toBe("falta");
+  });
+});
+
+describe("lo que dice SUNAT", () => {
+  const base = { id: "a", fecha: "2026-09-26", tipo_comprobante_id: "FACTURA", numero: "1", total: 10.5, proyecto_id: 1, concepto_id: 1, descartado: false };
+  const sunat = (estado: string, notas: { tipo: string }[] = []) => ({
+    estado,
+    mensaje: `m-${estado}`,
+    total: 10.5,
+    notas: notas.map((n) => ({ ...n, serie: "FC01", numero: "1", moneda: "PEN", total: -10.5 })),
+    pdf: null,
+    proveedor: null,
+  });
+
+  it("avisa nota, baja u otro monto; lo demás no", () => {
+    expect([
+      avisoSunat(sunat("nota", [{ tipo: "07" }])),
+      avisoSunat(sunat("nota", [{ tipo: "08" }])),
+      avisoSunat(sunat("baja")),
+      avisoSunat(sunat("monto")),
+    ]).toEqual(["Tiene nota de crédito", "Tiene nota de débito", "Dada de baja en SUNAT", "Otro monto en SUNAT"]);
+    expect([avisoSunat(sunat("ok")), avisoSunat(sunat("no-esta")), avisoSunat(null)]).toEqual([null, null, null]);
+  });
+
+  it("estadoFila lo muestra para revisar, y «Validado en SUNAT» cuando está bien", () => {
+    expect(estadoFila({ ...base, sunat: sunat("nota", [{ tipo: "07" }]) })).toMatchObject({
+      clave: "sunat",
+      texto: "Tiene nota de crédito",
+      detalle: "m-nota",
+      porRevisar: true,
+    });
+    expect(estadoFila({ ...base, sunat: sunat("ok") })).toMatchObject({ clave: "listo", detalle: "Validado en SUNAT" });
+    expect(estadoFila({ ...base, proyecto_id: null, sunat: sunat("baja") }).clave).toBe("falta");
   });
 });

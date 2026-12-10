@@ -237,6 +237,17 @@ export async function leerHistorial(rendicionId: string): Promise<EntradaHistori
   return exigir(r) as EntradaHistorial[];
 }
 
+/**
+ * Pide a la función «verificar» lo que dice SUNAT de los comprobantes de la
+ * rendición (vía INROCONTA). Devuelve cuántas filas cambiaron; 0 si la
+ * conexión con INROCONTA aún no está configurada.
+ */
+export async function verificarEnSunat(rendicionId: string): Promise<number> {
+  const { data, error } = await supabase().functions.invoke("verificar", { body: { rendicion_id: rendicionId } });
+  if (error) throw error;
+  return (data as { cambiados?: number } | null)?.cambiados ?? 0;
+}
+
 /** Comprobantes de esta rendición que también aparecen (mismo RUC y número) en otra. */
 export async function leerRepetidos(rendicionId: string): Promise<Map<string, string>> {
   const r = await supabase().from("comprobantes_repetidos").select("id, repetido_en").eq("rendicion_id", rendicionId);

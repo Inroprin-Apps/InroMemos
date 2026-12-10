@@ -3,7 +3,7 @@
 import { numeroCompleto, partirNumero, sumaQueNoCuadra, tipoCorto, type EstadoFila } from "@/lib/comprobante";
 import { aNumero } from "@/lib/cuentas";
 import { type CambiosComprobante } from "@/lib/datos";
-import type { Catalogos, Comprobante } from "@/lib/tipos";
+import type { Catalogos, Comprobante, Sunat } from "@/lib/tipos";
 import { IconoCheck } from "../../iconos";
 import { botonPrincipal, botonSecundario, campo } from "../../piezas";
 import { Lista, ListaProyecto, TONOS_FILA as TONOS, Texto, opcionesDeConceptos } from "../celdas";
@@ -219,6 +219,7 @@ export function Formulario({
       )}
 
       {!!c.detalle?.length && <LineasPlanilla c={c} />}
+      {c.sunat && <EnSunat s={c.sunat} />}
 
       {e.clave === "fuera" && (
         <p className="rounded-control bg-warning-soft px-3 py-2 text-[13px] text-warning-strong">
@@ -296,6 +297,44 @@ function LineasPlanilla({ c }: { c: Comprobante }) {
         Suman {suma.toFixed(2)}
         {noCuadra ? ` · el total dice ${aNumero(c.total ?? 0).toFixed(2)}: revisa la imagen` : " · cuadra con el total"}
       </p>
+    </div>
+  );
+}
+
+/** Lo que dice SUNAT de este comprobante (según INROCONTA): estado, notas, el PDF real y la ficha del proveedor. */
+function EnSunat({ s }: { s: Sunat }) {
+  const aviso = ["nota", "baja", "monto"].includes(s.estado);
+  const tono = aviso ? "text-danger-strong" : s.estado === "ok" ? "text-success-strong" : "text-ink-2";
+  const p = s.proveedor;
+  const raro = p && ((p.estado && p.estado !== "ACTIVO") || (p.condicion && p.condicion !== "HABIDO"));
+  return (
+    <div className="rounded-control border border-line px-3 py-2 text-[13px]">
+      <p className="font-semibold text-ink">
+        SUNAT: <span className={tono}>{s.estado === "ok" ? "Validado" : s.mensaje}</span>
+      </p>
+      {s.total != null && s.estado !== "ok" && <p className="text-ink-2">Total en SUNAT: {s.total.toFixed(2)}</p>}
+      {s.notas.map((n) => (
+        <p key={`${n.tipo}${n.serie}${n.numero}`} className="text-danger-strong">
+          {n.tipo === "08" ? "Nota de débito" : "Nota de crédito"} {n.serie}-{n.numero}
+          {n.total != null ? ` por ${n.moneda ?? ""} ${Math.abs(n.total).toFixed(2)}` : ""}
+        </p>
+      ))}
+      {p?.razon_social && (
+        <p className="text-ink-2">
+          {p.razon_social}
+          {raro && <span className="font-semibold text-warning-strong"> · {[p.estado, p.condicion].filter(Boolean).join(", ")}</span>}
+        </p>
+      )}
+      {s.pdf && (
+        <a
+          className="font-semibold text-primary-strong underline"
+          href={`https://drive.google.com/file/d/${encodeURIComponent(s.pdf)}/view`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          PDF de SUNAT (Drive de Contabilidad)
+        </a>
+      )}
     </div>
   );
 }
