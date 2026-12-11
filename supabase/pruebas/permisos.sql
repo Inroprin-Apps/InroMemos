@@ -117,6 +117,29 @@ select pruebas.falla(format($$
   values ('memo', '999-2026', %s, %L, 10)$$, :empresa, :'beto'),
   'no se puede crear un memo a nombre de otro');
 
+-- Sin señal el teléfono elige el id de la rendición (web/src/lib/por-crear.ts):
+-- si el primer intento llegó y la respuesta se perdió, el segundo choca con
+-- ese mismo id y la app la da por creada.
+do $$
+declare
+  choca text;
+begin
+  begin
+    insert into rendiciones (id, tipo, numero_memo, empresa_id, responsable_id, monto)
+    select '00000000-0000-4000-8000-00000000c0de', 'memo', '700-2026', id, auth.uid(), 50 from empresas where nombre = 'INROPRIN';
+    begin
+      insert into rendiciones (id, tipo, numero_memo, empresa_id, responsable_id, monto)
+      select '00000000-0000-4000-8000-00000000c0de', 'memo', '701-2026', id, auth.uid(), 50 from empresas where nombre = 'INROPRIN';
+    exception when unique_violation then
+      get stacked diagnostics choca = constraint_name;
+    end;
+    raise exception 'deshacer';
+  exception when raise_exception then
+    null;
+  end;
+  perform pruebas.ok(choca = 'rendiciones_pkey', 'una rendición se crea con el id que eligió el teléfono, y repetirla avisa que ya existe');
+end $$;
+
 insert into archivos (rendicion_id, client_id, ruta, huella, tipo_mime, tamano, estado_lectura, drive_id)
 values (:'memo_ana', gen_random_uuid(), :'memo_ana' || '/a.jpg', repeat('a', 64), 'image/jpeg', 1000, 'leido', 'trampa')
 returning id as archivo_ana \gset

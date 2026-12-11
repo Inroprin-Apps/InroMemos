@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } fro
 import { pendientesActuales } from "@/lib/cola";
 import { procesarCola } from "@/lib/envio";
 import { instalarCapturaErrores } from "@/lib/errores-web";
+import { porCrear } from "@/lib/por-crear";
 import { useBarraContraida } from "@/lib/preferencias";
 import { useSesion, type Persona } from "@/lib/sesion";
 import { Campana } from "./campana";
@@ -92,12 +93,16 @@ function Armazon({
   // Lo que quedó en el teléfono sube al abrir la app, al volver la señal, al
   // volver a la app y, mientras quede algo, cada medio minuto.
   useEffect(() => {
+    // Que el teléfono no borre las fotos guardadas cuando le falta espacio:
+    // sin este permiso, el navegador puede limpiar lo de la app sin avisar.
+    navigator.storage?.persist?.().catch(() => {});
     procesarCola();
     const alVolver = () => procesarCola();
     const alMirar = () => document.visibilityState === "visible" && procesarCola();
     window.addEventListener("online", alVolver);
     document.addEventListener("visibilitychange", alMirar);
-    const reloj = setInterval(() => pendientesActuales().some((p) => !p.bloqueado) && procesarCola(), 30_000);
+    const quedaAlgo = () => pendientesActuales().some((p) => !p.bloqueado) || porCrear().some((p) => !p.error);
+    const reloj = setInterval(() => quedaAlgo() && procesarCola(), 30_000);
     return () => {
       window.removeEventListener("online", alVolver);
       document.removeEventListener("visibilitychange", alMirar);
