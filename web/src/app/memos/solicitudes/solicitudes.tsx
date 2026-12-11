@@ -3,13 +3,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { cuando } from "@/lib/fechas";
-import { periodoViaje } from "@/lib/memo-reglas";
-import { dinero, useContextoMemos, type Contexto } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { atenderSolicitud, cancelarSolicitud, ESTADOS_SOLICITUD, rechazarSolicitud, useSolicitudes, type Solicitud } from "@/lib/solicitudes";
+import { cuando } from "@/shared/fechas";
+import { periodoViaje } from "@/modules/memos/domain/memo-reglas";
+import { dinero, useContextoMemos, type Contexto } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import {
+  atenderSolicitud,
+  cancelarSolicitud,
+  ESTADOS_SOLICITUD,
+  rechazarSolicitud,
+  useSolicitudes,
+  type Solicitud,
+} from "@/modules/memos/infrastructure/solicitudes";
 import { ConSesion } from "../../marco";
-import { Aviso, botonPrincipal, botonSecundario, campo, Etiqueta } from "../../piezas";
+import { Aviso, botonPrincipal, botonSecundario, campo, Etiqueta } from "@/shared/ui/piezas";
 import { Encabezado } from "../piezas-memo";
 
 export function SolicitudesMemo() {

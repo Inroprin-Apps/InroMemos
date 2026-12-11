@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { faltan } from "@/lib/comprobante";
-import { aNumero, cuentas, soles } from "@/lib/cuentas";
-import type { RendicionConResumen } from "@/lib/datos";
-import { cuando, fechaCorta } from "@/lib/fechas";
-import { ABIERTAS, CERRADAS, tituloRendicion, useRendiciones } from "@/lib/rendiciones";
-import type { Persona } from "@/lib/sesion";
+import { faltan } from "@/modules/rendiciones/domain/comprobante";
+import { aNumero, cuentas, soles } from "@/modules/rendiciones/domain/cuentas";
+import type { RendicionConResumen } from "@/modules/rendiciones/infrastructure/datos";
+import { cuando, fechaCorta } from "@/shared/fechas";
+import { ABIERTAS, CERRADAS, tituloRendicion, useRendiciones } from "@/modules/rendiciones/application/rendiciones";
+import type { Persona } from "@/shared/auth/sesion";
 import { NuevaRendicion } from "./nueva-rendicion";
-import { Aviso, Estado, botonPrincipal, botonSecundario } from "./piezas";
+import { Aviso, Estado, botonPrincipal, botonSecundario } from "@/shared/ui/piezas";
 import { Solicitar } from "./solicitar";
 
 type Pestana = "abiertas" | "revision" | "cerradas";

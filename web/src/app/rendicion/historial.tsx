@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { numeroCompleto, tipoCorto } from "@/lib/comprobante";
-import { leerHistorial, leerNombres, type EntradaHistorial } from "@/lib/datos";
-import { cuando } from "@/lib/fechas";
-import type { Persona } from "@/lib/sesion";
-import type { Catalogos, Comprobante } from "@/lib/tipos";
-import { IconoCerrar } from "../iconos";
-import { Aviso } from "../piezas";
+import { numeroCompleto, tipoCorto } from "@/modules/rendiciones/domain/comprobante";
+import { leerHistorial, leerNombres, type EntradaHistorial } from "@/modules/rendiciones/infrastructure/datos";
+import { cuando } from "@/shared/fechas";
+import type { Persona } from "@/shared/auth/sesion";
+import type { Catalogos, Comprobante } from "@/shared/tipos";
+import { IconoCerrar } from "@/shared/ui/iconos";
+import { Aviso } from "@/shared/ui/piezas";
 
 const CAMPOS: Record<string, string> = {
   fecha: "Fecha",

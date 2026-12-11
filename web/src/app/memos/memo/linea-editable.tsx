@@ -12,9 +12,18 @@ import {
   rucValido,
   soloDigitos,
   tipoDocumento,
-} from "@/lib/memo-reglas";
-import { FORMAS_PAGO, fichaRuc, verificarCuenta, type CambiosLinea, type Contexto, type Contribuyente, type FormaPago, type Linea } from "@/lib/memos";
-import { campo, Etiqueta, type Tono } from "../../piezas";
+} from "@/modules/memos/domain/memo-reglas";
+import {
+  FORMAS_PAGO,
+  fichaRuc,
+  verificarCuenta,
+  type CambiosLinea,
+  type Contexto,
+  type Contribuyente,
+  type FormaPago,
+  type Linea,
+} from "@/modules/memos/infrastructure/memos";
+import { campo, Etiqueta, type Tono } from "@/shared/ui/piezas";
 import { etiqueta } from "./comun";
 
 // Una línea de pago editable: a quién, cuánto, a qué cuenta y el estado de esa cuenta.

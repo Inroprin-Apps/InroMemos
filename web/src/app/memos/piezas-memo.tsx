@@ -2,11 +2,29 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { ruta } from "@/lib/base";
-import { enmascarar, periodoViaje, proximoCiclo, textoCorte, textoDia, textoHora, CORTE_POR_DEFECTO, type ReglasCorte } from "@/lib/memo-reglas";
-import { ENTREGA_VIATICOS, ESTADOS_MEMO, ESTADOS_PAGO, dinero, type EstadoMemo, type EstadoPago, type Linea, type Memo } from "@/lib/memos";
-import { IconoReloj } from "../iconos";
-import { Etiqueta } from "../piezas";
+import { ruta } from "@/shared/config/base";
+import {
+  enmascarar,
+  periodoViaje,
+  proximoCiclo,
+  textoCorte,
+  textoDia,
+  textoHora,
+  CORTE_POR_DEFECTO,
+  type ReglasCorte,
+} from "@/modules/memos/domain/memo-reglas";
+import {
+  ENTREGA_VIATICOS,
+  ESTADOS_MEMO,
+  ESTADOS_PAGO,
+  dinero,
+  type EstadoMemo,
+  type EstadoPago,
+  type Linea,
+  type Memo,
+} from "@/modules/memos/infrastructure/memos";
+import { IconoReloj } from "@/shared/ui/iconos";
+import { Etiqueta } from "@/shared/ui/piezas";
 
 /** Chip de estado: la palabra y el color dicen lo mismo. */
 export function ChipEstado({ estado }: { estado: EstadoMemo }) {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { CambiosComprobante } from "@/lib/datos";
-import type { Catalogos, Comprobante } from "@/lib/tipos";
+import type { CambiosComprobante } from "@/modules/rendiciones/infrastructure/datos";
+import type { Catalogos, Comprobante } from "@/shared/tipos";
 import { ListaProyecto, celda } from "./celdas";
 
 // Lo que se hace a varios comprobantes a la vez: el proyecto general y las acciones en bloque.

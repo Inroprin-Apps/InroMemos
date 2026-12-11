@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { Persona } from "@/lib/sesion";
-import { empezarVerComo, leerMiSuplantacion, leerParaVerComo, volverAMiCuenta, type MiSuplantacion, type ParaVerComo } from "@/lib/ver-como";
-import { IconoCerrar } from "./iconos";
-import { Aviso, campo } from "./piezas";
+import type { Persona } from "@/shared/auth/sesion";
+import { empezarVerComo, leerMiSuplantacion, leerParaVerComo, volverAMiCuenta, type MiSuplantacion, type ParaVerComo } from "@/shared/auth/ver-como";
+import { IconoCerrar } from "@/shared/ui/iconos";
+import { Aviso, campo } from "@/shared/ui/piezas";
 
 /** La franja de arriba mientras la sesión es prestada: nunca se olvida que no eres tú. */
 export function FranjaVerComo({ persona }: { persona: Persona }) {

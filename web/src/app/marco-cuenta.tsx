@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useContextoMemos } from "@/lib/memos";
-import { salir, type Persona } from "@/lib/sesion";
+import { useContextoMemos } from "@/modules/memos/infrastructure/memos";
+import { salir, type Persona } from "@/shared/auth/sesion";
 import { DialogoVerComo } from "./ver-como";
-import { IconoSalir } from "./iconos";
+import { IconoSalir } from "@/shared/ui/iconos";
 
 // La marca, quién está dentro (sus iniciales y su menú) y el botón de salir.
 

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { nombreArea, type Contexto, type Unidad } from "@/lib/memos";
-import { agregarUsuario, guardarUsuario, ponerEnUnidad, sacarDeUnidad, type PermisoTipo, type UsuarioMemo } from "@/lib/memos-admin";
-import { revisarConfiguracion } from "@/lib/revision-config";
+import { nombreArea, type Contexto, type Unidad } from "@/modules/memos/infrastructure/memos";
+import { agregarUsuario, guardarUsuario, ponerEnUnidad, sacarDeUnidad, type PermisoTipo, type UsuarioMemo } from "@/modules/memos/infrastructure/memos-admin";
+import { revisarConfiguracion } from "@/modules/memos/application/revision-config";
 import { Interruptor } from "../../administracion";
-import { botonPrincipal, campoSuelto } from "../../piezas";
+import { botonPrincipal, campoSuelto } from "@/shared/ui/piezas";
 import { Tarjeta } from "../piezas-memo";
 
 // Quién usa los memos: las unidades (aprobación y jefes), las personas con sus funciones y la revisión de lo que falta configurar.

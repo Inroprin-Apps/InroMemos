@@ -68,7 +68,7 @@ Teléfono / PC — web/ (Next.js estático en Vercel, https://inromemos.vercel.a
 | Datos | Supabase (Postgres + RLS) | Trazabilidad real: historial de cada cambio, quién y cuándo |
 | Publicación | Vercel, exportación estática | Sin servidor propio que mantener; Supabase hace de backend. Vista previa de cada cambio antes de unirlo (antes GitHub Pages, hoy solo redirige) |
 | Lectura | Función de Supabase con Gemini, al subir | Inmediata; la clave no sale del servidor; el teléfono no carga con la lectura. Antes se pensó en un programa en la PC: se descartó porque obligaba a esperar |
-| Sin señal | Cola en IndexedDB + service worker; rendiciones por crear (`lib/por-crear.ts`) | Se captura en obra o en viaje, e incluso se abre la rendición sin señal (el id lo elige el teléfono); al volver la señal se crea primero la rendición y después suben y se leen sus fotos. La app pide al navegador guardado persistente (`navigator.storage.persist`) para que no borre las fotos por falta de espacio. En iPhone solo sube con la app abierta |
+| Sin señal | Cola en IndexedDB + service worker; rendiciones por crear (`modules/rendiciones/application/por-crear.ts`) | Se captura en obra o en viaje, e incluso se abre la rendición sin señal (el id lo elige el teléfono); al volver la señal se crea primero la rendición y después suben y se leen sus fotos. La app pide al navegador guardado persistente (`navigator.storage.persist`) para que no borre las fotos por falta de espacio. En iPhone solo sube con la app abierta |
 | Visibilidad | Cada persona ve lo suyo; administración ve todo | Pedido explícito |
 | Borrar | No existe: se **descarta** (queda en el historial) | Trazabilidad |
 | Editar | Solo en `abierta` u `observada`; enviada se bloquea | Lo hacen cumplir los triggers, no la pantalla |
@@ -96,10 +96,18 @@ rendición**, devuelve, o aprueba.
   (revisión con imagen y decisiones de administración).
 - `bandeja/`, `cajas/`, `catalogos/`, `personas/`, `reportes/`: administración.
 
-**`web/src/lib/`**: datos (`datos.ts`, `admin.ts`), cuentas (`cuentas.ts`),
-reglas de una fila (`comprobante.ts`), errores en palabras (`errores-de-base.ts`),
-subida y cola sin señal (`subida.ts`, `cola.ts`, `envio.ts`), Excel
-(`hoja-excel.ts`), reportes, sesión y fechas. Lo puro tiene pruebas (Vitest).
+**`web/src/modules/<tema>/`** y **`web/src/shared/`**: el mismo orden que
+INROCONTA (desde el 11-dic-2026; antes todo estaba suelto en `web/src/lib/`).
+Cada tema (`rendiciones`, `memos`, `trabajadores`, `administracion`) tiene
+`domain/` (reglas puras: `comprobante.ts`, `cuentas.ts`, `memo-reglas.ts`),
+`application/` (lo que coordina: `rendiciones.ts`, `envio.ts`, `por-crear.ts`)
+e `infrastructure/` (lo que habla con afuera: `datos.ts`, `subida.ts`,
+`cola.ts`, `hoja-excel.ts`, `memos.ts`). `shared/` es lo común: cliente de
+Supabase y errores en palabras, sesión, tipos, fechas, dinero y piezas de UI.
+`npm run depcruise` (también en el CI) vigila que nadie cruce: el dominio no
+importa React ni Supabase, un tema no usa la infraestructura de otro, shared
+no conoce temas y no hay ciclos. Lo puro tiene pruebas (Vitest), al lado de
+cada archivo.
 
 **`supabase/`**: migraciones, pruebas de permisos (`pruebas/correr.sh`, 62
 verificaciones contra un Postgres que imita a Supabase) y la función `leer`

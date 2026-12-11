@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { BASE_PATH } from "./src/lib/base";
+import { BASE_PATH } from "./src/shared/config/base";
 
 // Sitio estático (GitHub Pages o Vercel): Supabase hace de
 // servidor, así que no hay código propio corriendo en ningún lado.

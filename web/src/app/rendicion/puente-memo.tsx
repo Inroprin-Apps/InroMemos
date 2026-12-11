@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { memoDesdeRendicion, useContextoMemos, ESTADOS_MEMO, type Memo } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { supabase } from "@/lib/supabase";
-import { Aviso, botonPrincipal, campoSuelto } from "../piezas";
+import { memoDesdeRendicion, useContextoMemos, ESTADOS_MEMO, type Memo } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { supabase } from "@/shared/supabase/supabase";
+import { Aviso, botonPrincipal, campoSuelto } from "@/shared/ui/piezas";
 
 /**
  * El puente entre una rendición y la Plataforma de Memorandums. Aprobada la

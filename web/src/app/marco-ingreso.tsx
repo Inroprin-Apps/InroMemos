@@ -3,14 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ruta } from "@/lib/base";
-import { usePendientes } from "@/lib/cola";
-import { useEnLinea } from "@/lib/conexion";
-import { procesarCola } from "@/lib/envio";
-import { tituloRendicion, useRendiciones } from "@/lib/rendiciones";
-import { entrar } from "@/lib/sesion";
-import { IconoSinSenal } from "./iconos";
-import { Aviso, botonPrincipal } from "./piezas";
+import { ruta } from "@/shared/config/base";
+import { usePendientes } from "@/modules/rendiciones/infrastructure/cola";
+import { useEnLinea } from "@/shared/conexion";
+import { procesarCola } from "@/modules/rendiciones/application/envio";
+import { tituloRendicion, useRendiciones } from "@/modules/rendiciones/application/rendiciones";
+import { entrar } from "@/shared/auth/sesion";
+import { IconoSinSenal } from "@/shared/ui/iconos";
+import { Aviso, botonPrincipal } from "@/shared/ui/piezas";
 
 // La pantalla de ingreso y la lista de lo que falta subir desde el teléfono.
 

@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
-import { ESTADOS_PAGO, aprobarMemo, dinero, publicarMemo, useContextoMemos, type EstadoPago, type Memo } from "@/lib/memos";
-import { memosLeidosEn, recargarMemos, useMemos } from "@/lib/memos-almacen";
-import type { Persona } from "@/lib/sesion";
-import { IconoBajar, IconoBuscar, IconoMas, IconoPulso, IconoSincronizar } from "../iconos";
+import { ESTADOS_PAGO, aprobarMemo, dinero, publicarMemo, useContextoMemos, type EstadoPago, type Memo } from "@/modules/memos/infrastructure/memos";
+import { memosLeidosEn, recargarMemos, useMemos } from "@/modules/memos/infrastructure/memos-almacen";
+import type { Persona } from "@/shared/auth/sesion";
+import { IconoBajar, IconoBuscar, IconoMas, IconoPulso, IconoSincronizar } from "@/shared/ui/iconos";
 import { ConSesion } from "../marco";
 import { marcarPestanaPanel } from "../marco-estado";
-import { Aviso, botonPrincipal, botonSecundario, campoSuelto } from "../piezas";
+import { Aviso, botonPrincipal, botonSecundario, campoSuelto } from "@/shared/ui/piezas";
 import { ConfirmarAprobacion, Fila } from "./panel-fila";
 import { PanelLateral } from "./panel-lateral";
 import {

@@ -1,11 +1,11 @@
 "use client";
 
 import { type ReactNode } from "react";
-import { proximoCiclo, textoCorte, textoDia, type ReglasCorte } from "@/lib/memo-reglas";
-import { espera, type Contexto, type Memo } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { IconoCheck, IconoDerecha, IconoReloj } from "../iconos";
-import { botonPrincipal, campoSuelto, Etiqueta } from "../piezas";
+import { proximoCiclo, textoCorte, textoDia, type ReglasCorte } from "@/modules/memos/domain/memo-reglas";
+import { espera, type Contexto, type Memo } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { IconoCheck, IconoDerecha, IconoReloj } from "@/shared/ui/iconos";
+import { botonPrincipal, campoSuelto, Etiqueta } from "@/shared/ui/piezas";
 import { vencido } from "./panel-logica";
 
 // Lo de arriba del panel: el saludo con lo que te toca, las cifras, el aviso del corte y los selectores de filtro.

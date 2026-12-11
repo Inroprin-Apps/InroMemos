@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { Persona } from "@/lib/sesion";
+import type { Persona } from "@/shared/auth/sesion";
 import { ConSesion } from "./marco";
 import type { Activo } from "./marco-estado";
-import { Aviso } from "./piezas";
+import { Aviso } from "@/shared/ui/piezas";
 
 /** El marco de las pantallas de administración: título, y nada para quien no lo es. */
 export function PaginaAdmin({

@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { medirCorte, proximoCiclo, textoDia, textoHora } from "@/lib/memo-reglas";
-import { dinero, leerKpis, leerKpisPagos, useContextoMemos, type Kpis, type KpisPagos } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { TEXTO_ACCION, type Accion } from "@/lib/valoracion";
+import { medirCorte, proximoCiclo, textoDia, textoHora } from "@/modules/memos/domain/memo-reglas";
+import { dinero, leerKpis, leerKpisPagos, useContextoMemos, type Kpis, type KpisPagos } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { TEXTO_ACCION, type Accion } from "@/shared/valoracion";
 import { ConSesion } from "../../marco";
 import { veKpis } from "../../marco-menu";
-import { Aviso, campoSuelto, Etiqueta } from "../../piezas";
+import { Aviso, campoSuelto, Etiqueta } from "@/shared/ui/piezas";
 import { Encabezado, Kpi, Tarjeta } from "../piezas-memo";
 
 export function KpisMemos() {

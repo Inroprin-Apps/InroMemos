@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { cerrarValoracion, TEXTO_ACCION, usePedidoDeValoracion, valorar } from "@/lib/valoracion";
-import { IconoCerrar } from "./iconos";
+import { cerrarValoracion, TEXTO_ACCION, usePedidoDeValoracion, valorar } from "@/shared/valoracion";
+import { IconoCerrar } from "@/shared/ui/iconos";
 
 const ESCALA = [
   { n: 1, texto: "Muy mal" },

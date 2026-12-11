@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { cambiarCaja, crearCaja, leerCajas, leerPersonas, type PersonaCompleta } from "@/lib/admin";
-import { useCatalogos } from "@/lib/catalogos";
-import { aNumero, soles } from "@/lib/cuentas";
-import { EN_CURSO, useRendiciones } from "@/lib/rendiciones";
-import type { Caja } from "@/lib/tipos";
+import { cambiarCaja, crearCaja, leerCajas, leerPersonas, type PersonaCompleta } from "@/modules/administracion/infrastructure/admin";
+import { useCatalogos } from "@/modules/rendiciones/application/catalogos";
+import { aNumero, soles } from "@/modules/rendiciones/domain/cuentas";
+import { EN_CURSO, useRendiciones } from "@/modules/rendiciones/application/rendiciones";
+import type { Caja } from "@/shared/tipos";
 import { Interruptor, PaginaAdmin, cabeceraAdmin, tablaAdmin } from "../administracion";
-import { Aviso, botonPrincipal, botonSecundario, campo } from "../piezas";
+import { Aviso, botonPrincipal, botonSecundario, campo } from "@/shared/ui/piezas";
 import { Lista, Texto, celda } from "../rendicion/celdas";
 
 export function Cajas() {

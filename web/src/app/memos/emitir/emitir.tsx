@@ -2,11 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { crearBorrador, leerMiIrp, nombreArea, ordenAreas, useContextoMemos, type TipoMemo } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { IconoBuscar } from "../../iconos";
+import { crearBorrador, leerMiIrp, nombreArea, ordenAreas, useContextoMemos, type TipoMemo } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { IconoBuscar } from "@/shared/ui/iconos";
 import { ConSesion } from "../../marco";
-import { Aviso, botonPrincipal, campo } from "../../piezas";
+import { Aviso, botonPrincipal, campo } from "@/shared/ui/piezas";
 import { AvisoCorte, ChipPropuesta, Encabezado, Tarjeta } from "../piezas-memo";
 
 export function EmitirMemo() {

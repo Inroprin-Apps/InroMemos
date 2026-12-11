@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { quitar, usePendientes } from "@/lib/cola";
-import { herencia } from "@/lib/comprobante";
-import { useEnLinea } from "@/lib/conexion";
-import { capturar, reintentar } from "@/lib/envio";
-import type { Persona } from "@/lib/sesion";
-import type { Comprobante, Rendicion } from "@/lib/tipos";
-import { IconoCamara, IconoSinSenal, IconoSubir } from "../iconos";
-import { Aviso, botonPrincipal, botonSecundario } from "../piezas";
+import { quitar, usePendientes } from "@/modules/rendiciones/infrastructure/cola";
+import { herencia } from "@/modules/rendiciones/domain/comprobante";
+import { useEnLinea } from "@/shared/conexion";
+import { capturar, reintentar } from "@/modules/rendiciones/application/envio";
+import type { Persona } from "@/shared/auth/sesion";
+import type { Comprobante, Rendicion } from "@/shared/tipos";
+import { IconoCamara, IconoSinSenal, IconoSubir } from "@/shared/ui/iconos";
+import { Aviso, botonPrincipal, botonSecundario } from "@/shared/ui/piezas";
 
 /**
  * Lo que se captura va primero a la cola del teléfono (lib/cola.ts) y de ahí

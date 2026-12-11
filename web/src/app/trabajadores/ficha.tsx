@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { Catalogo } from "@/lib/tipos";
+import type { Catalogo } from "@/shared/tipos";
 import {
   cambiarTrabajador,
   codigoIrp,
@@ -14,9 +14,9 @@ import {
   type Empresa,
   type Irp,
   type Trabajador,
-} from "@/lib/trabajadores";
-import { IconoCerrar } from "../iconos";
-import { Aviso, botonPrincipal, botonSecundario, campo } from "../piezas";
+} from "@/modules/trabajadores/infrastructure/trabajadores";
+import { IconoCerrar } from "@/shared/ui/iconos";
+import { Aviso, botonPrincipal, botonSecundario, campo } from "@/shared/ui/piezas";
 
 // La ficha de un trabajador (o uno nuevo): sus datos, su área y su jefe.
 

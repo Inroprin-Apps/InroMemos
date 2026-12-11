@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
-import { ruta } from "@/lib/base";
+import { ruta } from "@/shared/config/base";
 import { Marco } from "./marco";
 import { RegistroSW } from "./registro-sw";
 

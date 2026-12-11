@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ENTREGA_VIATICOS, leerDirectorio, redactar, type CambiosMemo, type Contexto, type Memo } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { botonPrincipal, campo } from "../../piezas";
+import { ENTREGA_VIATICOS, leerDirectorio, redactar, type CambiosMemo, type Contexto, type Memo } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { botonPrincipal, campo } from "@/shared/ui/piezas";
 import { ChipPropuesta, Tarjeta } from "../piezas-memo";
 import { etiqueta } from "./comun";
 

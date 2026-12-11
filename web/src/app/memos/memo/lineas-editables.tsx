@@ -1,9 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { ENTREGA_VIATICOS, agregarLinea, dinero, quitarLinea, type CambiosLinea, type Contexto, type Linea, type Memo } from "@/lib/memos";
-import { IconoMas } from "../../iconos";
-import { botonSecundario } from "../../piezas";
+import {
+  ENTREGA_VIATICOS,
+  agregarLinea,
+  dinero,
+  quitarLinea,
+  type CambiosLinea,
+  type Contexto,
+  type Linea,
+  type Memo,
+} from "@/modules/memos/infrastructure/memos";
+import { IconoMas } from "@/shared/ui/iconos";
+import { botonSecundario } from "@/shared/ui/piezas";
 import { Tarjeta } from "../piezas-memo";
 import { LineaEditable } from "./linea-editable";
 

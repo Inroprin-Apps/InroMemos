@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { leerParaReporte, leerPersonas, type FilaReporte } from "@/lib/admin";
-import { useCatalogos } from "@/lib/catalogos";
-import { tipoCorto } from "@/lib/comprobante";
-import { soles } from "@/lib/cuentas";
-import { descargarTabla } from "@/lib/hoja-excel";
-import { ESTADOS_REPORTE, agrupar, type Agrupar } from "@/lib/reportes";
-import type { Catalogos as Listas } from "@/lib/tipos";
+import { leerParaReporte, leerPersonas, type FilaReporte } from "@/modules/administracion/infrastructure/admin";
+import { useCatalogos } from "@/modules/rendiciones/application/catalogos";
+import { tipoCorto } from "@/modules/rendiciones/domain/comprobante";
+import { soles } from "@/modules/rendiciones/domain/cuentas";
+import { descargarTabla } from "@/modules/rendiciones/infrastructure/hoja-excel";
+import { ESTADOS_REPORTE, agrupar, type Agrupar } from "@/modules/administracion/application/reportes";
+import type { Catalogos as Listas } from "@/shared/tipos";
 import { PaginaAdmin, cabeceraAdmin, tablaAdmin } from "../administracion";
-import { IconoBajar } from "../iconos";
+import { IconoBajar } from "@/shared/ui/iconos";
 import { Indicador, Pestanita } from "../mis-rendiciones";
-import { Aviso, botonSecundario, campo } from "../piezas";
+import { Aviso, botonSecundario, campo } from "@/shared/ui/piezas";
 
 export function Reportes() {
   return (

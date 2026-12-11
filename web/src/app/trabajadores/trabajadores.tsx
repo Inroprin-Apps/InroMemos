@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useCatalogos } from "@/lib/catalogos";
-import { cambiarIrp, codigoIrp, leerIrps, leerTrabajadores, type Empresa, type Irp, type Trabajador } from "@/lib/trabajadores";
+import { useCatalogos } from "@/modules/rendiciones/application/catalogos";
+import { cambiarIrp, codigoIrp, leerIrps, leerTrabajadores, type Empresa, type Irp, type Trabajador } from "@/modules/trabajadores/infrastructure/trabajadores";
 import { PaginaAdmin } from "../administracion";
-import { Aviso, Etiqueta, botonPrincipal, campoSuelto } from "../piezas";
+import { Aviso, Etiqueta, botonPrincipal, campoSuelto } from "@/shared/ui/piezas";
 import { SIN_IRP, TarjetaIrp } from "./areas";
 import { Panel } from "./ficha";
 

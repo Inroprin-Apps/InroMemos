@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { esNuevo, textoAviso, useMisAvisos } from "@/lib/avisos";
-import { cuando } from "@/lib/fechas";
-import type { Persona } from "@/lib/sesion";
-import { IconoCampana } from "./iconos";
+import { esNuevo, textoAviso, useMisAvisos } from "@/modules/memos/infrastructure/avisos";
+import { cuando } from "@/shared/fechas";
+import type { Persona } from "@/shared/auth/sesion";
+import { IconoCampana } from "@/shared/ui/iconos";
 
 /**
  * La campana, al lado de la cuenta: los avisos de memos que te llegan (los

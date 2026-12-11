@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ESTADOS_PAGO, registrarEstadoPago, type EstadoPago, type Memo } from "@/lib/memos";
-import { botonPrincipal, campo } from "../../piezas";
+import { ESTADOS_PAGO, registrarEstadoPago, type EstadoPago, type Memo } from "@/modules/memos/infrastructure/memos";
+import { botonPrincipal, campo } from "@/shared/ui/piezas";
 import { Tarjeta } from "../piezas-memo";
 
 const SIGUIENTE: Record<string, EstadoPago[]> = {

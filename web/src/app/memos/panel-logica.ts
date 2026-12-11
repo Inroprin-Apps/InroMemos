@@ -1,5 +1,5 @@
-import { ESTADOS_MEMO, ESTADOS_PAGO, espera, type Contexto, type EstadoPago, type Memo } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
+import { ESTADOS_MEMO, ESTADOS_PAGO, espera, type Contexto, type EstadoPago, type Memo } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
 
 // Lo que el panel calcula sin pintar nada: pestañas, filtros (en la URL), fechas en Lima, vencidos y el CSV.
 

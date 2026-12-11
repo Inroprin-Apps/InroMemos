@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FallaDeBase } from "@/lib/errores-de-base";
-import { useContextoMemos } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { supabase } from "@/lib/supabase";
+import { FallaDeBase } from "@/shared/supabase/errores-de-base";
+import { useContextoMemos } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { supabase } from "@/shared/supabase/supabase";
 import { ConSesion } from "../../marco";
-import { Aviso, botonPrincipal, botonSecundario } from "../../piezas";
+import { Aviso, botonPrincipal, botonSecundario } from "@/shared/ui/piezas";
 import { Encabezado, Tarjeta } from "../piezas-memo";
 
 export function CuentasPorVerificar() {

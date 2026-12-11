@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { numeroCompleto, partirNumero, tipoCorto, type EstadoFila } from "@/lib/comprobante";
-import { aNumero } from "@/lib/cuentas";
-import type { CambiosComprobante } from "@/lib/datos";
-import type { Archivo, Catalogos, Comprobante } from "@/lib/tipos";
+import { numeroCompleto, partirNumero, tipoCorto, type EstadoFila } from "@/modules/rendiciones/domain/comprobante";
+import { aNumero } from "@/modules/rendiciones/domain/cuentas";
+import type { CambiosComprobante } from "@/modules/rendiciones/infrastructure/datos";
+import type { Archivo, Catalogos, Comprobante } from "@/shared/tipos";
 import { Lista, ListaProyecto, Miniatura, TONOS_FILA as TONOS, Texto, celda, celdaChica, celdaFalta, type Opcion } from "./celdas";
 
 // Un comprobante de la hoja: sus campos, su estado, y cómo se ve como fila (computadora) o tarjeta (teléfono).
