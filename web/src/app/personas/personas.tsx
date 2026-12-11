@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { cambiarPersona, leerPersonas, type PersonaCompleta } from "@/lib/admin";
-import { useCatalogos } from "@/lib/catalogos";
-import { fechaCorta } from "@/lib/fechas";
-import type { Persona } from "@/lib/sesion";
+import { cambiarPersona, leerPersonas, type PersonaCompleta } from "@/modules/administracion/infrastructure/admin";
+import { useCatalogos } from "@/modules/rendiciones/application/catalogos";
+import { fechaCorta } from "@/shared/fechas";
+import type { Persona } from "@/shared/auth/sesion";
 import { Interruptor, PaginaAdmin, cabeceraAdmin, tablaAdmin } from "../administracion";
-import { Aviso, campoSuelto } from "../piezas";
+import { Aviso, campoSuelto } from "@/shared/ui/piezas";
 import { Lista, Texto, celda } from "../rendicion/celdas";
 
 export function Personas() {

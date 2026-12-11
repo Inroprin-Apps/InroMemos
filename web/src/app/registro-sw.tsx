@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { BASE_PATH } from "@/lib/base";
+import { BASE_PATH } from "@/shared/config/base";
 
 /** Instala la cáscara de la app para que abra sin señal. Solo en lo publicado. */
 export function RegistroSW() {

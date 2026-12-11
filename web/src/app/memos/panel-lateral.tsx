@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { periodoViaje } from "@/lib/memo-reglas";
-import { corrido, lineaDeTiempo, type Paso } from "@/lib/memo-linea";
+import { periodoViaje } from "@/modules/memos/domain/memo-reglas";
+import { corrido, lineaDeTiempo, type Paso } from "@/modules/memos/domain/memo-linea";
 import {
   ENTREGA_VIATICOS,
   dinero,
@@ -15,9 +15,9 @@ import {
   type Linea,
   type Memo,
   type MemoSustento,
-} from "@/lib/memos";
-import { IconoCerrar } from "../iconos";
-import { Aviso, botonPrincipal, botonSecundario } from "../piezas";
+} from "@/modules/memos/infrastructure/memos";
+import { IconoCerrar } from "@/shared/ui/iconos";
+import { Aviso, botonPrincipal, botonSecundario } from "@/shared/ui/piezas";
 import { ChipEstado, ChipPago } from "./piezas-memo";
 
 type Detalle = { memo: Memo; lineas: Linea[]; eventos: Evento[]; sustentos: MemoSustento[] };

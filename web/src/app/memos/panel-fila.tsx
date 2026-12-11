@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { cuando } from "@/lib/fechas";
-import { proximoCiclo } from "@/lib/memo-reglas";
-import { dinero, espera, type Contexto, type Memo } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { IconoBajar, IconoCarpeta } from "../iconos";
-import { botonPrincipal, botonSecundario } from "../piezas";
+import { cuando } from "@/shared/fechas";
+import { proximoCiclo } from "@/modules/memos/domain/memo-reglas";
+import { dinero, espera, type Contexto, type Memo } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { IconoBajar, IconoCarpeta } from "@/shared/ui/iconos";
+import { botonPrincipal, botonSecundario } from "@/shared/ui/piezas";
 import { ChipEstado, ChipPago, ChipPropuesta } from "./piezas-memo";
 import { drive, espera_ } from "./panel-logica";
 

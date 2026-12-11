@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { reportarError } from "@/lib/errores-web";
+import { reportarError } from "@/shared/errores-web";
 
 /**
  * Si falla el marco mismo (el layout), no hay estilos ni menú: una página

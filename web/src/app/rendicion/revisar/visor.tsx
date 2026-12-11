@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { Archivo } from "@/lib/tipos";
-import { IconoGirar } from "../../iconos";
+import type { Archivo } from "@/shared/tipos";
+import { IconoGirar } from "@/shared/ui/iconos";
 import { enlaceDrive, useEnlaces, vistaDrive } from "../celdas";
 
 // El visor del archivo del comprobante (PDF o foto), al lado del formulario.

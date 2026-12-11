@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { leerRepetidosPorRendicion, cerrarRendicion } from "@/lib/admin";
-import { faltan } from "@/lib/comprobante";
-import { aNumero, cuentas, soles } from "@/lib/cuentas";
-import type { RendicionConResumen } from "@/lib/datos";
-import { publicarEnDrive } from "@/lib/drive";
-import { cuando } from "@/lib/fechas";
-import { CERRADAS, recargarRendiciones, tituloRendicion, useRendiciones } from "@/lib/rendiciones";
+import { leerRepetidosPorRendicion, cerrarRendicion } from "@/modules/administracion/infrastructure/admin";
+import { faltan } from "@/modules/rendiciones/domain/comprobante";
+import { aNumero, cuentas, soles } from "@/modules/rendiciones/domain/cuentas";
+import type { RendicionConResumen } from "@/modules/rendiciones/infrastructure/datos";
+import { publicarEnDrive } from "@/modules/rendiciones/infrastructure/drive";
+import { cuando } from "@/shared/fechas";
+import { CERRADAS, recargarRendiciones, tituloRendicion, useRendiciones } from "@/modules/rendiciones/application/rendiciones";
 import { PaginaAdmin, cabeceraAdmin, tablaAdmin } from "../administracion";
 import { Indicador, Pestanita } from "../mis-rendiciones";
-import { Aviso, Estado, Etiqueta, botonPrincipal, botonSecundario, campoSuelto, type Tono } from "../piezas";
+import { Aviso, Estado, Etiqueta, botonPrincipal, botonSecundario, campoSuelto, type Tono } from "@/shared/ui/piezas";
 
 type Pestana = "enviada" | "observada" | "aprobada" | "cerradas" | "todas";
 

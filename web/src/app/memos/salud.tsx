@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { leerSalud, type Salud } from "@/lib/memos-admin";
-import { type Contexto } from "@/lib/memos";
-import { useMemos } from "@/lib/memos-almacen";
-import { supabase } from "@/lib/supabase";
-import { IconoCerrar } from "../iconos";
-import { Etiqueta } from "../piezas";
+import { leerSalud, type Salud } from "@/modules/memos/infrastructure/memos-admin";
+import { type Contexto } from "@/modules/memos/infrastructure/memos";
+import { useMemos } from "@/modules/memos/infrastructure/memos-almacen";
+import { supabase } from "@/shared/supabase/supabase";
+import { IconoCerrar } from "@/shared/ui/iconos";
+import { Etiqueta } from "@/shared/ui/piezas";
 
 const HORA = 3600e3;
 

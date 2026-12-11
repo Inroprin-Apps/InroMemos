@@ -2,12 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { pendientesActuales } from "@/lib/cola";
-import { procesarCola } from "@/lib/envio";
-import { instalarCapturaErrores } from "@/lib/errores-web";
-import { porCrear } from "@/lib/por-crear";
-import { useBarraContraida } from "@/lib/preferencias";
-import { useSesion, type Persona } from "@/lib/sesion";
+import { pendientesActuales } from "@/modules/rendiciones/infrastructure/cola";
+import { procesarCola } from "@/modules/rendiciones/application/envio";
+import { instalarCapturaErrores } from "@/shared/errores-web";
+import { porCrear } from "@/modules/rendiciones/application/por-crear";
+import { useBarraContraida } from "@/shared/preferencias";
+import { useSesion, type Persona } from "@/shared/auth/sesion";
 import { Campana } from "./campana";
 import { FranjaVerComo } from "./ver-como";
 import { NuevaRendicion } from "./nueva-rendicion";

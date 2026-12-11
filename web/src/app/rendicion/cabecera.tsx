@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { tipoCorto } from "@/lib/comprobante";
-import { aNumero, soles, type cuentas } from "@/lib/cuentas";
-import type { cambiarRendicion } from "@/lib/datos";
-import { periodoViaje } from "@/lib/memo-reglas";
-import { tituloRendicion } from "@/lib/rendiciones";
-import type { Caja, Catalogos, Rendicion } from "@/lib/tipos";
-import { Estado } from "../piezas";
+import { tipoCorto } from "@/modules/rendiciones/domain/comprobante";
+import { aNumero, soles, type cuentas } from "@/modules/rendiciones/domain/cuentas";
+import type { cambiarRendicion } from "@/modules/rendiciones/infrastructure/datos";
+import { periodoViaje } from "@/modules/memos/domain/memo-reglas";
+import { tituloRendicion } from "@/modules/rendiciones/application/rendiciones";
+import type { Caja, Catalogos, Rendicion } from "@/shared/tipos";
+import { Estado } from "@/shared/ui/piezas";
 import { Texto, celdaBase } from "./celdas";
 
 type Cuentas = ReturnType<typeof cuentas>;

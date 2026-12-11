@@ -16,11 +16,11 @@ import {
   type Contexto,
   type Linea,
   type Revision,
-} from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { IconoBajar, IconoCarpeta } from "../../iconos";
+} from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { IconoBajar, IconoCarpeta } from "@/shared/ui/iconos";
 import { ConSesion } from "../../marco";
-import { Aviso, botonSecundario } from "../../piezas";
+import { Aviso, botonSecundario } from "@/shared/ui/piezas";
 import { AvisoCorte, ChipEstado, ChipPago, ChipPropuesta, Encabezado, Papel, Tarjeta } from "../piezas-memo";
 import { Acciones, Enviar } from "./acciones";
 import { type Datos } from "./comun";

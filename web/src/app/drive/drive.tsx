@@ -2,10 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BASE_PATH } from "@/lib/base";
-import { estadoDrive, idDeCarpeta, irAConectar, terminarConexion, type EstadoDrive } from "@/lib/drive";
+import { BASE_PATH } from "@/shared/config/base";
+import { estadoDrive, idDeCarpeta, irAConectar, terminarConexion, type EstadoDrive } from "@/modules/rendiciones/infrastructure/drive";
 import { PaginaAdmin } from "../administracion";
-import { Aviso, botonPrincipal, botonSecundario, campo } from "../piezas";
+import { Aviso, botonPrincipal, botonSecundario, campo } from "@/shared/ui/piezas";
 
 const rotulo = "block text-sm font-medium text-ink-2";
 

@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { avisosDeLaHoja, estadoFila, numeroCompleto, type Viaje } from "@/lib/comprobante";
-import { aNumero, soles } from "@/lib/cuentas";
-import type { CambiosComprobante } from "@/lib/datos";
-import type { Archivo, Catalogos, Comprobante } from "@/lib/tipos";
-import { IconoBuscar } from "../iconos";
+import { avisosDeLaHoja, estadoFila, numeroCompleto, type Viaje } from "@/modules/rendiciones/domain/comprobante";
+import { aNumero, soles } from "@/modules/rendiciones/domain/cuentas";
+import type { CambiosComprobante } from "@/modules/rendiciones/infrastructure/datos";
+import type { Archivo, Catalogos, Comprobante } from "@/shared/tipos";
+import { IconoBuscar } from "@/shared/ui/iconos";
 import { Pestanita } from "../mis-rendiciones";
 import { opcionesDeConceptos, useEnlaces } from "./celdas";
 import { AccionesEnBloque, ProyectoGeneral } from "./hoja-bloque";

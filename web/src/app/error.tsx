@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { reportarError } from "@/lib/errores-web";
-import { botonPrincipal, botonSecundario } from "./piezas";
+import { reportarError } from "@/shared/errores-web";
+import { botonPrincipal, botonSecundario } from "@/shared/ui/piezas";
 
 /**
  * Si una pantalla falla, en vez de la página en blanco: un aviso con

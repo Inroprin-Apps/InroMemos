@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useCatalogos } from "@/lib/catalogos";
-import { faltan, herencia } from "@/lib/comprobante";
-import { cuentas, porProyecto } from "@/lib/cuentas";
+import { useCatalogos } from "@/modules/rendiciones/application/catalogos";
+import { faltan, herencia } from "@/modules/rendiciones/domain/comprobante";
+import { cuentas, porProyecto } from "@/modules/rendiciones/domain/cuentas";
 import {
   agregarComprobante,
   cambiarComprobante,
@@ -18,18 +18,18 @@ import {
   verificarEnSunat,
   type CambiosComprobante,
   type DatosRendicion,
-} from "@/lib/datos";
-import { descargarExcel, filasDeHoja } from "@/lib/hoja-excel";
-import { recargarRendiciones, tituloRendicion } from "@/lib/rendiciones";
-import type { Persona } from "@/lib/sesion";
-import { leerVersiones, publicarEnDrive, type Version } from "@/lib/drive";
-import { alSubir, procesarCola } from "@/lib/envio";
-import { esPorCrear, porCrear, reintentarPorCrear } from "@/lib/por-crear";
-import { borrarArchivo, esPasajero, leer } from "@/lib/subida";
-import { EDITABLE, type Archivo } from "@/lib/tipos";
-import { IconoBajar, IconoNube, IconoReloj } from "../iconos";
+} from "@/modules/rendiciones/infrastructure/datos";
+import { descargarExcel, filasDeHoja } from "@/modules/rendiciones/infrastructure/hoja-excel";
+import { recargarRendiciones, tituloRendicion } from "@/modules/rendiciones/application/rendiciones";
+import type { Persona } from "@/shared/auth/sesion";
+import { leerVersiones, publicarEnDrive, type Version } from "@/modules/rendiciones/infrastructure/drive";
+import { alSubir, procesarCola } from "@/modules/rendiciones/application/envio";
+import { esPorCrear, porCrear, reintentarPorCrear } from "@/modules/rendiciones/application/por-crear";
+import { borrarArchivo, esPasajero, leer } from "@/modules/rendiciones/infrastructure/subida";
+import { EDITABLE, type Archivo } from "@/shared/tipos";
+import { IconoBajar, IconoNube, IconoReloj } from "@/shared/ui/iconos";
 import { ConSesion } from "../marco";
-import { Aviso, botonPrincipal, botonSecundario } from "../piezas";
+import { Aviso, botonPrincipal, botonSecundario } from "@/shared/ui/piezas";
 import { Cabecera, Resumen } from "./cabecera";
 import { Hoja } from "./hoja";
 import { Historial } from "./historial";

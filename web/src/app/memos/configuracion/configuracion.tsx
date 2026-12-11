@@ -1,11 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ordenAreas, recargarContexto, useContextoMemos } from "@/lib/memos";
-import { guardarSemilla, guardarUnidad, leerConfiguracion, leerPermisosTipo, type Correlativo, type PermisoTipo, type UsuarioMemo } from "@/lib/memos-admin";
-import type { Persona } from "@/lib/sesion";
+import { ordenAreas, recargarContexto, useContextoMemos } from "@/modules/memos/infrastructure/memos";
+import {
+  guardarSemilla,
+  guardarUnidad,
+  leerConfiguracion,
+  leerPermisosTipo,
+  type Correlativo,
+  type PermisoTipo,
+  type UsuarioMemo,
+} from "@/modules/memos/infrastructure/memos-admin";
+import type { Persona } from "@/shared/auth/sesion";
 import { PaginaAdmin } from "../../administracion";
-import { Aviso } from "../../piezas";
+import { Aviso } from "@/shared/ui/piezas";
 import { Tarjeta } from "../piezas-memo";
 import { ConexionInroPay, DatosInroconta, ErroresApp, SaludSistema } from "./conexiones";
 import { FilaUnidad, Personas, Revision } from "./personas";

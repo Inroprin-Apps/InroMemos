@@ -2,19 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useCatalogos } from "@/lib/catalogos";
-import { aNumero, soles } from "@/lib/cuentas";
-import { conCopia } from "@/lib/copia-local";
-import { datosMemo, datosReposicion, insertarRendicion, leerMisCajas } from "@/lib/datos";
-import { periodoViaje } from "@/lib/memo-reglas";
-import { guardarMiDni, memosParaRendir, miDni, type MemoParaRendir } from "@/lib/memos";
-import { borradorDe, guardarPorCrear, type DatosNueva } from "@/lib/por-crear";
-import { EN_CURSO, recargarRendiciones, useRendiciones } from "@/lib/rendiciones";
-import type { Persona } from "@/lib/sesion";
-import { esSinConexion } from "@/lib/subida";
-import type { Caja, Entrega } from "@/lib/tipos";
-import { IconoCerrar } from "./iconos";
-import { Aviso, botonPrincipal, botonSecundario, campo } from "./piezas";
+import { useCatalogos } from "@/modules/rendiciones/application/catalogos";
+import { aNumero, soles } from "@/modules/rendiciones/domain/cuentas";
+import { conCopia } from "@/shared/copia-local";
+import { datosMemo, datosReposicion, insertarRendicion, leerMisCajas } from "@/modules/rendiciones/infrastructure/datos";
+import { periodoViaje } from "@/modules/memos/domain/memo-reglas";
+import { guardarMiDni, memosParaRendir, miDni, type MemoParaRendir } from "@/modules/memos/infrastructure/memos";
+import { borradorDe, guardarPorCrear, type DatosNueva } from "@/modules/rendiciones/application/por-crear";
+import { EN_CURSO, recargarRendiciones, useRendiciones } from "@/modules/rendiciones/application/rendiciones";
+import type { Persona } from "@/shared/auth/sesion";
+import { esSinConexion } from "@/modules/rendiciones/infrastructure/subida";
+import type { Caja, Entrega } from "@/shared/tipos";
+import { IconoCerrar } from "@/shared/ui/iconos";
+import { Aviso, botonPrincipal, botonSecundario, campo } from "@/shared/ui/piezas";
 
 const hoy = () => new Date().toLocaleDateString("en-CA"); // AAAA-MM-DD en la hora local
 

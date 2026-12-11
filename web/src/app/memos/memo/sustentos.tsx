@@ -1,9 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { descartarSustento, enlaceSustento, leerSustentoIA, leerSustentos, subirSustento, type Contexto, type MemoSustento } from "@/lib/memos";
-import { IconoSubir } from "../../iconos";
-import { Etiqueta } from "../../piezas";
+import {
+  descartarSustento,
+  enlaceSustento,
+  leerSustentoIA,
+  leerSustentos,
+  subirSustento,
+  type Contexto,
+  type MemoSustento,
+} from "@/modules/memos/infrastructure/memos";
+import { IconoSubir } from "@/shared/ui/iconos";
+import { Etiqueta } from "@/shared/ui/piezas";
 import { Tarjeta } from "../piezas-memo";
 
 const ACEPTA = ".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.docx";

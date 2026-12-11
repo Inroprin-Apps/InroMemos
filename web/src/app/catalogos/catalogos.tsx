@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cambiarEnCatalogo, crearEnCatalogo, crearVariosEnCatalogo, leerPersonas, type TablaCatalogo } from "@/lib/admin";
-import { recargarCatalogos, useCatalogos } from "@/lib/catalogos";
-import type { Catalogos as Listas } from "@/lib/tipos";
+import { cambiarEnCatalogo, crearEnCatalogo, crearVariosEnCatalogo, leerPersonas, type TablaCatalogo } from "@/modules/administracion/infrastructure/admin";
+import { recargarCatalogos, useCatalogos } from "@/modules/rendiciones/application/catalogos";
+import type { Catalogos as Listas } from "@/shared/tipos";
 import { Interruptor, PaginaAdmin, cabeceraAdmin, tablaAdmin } from "../administracion";
 import { Pestanita } from "../mis-rendiciones";
-import { Aviso, Etiqueta, botonPrincipal, botonSecundario, campo, campoSuelto } from "../piezas";
+import { Aviso, Etiqueta, botonPrincipal, botonSecundario, campo, campoSuelto } from "@/shared/ui/piezas";
 import { Texto, celda } from "../rendicion/celdas";
 
 export function Catalogos() {

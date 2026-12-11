@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { recargarCatalogos } from "@/lib/catalogos";
-import type { EstadoFila } from "@/lib/comprobante";
-import { proponerProyecto } from "@/lib/datos";
-import { enlacesDeArchivos } from "@/lib/subida";
-import type { Archivo, Proyecto } from "@/lib/tipos";
-import { Aviso, botonPrincipal, botonSecundario, campo } from "../piezas";
+import { recargarCatalogos } from "@/modules/rendiciones/application/catalogos";
+import type { EstadoFila } from "@/modules/rendiciones/domain/comprobante";
+import { proponerProyecto } from "@/modules/rendiciones/infrastructure/datos";
+import { enlacesDeArchivos } from "@/modules/rendiciones/infrastructure/subida";
+import type { Archivo, Proyecto } from "@/shared/tipos";
+import { Aviso, botonPrincipal, botonSecundario, campo } from "@/shared/ui/piezas";
 
 /**
  * Celdas tipo planilla: se leen como texto y se editan al hacer clic. Guardan

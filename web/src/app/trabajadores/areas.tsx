@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { arbolDelArea, codigoIrp, jefeDeSubarea, nombrePropio, type Irp, type Trabajador } from "@/lib/trabajadores";
-import { Etiqueta, campoSuelto } from "../piezas";
+import { arbolDelArea, codigoIrp, jefeDeSubarea, nombrePropio, type Irp, type Trabajador } from "@/modules/trabajadores/infrastructure/trabajadores";
+import { Etiqueta, campoSuelto } from "@/shared/ui/piezas";
 
 // La vista por áreas: una tarjeta por IRP con su jefe, y dentro cada subárea con su gente.
 

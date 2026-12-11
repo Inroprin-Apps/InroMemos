@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { aNumero } from "@/lib/cuentas";
-import { ENTREGA_VIATICOS, useContextoMemos } from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { solicitarMemo } from "@/lib/solicitudes";
-import { IconoCerrar } from "./iconos";
-import { Aviso, botonPrincipal, botonSecundario, campo } from "./piezas";
+import { aNumero } from "@/modules/rendiciones/domain/cuentas";
+import { ENTREGA_VIATICOS, useContextoMemos } from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { solicitarMemo } from "@/modules/memos/infrastructure/solicitudes";
+import { IconoCerrar } from "@/shared/ui/iconos";
+import { Aviso, botonPrincipal, botonSecundario, campo } from "@/shared/ui/piezas";
 
 /**
  * Pedir un memo a un área. Desde Rendiciones se abre como «Solicitar

@@ -13,10 +13,10 @@ import {
   type Contexto,
   type Memo,
   type Revision,
-} from "@/lib/memos";
-import type { Persona } from "@/lib/sesion";
-import { IconoAprobar, IconoEnviar } from "../../iconos";
-import { botonPrincipal, botonSecundario, campo } from "../../piezas";
+} from "@/modules/memos/infrastructure/memos";
+import type { Persona } from "@/shared/auth/sesion";
+import { IconoAprobar, IconoEnviar } from "@/shared/ui/iconos";
+import { botonPrincipal, botonSecundario, campo } from "@/shared/ui/piezas";
 import { Tarjeta } from "../piezas-memo";
 
 // Enviar el memo y lo que se hace después: aprobar, observar, dar el cargo, anular.

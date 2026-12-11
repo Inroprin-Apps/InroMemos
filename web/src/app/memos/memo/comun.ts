@@ -1,4 +1,4 @@
-import type { Evento, Linea, Memo } from "@/lib/memos";
+import type { Evento, Linea, Memo } from "@/modules/memos/infrastructure/memos";
 
 // Lo que comparten las piezas del memo.
 

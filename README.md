@@ -18,7 +18,7 @@ entra a `main`). La dirección vieja de GitHub Pages
 
 | Parte | Qué hace |
 |---|---|
-| `web/` | La app: Next.js con exportación estática, publicada en Vercel. Instalable en el teléfono y usable sin señal. |
+| `web/` | La app: Next.js con exportación estática, publicada en Vercel. Instalable en el teléfono y usable sin señal. Ordenada como INROCONTA: `src/app` (pantallas), `src/modules/<tema>/{domain,application,infrastructure}` y `src/shared` (ver `web/README.md`). |
 | `supabase/migrations/` | La base: tablas, permisos por fila, historial de cambios y catálogos. |
 | `supabase/functions/leer/` | La lectura de cada foto o PDF, apenas se sube: primero la IA de la Mac de la empresa (Qwen), si no responde Gemini (`_ia/`). Las claves son secretos de Supabase. |
 | `supabase/functions/verificar/` | Valida cada comprobante en SUNAT a través de INROCONTA (dormida hasta cargar sus secretos; ver PLAN.md §5i). |
@@ -46,6 +46,6 @@ previa; lo que entra a `main` se publica en <https://inromemos.vercel.app>.
 - El repositorio es público. **Nunca** van acá: la clave `service_role` de
   Supabase, la clave de Gemini o de la Mac, secretos de OAuth, tokens, ni los ejemplos
   históricos de gastos (llevan nombres de personas).
-- La clave publicable de Supabase sí está en `web/src/lib/supabase.ts`: es
+- La clave publicable de Supabase sí está en `web/src/shared/supabase/supabase.ts`: es
   pública por diseño; lo que protege los datos son los permisos por fila.
 - Solo entran cuentas `@inroprin.com` (la base rechaza cualquier otra).

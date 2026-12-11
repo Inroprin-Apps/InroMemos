@@ -3,14 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type ReactNode } from "react";
-import { ruta } from "@/lib/base";
-import { usePendientes } from "@/lib/cola";
-import { cuentas } from "@/lib/cuentas";
-import { espera, useContextoMemos } from "@/lib/memos";
-import { useMemos } from "@/lib/memos-almacen";
-import { EN_CURSO, tituloRendicion, useRendiciones } from "@/lib/rendiciones";
-import { useSolicitudes } from "@/lib/solicitudes";
-import { type Persona } from "@/lib/sesion";
+import { ruta } from "@/shared/config/base";
+import { usePendientes } from "@/modules/rendiciones/infrastructure/cola";
+import { cuentas } from "@/modules/rendiciones/domain/cuentas";
+import { espera, useContextoMemos } from "@/modules/memos/infrastructure/memos";
+import { useMemos } from "@/modules/memos/infrastructure/memos-almacen";
+import { EN_CURSO, tituloRendicion, useRendiciones } from "@/modules/rendiciones/application/rendiciones";
+import { useSolicitudes } from "@/modules/memos/infrastructure/solicitudes";
+import { type Persona } from "@/shared/auth/sesion";
 import { Campana } from "./campana";
 import {
   IconoAjustes,
@@ -31,7 +31,7 @@ import {
   IconoPersonas,
   IconoReportes,
   IconoSubir,
-} from "./iconos";
+} from "@/shared/ui/iconos";
 import { BotonSalir, Marca } from "./marco-cuenta";
 import { type Activo, type Modulo, usePestanaPanel } from "./marco-estado";
 

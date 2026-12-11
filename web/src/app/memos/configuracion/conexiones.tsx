@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { leerErroresWeb, type ErrorWeb } from "@/lib/errores-web";
-import { generarTokenInroPay, leerInroconta, leerSalud, traerDeInroconta, type EstadoInroconta, type Salud } from "@/lib/memos-admin";
-import { botonPrincipal } from "../../piezas";
+import { leerErroresWeb, type ErrorWeb } from "@/shared/errores-web";
+import { generarTokenInroPay, leerInroconta, leerSalud, traerDeInroconta, type EstadoInroconta, type Salud } from "@/modules/memos/infrastructure/memos-admin";
+import { botonPrincipal } from "@/shared/ui/piezas";
 import { Tarjeta } from "../piezas-memo";
 
 // Lo que viene de fuera: los datos de INROCONTA, la conexión con InroPay y la salud del sistema.

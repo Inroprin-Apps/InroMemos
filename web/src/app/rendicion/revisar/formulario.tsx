@@ -1,11 +1,11 @@
 "use client";
 
-import { numeroCompleto, partirNumero, sumaQueNoCuadra, tipoCorto, type EstadoFila } from "@/lib/comprobante";
-import { aNumero } from "@/lib/cuentas";
-import { type CambiosComprobante } from "@/lib/datos";
-import type { Catalogos, Comprobante, Sunat } from "@/lib/tipos";
-import { IconoCheck } from "../../iconos";
-import { botonPrincipal, botonSecundario, campo } from "../../piezas";
+import { numeroCompleto, partirNumero, sumaQueNoCuadra, tipoCorto, type EstadoFila } from "@/modules/rendiciones/domain/comprobante";
+import { aNumero } from "@/modules/rendiciones/domain/cuentas";
+import { type CambiosComprobante } from "@/modules/rendiciones/infrastructure/datos";
+import type { Catalogos, Comprobante, Sunat } from "@/shared/tipos";
+import { IconoCheck } from "@/shared/ui/iconos";
+import { botonPrincipal, botonSecundario, campo } from "@/shared/ui/piezas";
 import { Lista, ListaProyecto, TONOS_FILA as TONOS, Texto, opcionesDeConceptos } from "../celdas";
 
 // El formulario para revisar un comprobante, con la marca de lo que leyó la IA.

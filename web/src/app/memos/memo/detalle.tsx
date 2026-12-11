@@ -1,11 +1,11 @@
 "use client";
 
-import { FORMAS_PAGO, dinero, type Contexto, type Evento, type Linea, type Memo } from "@/lib/memos";
-import { IconoCarpeta } from "../../iconos";
-import { botonPrincipal, botonSecundario } from "../../piezas";
+import { FORMAS_PAGO, dinero, type Contexto, type Evento, type Linea, type Memo } from "@/modules/memos/infrastructure/memos";
+import { IconoCarpeta } from "@/shared/ui/iconos";
+import { botonPrincipal, botonSecundario } from "@/shared/ui/piezas";
 import { ChipPago, Tarjeta } from "../piezas-memo";
 import { LineaDeTiempo } from "../panel-lateral";
-import { carriles, lineaDeTiempo, tiemposDelMemo } from "@/lib/memo-linea";
+import { carriles, lineaDeTiempo, tiemposDelMemo } from "@/modules/memos/domain/memo-linea";
 import { etiqueta } from "./comun";
 
 // El memo ya enviado: resumen, líneas de pago, seguimiento, bitácora y legajo.

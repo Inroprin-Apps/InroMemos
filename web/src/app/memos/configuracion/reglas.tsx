@@ -1,11 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { dinero, ENTREGA_VIATICOS, type Contexto, type TipoMemo, type Unidad } from "@/lib/memos";
-import { activarTipo, cambiarPermisoTipo, darPermisoTipo, guardarParametros, type NuevoPermiso, type PermisoTipo, type UsuarioMemo } from "@/lib/memos-admin";
-import { proximoCiclo, textoCorte, textoDia } from "@/lib/memo-reglas";
+import { dinero, ENTREGA_VIATICOS, type Contexto, type TipoMemo, type Unidad } from "@/modules/memos/infrastructure/memos";
+import {
+  activarTipo,
+  cambiarPermisoTipo,
+  darPermisoTipo,
+  guardarParametros,
+  type NuevoPermiso,
+  type PermisoTipo,
+  type UsuarioMemo,
+} from "@/modules/memos/infrastructure/memos-admin";
+import { proximoCiclo, textoCorte, textoDia } from "@/modules/memos/domain/memo-reglas";
 import { Interruptor } from "../../administracion";
-import { botonPrincipal, botonSecundario, campoSuelto, Etiqueta } from "../../piezas";
+import { botonPrincipal, botonSecundario, campoSuelto, Etiqueta } from "@/shared/ui/piezas";
 import { ChipPropuesta, Tarjeta } from "../piezas-memo";
 
 // Las reglas del flujo: corte, pago y plazos; qué funciones están prendidas; y qué tipos salen directo sin aprobación.
